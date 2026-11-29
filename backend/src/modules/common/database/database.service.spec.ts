@@ -1054,7 +1054,7 @@ describe('DatabaseService logging', () => {
         expect(sql).toContain('ORDER BY datetime(m.meetDate) DESC, m.id DESC LIMIT ?')
     })
 
-    it('pages personal history by the last night seen, and filters it by group and game (#252)', async () => {
+    it('pages history by the last night seen, and filters it by group and game (#252), a group with all its nights (#373)', async () => {
         const service = new DatabaseService({} as ConfigService)
         const execute = vi.fn().mockResolvedValue({ rows: [[9]] })
 
@@ -1064,8 +1064,10 @@ describe('DatabaseService logging', () => {
 
         const { sql, args } = execute.mock.calls[0]![0] as { sql: string; args: Array<number> }
 
-        expect(args).toEqual([7, 3, 42, 7, 7, 7, 7, 7, 12, 12, 12, 6])
+        expect(args).toEqual([7, 3, 42, 12, 12, 12, 6])
         expect(sql).toContain('m.groupId = ?')
+        // One group's history is every night of it, not only the caller's (#373).
+        expect(sql).not.toContain('MeetAttendee')
         expect(sql).toContain("fg.gameId = ? AND fg.gameStatus = 'played'")
         expect(sql).toContain('datetime(m.meetDate) < (SELECT datetime(c.meetDate) FROM Meet c WHERE c.id = ?)')
         // Always bounded: the read that answered every night at once is gone (#298).

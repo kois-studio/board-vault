@@ -8820,6 +8820,15 @@
         <target>Keine Spiele zu „<ph id="0" equiv="INTERPOLATION" disp="{{ searchTerm$().trim() }}"/>“ gefunden</target>
       </segment>
     </unit>
+    <unit id="5535336399152750740">
+      <notes>
+        <note category="description">After a recorded game night&apos;s date on a group&apos;s history: the person viewing it neither came nor played</note>
+      </notes>
+      <segment state="translated">
+        <source>You weren’t there</source>
+        <target>Du warst nicht dabei</target>
+      </segment>
+    </unit>
     <unit id="5556287223564037604">
       <notes>
         <note category="description">Button that opens Home, where your groups are</note>

@@ -86,7 +86,10 @@ export class PlayController {
     @UseGuards(UserOwnershipGuard)
     @Get('/users/:userId/history/page')
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
-    @ApiOperation({ summary: "A page of the user's completed game nights in their groups, newest first (#252)" })
+    @ApiOperation({
+        summary:
+            "A page of the user's completed game nights in their groups, newest first (#252); with groupId, every night of that group (#373)",
+    })
     @ApiResponse({ status: 200, type: HistoryPageDto, description: 'One page of nights, and whether older ones remain.' })
     async getUserGamesHistoryPage(
         @Param('userId', ParseIntPipe) userId: number,

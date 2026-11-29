@@ -19,6 +19,8 @@ export type HistoryEntryView = {
     /** "With Ana, Leo and 3 more". */
     attendeeSummary: string
     notes: string | null
+    /** The viewer neither came nor played: a night of their group's history they were not at (#373). */
+    absent?: boolean
     games: Array<{
         key: string
         title: string

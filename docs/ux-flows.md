@@ -94,6 +94,13 @@ pick from that member's page ("Undo takeover…", linked from the history
 entry): the person gets their name, games and earlier nights back, and the
 member stays as a new person with the nights since.
 
+History, unfiltered, lists the nights you came to or played in. Filtered to
+one group it is that group's history: every completed night, and the ones you
+neither came to nor played in say "You weren’t there", so a night you recorded
+for others or missed can still be found and corrected (#373). Its totals count
+the same nights; `/you`, a game's plays and standings stay with the nights you
+were at.
+
 History keeps everyone who played. Someone who left the group shows as
 "Name (left)" with a muted avatar; a deleted account shows as "Deleted
 account" with a grey avatar (ADR-0018). Neither changes a session's counts.

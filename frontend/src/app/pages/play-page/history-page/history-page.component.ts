@@ -161,6 +161,7 @@ export class HistoryPageComponent {
             })),
             attendeeSummary: this.getAttendeeSummary(attendees),
             notes: meet.notes,
+            absent: this.wasAbsent(record, attendees),
             games: record.gamesPlayed.map((gamePlayed) => {
                 const title = this.getGameTitle(gamePlayed.gameData)
                 const players = this.getPlayers(gamePlayed)
@@ -198,6 +199,14 @@ export class HistoryPageComponent {
 
     public getPlayers(game: HistoryRecordType['gamesPlayed'][number]): Array<HistoryParticipant> {
         return mergeHistoryParticipants(game.playedBy, game.playedByPeople)
+    }
+
+    /** True when the viewer neither came nor played: a group's history lists those nights too (#373). */
+    public wasAbsent(record: HistoryRecordType, attendees: Array<HistoryParticipant>): boolean {
+        const userId = this.currentUser$()?.id
+        if (userId === undefined) return false
+        const players = record.gamesPlayed.flatMap((game) => this.getPlayers(game))
+        return ![...attendees, ...players].some((person) => person.accountId === userId)
     }
 
     /** People without an avatar (no account) show their initials. */

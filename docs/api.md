@@ -141,8 +141,11 @@ A person's history grows with every night, so no response carries all of it
 - `GET /play/users/:userId/history/page` answers `{ entries, hasMore }`: up to
   `limit` completed nights (20 by default, 1 to 50), newest first. `before`
   is the id of the last night already shown, and the page continues after it,
-  so nights that share a date are never skipped or repeated. `groupId` keeps
-  one group's nights and `gameId` the nights a game was played on. Unknown
+  so nights that share a date are never skipped or repeated. Without
+  `groupId` it lists the nights the account attended or played in.
+  `groupId` answers that group's history instead: every completed night of
+  it, attended or not, so a member can find a night they recorded for others
+  or missed (#373). `gameId` keeps the nights a game was played on. Unknown
   parameters answer `400`.
 - `GET /play/users/:userId/history/summary` answers the totals over every
   night of the same filters (`groupId`, `gameId`): `nights`, `gamesPlayed`

@@ -149,7 +149,20 @@ describe('bounded history (e2e)', () => {
         expect(execute.mock.calls.length).toBe(firstPageQueries)
         expect(nightIds((await get('/play/users/1/history/page?gameId=1').expect(200)).body)).toEqual([100])
         expect(nightIds((await get('/play/users/1/history/page?groupId=10&limit=1').expect(200)).body)).toEqual([124])
-        expect((await get('/play/users/1/history/page?groupId=14').expect(200)).body).toEqual({ entries: [], hasMore: false })
+        // Ana organized Recent's two completed nights without attending them: they are the group's history (#373).
+        expect(nightIds((await get('/play/users/1/history/page?groupId=14').expect(200)).body)).toEqual([304, 305])
+        expect(nightIds((await get('/play/users/1/history/page?groupId=11').expect(200)).body)).toEqual([])
+    })
+
+    it('lists every night of one group, attended or not, while your own history keeps the nights you were at (#373)', async () => {
+        // Bea came to night 100, and to 103 as a linked person; she is in Fridays for all 25.
+        expect(nightIds((await get('/play/users/2/history/page?limit=50', 'user_bea').expect(200)).body)).toEqual([103, 100])
+        expect(nightIds((await get('/play/users/2/history/page?groupId=10&limit=50', 'user_bea').expect(200)).body)).toEqual(ids(124, 100))
+        expect((await get('/play/users/2/history/summary?groupId=10', 'user_bea').expect(200)).body).toMatchObject({
+            nights: 25,
+            people: 3,
+        })
+        expect((await get('/play/users/2/history/summary', 'user_bea').expect(200)).body).toMatchObject({ nights: 2 })
     })
 
     it('no longer answers every night at once: the route the previous release read is gone (#298)', async () => {
@@ -184,8 +197,9 @@ describe('bounded history (e2e)', () => {
             gamesPlayed: 3,
             uniqueGames: 2,
         })
+        // Recent's nights have no games recorded; Ana did not attend them, but they are the group's (#373).
         expect((await get('/play/users/1/history/summary?groupId=14').expect(200)).body).toEqual({
-            nights: 0,
+            nights: 2,
             gamesPlayed: 0,
             uniqueGames: 0,
             people: 0,

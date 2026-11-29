@@ -4824,7 +4824,7 @@
             "bearer": []
           }
         ],
-        "summary": "A page of the user's completed game nights in their groups, newest first (#252)",
+        "summary": "A page of the user's completed game nights in their groups, newest first (#252); with groupId, every night of that group (#373)",
         "tags": [
           "play"
         ]

@@ -9,7 +9,7 @@
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <h3 class="font-semibold wrap-anywhere" [id]="'history-session-' + item.id">{{ item.title }}</h3>
-                    <p class="text-sm text-bv-text-muted">{{ item.dateLabel }} · <ng-container i18n="Under a recorded game night's group name, after its date: how many games were played">{item.games.length, plural, one {{{ item.games.length }} game} other {{{ item.games.length }} games}}</ng-container></p>
+                    <p class="text-sm text-bv-text-muted">{{ item.dateLabel }} · <ng-container i18n="Under a recorded game night's group name, after its date: how many games were played">{item.games.length, plural, one {{{ item.games.length }} game} other {{{ item.games.length }} games}}</ng-container>@if (item.absent) { · <ng-container i18n="After a recorded game night's date on a group's history: the person viewing it neither came nor played">You weren’t there</ng-container>}</p>
                 </div>
                 @if (item.link; as link) {
                 <a class="flex shrink-0 items-center gap-1 rounded text-sm font-medium text-bv-primary hover:underline" [routerLink]="link" [attr.aria-label]="openLabel(item.dateLabel)">

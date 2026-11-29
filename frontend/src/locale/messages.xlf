@@ -8974,6 +8974,15 @@
         <source>No games found matching “<ph id="0" equiv="INTERPOLATION" disp="{{ searchTerm$().trim() }}"/>”</source>
       </segment>
     </unit>
+    <unit id="5535336399152750740">
+      <notes>
+        <note category="location">src/app/components/history-entry/history-entry.component.html</note>
+        <note category="description">After a recorded game night&apos;s date on a group&apos;s history: the person viewing it neither came nor played</note>
+      </notes>
+      <segment>
+        <source>You weren’t there</source>
+      </segment>
+    </unit>
     <unit id="5556287223564037604">
       <notes>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>

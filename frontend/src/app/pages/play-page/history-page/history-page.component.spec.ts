@@ -123,6 +123,38 @@ describe('HistoryPageComponent shared-memory summaries', () => {
         expect(element.textContent).not.toContain('has no recorded sessions yet')
     })
 
+    it('marks the group’s nights you neither came to nor played in (#373)', async () => {
+        const { element } = await setup({
+            groupId: '7',
+            history: () =>
+                of({
+                    entries: [
+                        // Recorded by you for others: you are on neither list.
+                        night(12, '2026-11-28T11:00:00.000Z', {
+                            attendedBy: [{ id: 5, displayName: 'Bruno', username: 'brr1' }],
+                            attendedByPeople: [{ id: 8, accountId: null, displayName: 'Mirian' }],
+                        }),
+                        // You played without being on the list (an older recording).
+                        night(11, '2026-11-21T11:00:00.000Z', {
+                            gamesPlayed: [
+                                {
+                                    gameData: { id: 42, title: 'Cascadia', titleTranslations: { en: 'Cascadia' } },
+                                    playedBy: [{ id: 1, displayName: 'Ana', username: 'ana' }],
+                                },
+                            ],
+                        }),
+                        // You came as your linked group person.
+                        night(10, '2026-11-14T11:00:00.000Z', { attendedByPeople: [{ id: 3, accountId: 1, displayName: 'Ana' }] }),
+                    ],
+                    hasMore: false,
+                }),
+            summary: () => of(summaryOf(3)),
+        })
+
+        const cards = [...element.querySelectorAll('app-history-entry')].map((card) => card.textContent ?? '')
+        expect(cards.map((text) => text.includes('You weren’t there'))).toEqual([true, false, false])
+    })
+
     it('keeps the list when the totals do not load, leaving the numbers out', async () => {
         const { component, element } = await setup({
             history: () => of({ entries: [night(1, '2026-09-05T19:00:00.000Z')], hasMore: false }),

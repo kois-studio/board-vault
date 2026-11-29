@@ -18,8 +18,10 @@ export type HistoryFilters = { groupId?: number; gameId?: number }
  *
  * Only groups the account is in now: history has always shown only those, since the records are read
  * through `getMeetsByIdsForAccount`. Starting from the account's groups also means the query never
- * reads other groups' nights. A night counts when the account attended it, played in it without being
- * on its list (older recordings), or did either as a linked group person.
+ * reads other groups' nights. Unfiltered, or for one game, a night counts when the account attended it,
+ * played in it without being on its list (older recordings), or did either as a linked group person.
+ * For one group it is that group's history: every completed night, so a member who recorded or missed a
+ * night can still find and correct it (#373).
  */
 export function historyNights(accountId: number, filters: HistoryFilters = {}): { sql: string; args: Array<number> } {
     const conditions = ["m.status = 'completed'", 'm.groupId IN (SELECT gm.groupId FROM GroupMembership gm WHERE gm.accountId = ?)']
@@ -33,27 +35,30 @@ export function historyNights(accountId: number, filters: HistoryFilters = {}): 
         conditions.push("EXISTS (SELECT 1 FROM MeetGame fg WHERE fg.meetId = m.id AND fg.gameId = ? AND fg.gameStatus = 'played')")
         args.push(filters.gameId)
     }
-    conditions.push(`(
-        EXISTS (
-            SELECT 1 FROM MeetAttendee ma
-            WHERE ma.meetId = m.id AND ma.accountId = ? AND ma.attendanceStatus = 'attended'
-        )
-        OR (
-            EXISTS (SELECT 1 FROM MeetAccountGame mag WHERE mag.meetId = m.id AND mag.accountId = ?)
-            AND NOT EXISTS (SELECT 1 FROM MeetAttendee ma WHERE ma.meetId = m.id AND ma.accountId = ?)
-        )
-        OR EXISTS (
-            SELECT 1 FROM MeetPersonAttendee mpa
-            INNER JOIN GroupPerson gp ON gp.id = mpa.groupPersonId
-            WHERE mpa.meetId = m.id AND gp.accountId = ? AND mpa.attendanceStatus = 'attended'
-        )
-        OR EXISTS (
-            SELECT 1 FROM MeetPersonGame mpg
-            INNER JOIN GroupPerson gp ON gp.id = mpg.groupPersonId
-            WHERE mpg.meetId = m.id AND gp.accountId = ?
-        )
-    )`)
-    args.push(accountId, accountId, accountId, accountId, accountId)
+    // One group's history is all of its nights; your own is the nights you were at.
+    if (filters.groupId === undefined) {
+        conditions.push(`(
+            EXISTS (
+                SELECT 1 FROM MeetAttendee ma
+                WHERE ma.meetId = m.id AND ma.accountId = ? AND ma.attendanceStatus = 'attended'
+            )
+            OR (
+                EXISTS (SELECT 1 FROM MeetAccountGame mag WHERE mag.meetId = m.id AND mag.accountId = ?)
+                AND NOT EXISTS (SELECT 1 FROM MeetAttendee ma WHERE ma.meetId = m.id AND ma.accountId = ?)
+            )
+            OR EXISTS (
+                SELECT 1 FROM MeetPersonAttendee mpa
+                INNER JOIN GroupPerson gp ON gp.id = mpa.groupPersonId
+                WHERE mpa.meetId = m.id AND gp.accountId = ? AND mpa.attendanceStatus = 'attended'
+            )
+            OR EXISTS (
+                SELECT 1 FROM MeetPersonGame mpg
+                INNER JOIN GroupPerson gp ON gp.id = mpg.groupPersonId
+                WHERE mpg.meetId = m.id AND gp.accountId = ?
+            )
+        )`)
+        args.push(accountId, accountId, accountId, accountId, accountId)
+    }
 
     return { sql: `SELECT m.id, m.meetDate FROM Meet m WHERE ${conditions.join(' AND ')}`, args }
 }
