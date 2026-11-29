@@ -153,6 +153,13 @@ review. Today/Yesterday supplement the date picker; the selected full date
 appears in the final summary. Same-day sessions in the selected group are
 suggested without preventing a separate gathering.
 
+Who came? is everyone who came at any point of the night, which the form says
+under it; who played each game is the next step (#374). The form also offers
+starting the night live for nights where people come and go. When the
+signed-in person is not among who came, the last step says the night won't be
+in their own history, only in the group's, and that they can go back and add
+themselves. Saving still works: recording a night for others is allowed.
+
 Attendees' games are the initial offer. One search box filters them and, from
 two letters, lists matching catalogue games under Other games, which can be
 added without first recording ownership. Every selected game starts with all

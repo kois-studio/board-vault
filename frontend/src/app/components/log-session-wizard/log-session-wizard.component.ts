@@ -1080,6 +1080,25 @@ export class LogSessionWizardComponent {
         return STEP_ORDER.indexOf(step)
     }
 
+    /**
+     * The signed-in person recording the night is not among who came (#374). Recording for others is fine, but the
+     * night then stays out of their own history, which is how a night of 2026-11-28 got lost.
+     */
+    public recorderLeftOut(): boolean {
+        const me = this.currentUserId()
+        if (me === undefined || this.peopleLoading() || this.peopleError()) return false
+        const selected = this.getSelectedAttendees().map((attendee) => attendee.user.id)
+        if (selected.length === 0) return false
+        if (!this.usesGroupPeople()) return !selected.includes(me)
+        // Group people by id; an account recorded before group people sits negated (see restoreRecording).
+        const myPersonIds = new Set(
+            this.groupPeople()
+                .filter((entry) => entry.person.accountId === me)
+                .map((entry) => entry.person.id),
+        )
+        return !selected.some((id) => id === -me || myPersonIds.has(id))
+    }
+
     public getSelectedAttendees(): AttendeeSelection[] {
         return this.attendees().filter((a) => a.selected)
     }

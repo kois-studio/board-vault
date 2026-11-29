@@ -690,6 +690,15 @@
         <target>Boîte de réception : <ph id="0" equiv="count" disp="count"/> nouveautés</target>
       </segment>
     </unit>
+    <unit id="1336604813352496478">
+      <notes>
+        <note category="description">Under Who came? on the form that records a game night: people who came for part of it count too</note>
+      </notes>
+      <segment state="translated">
+        <source>Everyone who came at any point. Next you’ll choose who played each game.</source>
+        <target>Toutes les personnes venues à un moment ou un autre. Ensuite, tu choisis qui a joué à chaque jeu.</target>
+      </segment>
+    </unit>
     <unit id="1337410785145728587">
       <notes>
         <note category="description">Text on Home for a new account</note>
@@ -4528,15 +4537,6 @@
         <target>Supprimer ton compte ?</target>
       </segment>
     </unit>
-    <unit id="3392679878347563381">
-      <notes>
-        <note category="description">Hint on the form that records a game night; the button switches to starting one now</note>
-      </notes>
-      <segment state="translated">
-        <source>Playing right now? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Start the night live</pc> and add games as you go.</source>
-        <target>Vous jouez en ce moment ? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Lance la soirée en direct</pc> et ajoute les jeux au fur et à mesure.</target>
-      </segment>
-    </unit>
     <unit id="339519880898510125">
       <notes>
         <note category="description">What deleting your account does, in the Account settings</note>
@@ -4607,6 +4607,15 @@
       <segment state="translated">
         <source>Games nobody in the group owns yet. Anyone can say they’re interested; the group owner decides whether to plan buying one.</source>
         <target>Des jeux que personne du groupe ne possède encore. Tout le monde peut dire que ça l’intéresse ; la personne qui gère le groupe décide s’il faut prévoir d’en acheter un.</target>
+      </segment>
+    </unit>
+    <unit id="3420992255800829104">
+      <notes>
+        <note category="description">Last step of the form that records a game night, when the person recording it is not among who came</note>
+      </notes>
+      <segment state="translated">
+        <source>You’re not in this night, so it won’t be in your own history, only in the group’s. Were you there? Go back and add yourself.</source>
+        <target>Tu n’es pas dans cette soirée : elle ne sera pas dans ton propre historique, seulement dans celui du groupe. Tu y étais ? Reviens en arrière et ajoute-toi.</target>
       </segment>
     </unit>
     <unit id="3423785520770948608">
@@ -14137,6 +14146,15 @@
         <target>Erreur lors de la récupération de tes soirées jeux</target>
       </segment>
     </unit>
+    <unit id="8231750718957131713">
+      <notes>
+        <note category="description">Hint on the form that records a game night; the button switches to starting one now</note>
+      </notes>
+      <segment state="translated">
+        <source>Playing right now, with people coming and going? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Start the night live</pc> and add people and games as they come.</source>
+        <target>Vous jouez en ce moment, avec des gens qui arrivent et repartent ? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Lance la soirée en direct</pc> et ajoute les personnes et les jeux au fur et à mesure.</target>
+      </segment>
+    </unit>
     <unit id="8235739714710984923">
       <notes>
         <note category="description">How many can play a game, a range such as 2–4</note>
@@ -14416,6 +14434,15 @@
       <segment state="translated">
         <source>Save session</source>
         <target>Enregistrer la soirée</target>
+      </segment>
+    </unit>
+    <unit id="8384847486398499567">
+      <notes>
+        <note category="description">Accessible name of the notice that the person recording a game night is not among its people</note>
+      </notes>
+      <segment state="translated">
+        <source>You are not in this night</source>
+        <target>Tu n’es pas dans cette soirée</target>
       </segment>
     </unit>
     <unit id="8389293487680016063">

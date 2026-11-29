@@ -271,6 +271,37 @@ describe('LogSessionWizardComponent games step', () => {
         expect(dataService.refreshUserMeets).toHaveBeenCalledOnce()
     })
 
+    it('says Who came? is the whole night, and warns on the last step when you are not in it (#374)', async () => {
+        // You are account 6, Bloody's linked person.
+        await setup([linkedPerson(1, 1, 'David', [48]), linkedPerson(3, 6, 'Bloody', [48])])
+        const element = fixture.nativeElement as HTMLElement
+        component.selectGroup(group)
+        fixture.detectChanges()
+        expect(element.querySelector('[data-testid="who-came-hint"]')?.textContent).toContain('Everyone who came at any point')
+
+        reachGamesStepWith(['David'])
+        component.toggleGame(48)
+        fixture.detectChanges()
+        component.nextStep()
+        fixture.detectChanges()
+        expect(component.currentStep()).toBe('save')
+        expect(element.querySelector('[data-testid="recorder-left-out"]')?.textContent).toContain('You’re not in this night')
+        // Saving stays possible: recording a night for others is allowed.
+        expect(saveButton().disabled).toBe(false)
+
+        component.previousStep()
+        component.previousStep()
+        fixture.detectChanges()
+        component.toggleAttendee(3)
+        fixture.detectChanges()
+        component.nextStep()
+        fixture.detectChanges()
+        component.nextStep()
+        fixture.detectChanges()
+        expect(component.currentStep()).toBe('save')
+        expect(element.querySelector('[data-testid="recorder-left-out"]')).toBeNull()
+    })
+
     it('keeps Save session disabled while a game has no players', async () => {
         await setup([linkedPerson(1, 1, 'David', [10]), linkedPerson(3, 6, 'Bloody', [48])])
         reachReviewStep()
