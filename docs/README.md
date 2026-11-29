@@ -33,6 +33,7 @@ operating procedures are not kept here.
 - [Audit rendered pages](how-to/audit-rendered-pages.md)
 - [Tag untagged games](how-to/tag-untagged-games.md)
 - [Allow an audit advisory](how-to/allow-an-audit-advisory.md)
+- [Handle the contact email](how-to/handle-contact-email.md)
 
 ## Decisions and governance
 

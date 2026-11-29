@@ -1,5 +1,6 @@
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { ConnectivityService } from '../../core/services/connectivity.service'
 import { LoginService } from '../../core/services/login.service'
 import { ConnectivityBannerComponent } from './connectivity-banner.component'
@@ -9,7 +10,7 @@ describe('ConnectivityBannerComponent (#241)', () => {
         const isAuthenticated = signal(signedIn)
         TestBed.configureTestingModule({
             imports: [ConnectivityBannerComponent],
-            providers: [{ provide: LoginService, useValue: { isAuthenticated } }],
+            providers: [provideRouter([]), { provide: LoginService, useValue: { isAuthenticated } }],
         })
         const fixture = TestBed.createComponent(ConnectivityBannerComponent)
         const connectivity = TestBed.inject(ConnectivityService)

@@ -22,7 +22,8 @@ describe('PrivacyPageComponent', () => {
         const mailLinks = Array.from(element().querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]'))
         expect(mailLinks.length).toBeGreaterThan(0)
         for (const link of mailLinks) {
-            expect(link.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}?subject=About%20my%20data%20in%20Board%20Vault`)
+            // One subject in every language, so the inbox sorts privacy requests (#377).
+            expect(link.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}?subject=Board%20Vault%20%C2%B7%20privacy`)
             expect(link.textContent?.trim()).toBe(CONTACT_EMAIL)
         }
     })

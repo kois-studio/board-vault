@@ -77,7 +77,7 @@ describe('ProfileMenuComponent', () => {
         const labels = Array.from(element().querySelectorAll('#profile-menu li')).map((item) =>
             item.textContent?.replace(/\s+/g, ' ').trim(),
         )
-        expect(labels).toEqual(['Settings', expect.stringContaining('Color scheme'), 'My submissions'])
+        expect(labels).toEqual(['Settings', expect.stringContaining('Color scheme'), 'My submissions', 'Help and feedback'])
         expect(element().querySelector('#profile-menu input[type="radio"][value="system"]')).not.toBeNull()
     })
 
@@ -95,6 +95,9 @@ describe('ProfileMenuComponent', () => {
         open()
 
         expect(element().querySelector('#profile-menu a[href="/"]')?.textContent?.trim()).toBe('About Board Vault')
+        // Help is a page, one tap away (#377), not a bare mailto: link.
+        expect(element().querySelector('#profile-menu a[href="/help"]')?.textContent?.trim()).toBe('Help and feedback')
+        expect(element().querySelector('#profile-menu a[href^="mailto:"]')).toBeNull()
         expect(element().querySelector('#profile-menu a[href="https://github.com/kois-studio/board-vault"]')?.getAttribute('rel')).toBe(
             'noopener',
         )

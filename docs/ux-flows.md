@@ -219,6 +219,22 @@ players, length, and tags are the admin's at review (#325). The page then
 says what happens next instead of a toast, and My submissions counts the new
 proposal at once (#326).
 
+## Help and feedback
+
+`/help` is open to everyone, signed in or not (#377). It offers two emails to
+`contact@kois.app`, each with its own fixed English subject so the inbox can
+sort them ([handle-contact-email.md](how-to/handle-contact-email.md)):
+**Report a problem** fills in two questions and the page the person came
+from (a route template), the build, the language and the browser family,
+which they see and can delete before sending; **Ask a question or share an
+idea** opens a blank email. The address is shown with Copy address, for
+people without a mail app. Privacy requests point to `/privacy`, whose links
+use their own subject; developers to GitHub issues.
+
+It is reached from the avatar menu's **Help and feedback** (next to
+Settings), both footers, the landing page's last question, and "Tell us" on
+the 404 page and on the can't-reach notice.
+
 ## Browser coverage
 
 Browser coverage should use disposable local databases and synthetic provider

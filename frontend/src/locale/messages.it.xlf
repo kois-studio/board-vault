@@ -2268,6 +2268,15 @@
         <target>Prugna e lilla. I colori di Board Vault.</target>
       </segment>
     </unit>
+    <unit id="2228679849585991359">
+      <notes>
+        <note category="description">Toast after copying the contact email address on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Address copied</source>
+        <target>Indirizzo copiato</target>
+      </segment>
+    </unit>
     <unit id="223321090152278153">
       <notes>
         <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
@@ -3455,6 +3464,15 @@
         <target>Durata</target>
       </segment>
     </unit>
+    <unit id="283867556339185636">
+      <notes>
+        <note category="description">On the page shown for an address that does not exist, under Go back home</note>
+      </notes>
+      <segment state="translated">
+        <source>Followed a link that should work? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Tell us</pc></source>
+        <target>Hai seguito un link che dovrebbe funzionare? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Faccelo sapere</pc></target>
+      </segment>
+    </unit>
     <unit id="2843459797706243256">
       <notes>
         <note category="description">At the bottom of Browse; the button opens the game proposal form</note>
@@ -3851,6 +3869,15 @@
       <segment state="translated">
         <source>Choose from the games of the people coming</source>
         <target>Scegli tra i giochi di chi viene</target>
+      </segment>
+    </unit>
+    <unit id="303754491665410131">
+      <notes>
+        <note category="description">On the Help page, for people without a mail app; the placeholder is the contact email address</note>
+      </notes>
+      <segment state="translated">
+        <source>No mail app? Write to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong class=&quot;select-all font-semibold&quot; data-testid=&quot;help-address&quot;&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc></source>
+        <target>Niente app di posta? Scrivi a <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong class=&quot;select-all font-semibold&quot; data-testid=&quot;help-address&quot;&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc></target>
       </segment>
     </unit>
     <unit id="3048609753003147221">
@@ -4980,6 +5007,15 @@
         <target>Titolo in <ph id="0" equiv="INTERPOLATION" disp="{{ languageName(lang) }}"/></target>
       </segment>
     </unit>
+    <unit id="3586224517734232725">
+      <notes>
+        <note category="description">Line above the technical details written into a problem report email; the person may delete them</note>
+      </notes>
+      <segment state="translated">
+        <source>Filled in for us (delete anything you like)</source>
+        <target>Compilato per noi (cancella quello che vuoi)</target>
+      </segment>
+    </unit>
     <unit id="3592226001673531572">
       <notes>
         <note category="description">Heading of the suggested games on a planned game night</note>
@@ -5050,6 +5086,15 @@
       <segment state="translated">
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> (Vercel Inc., United States): runs the website and the server. The server runs in Dublin, Ireland. Transfers to the United States follow the EU-US Data Privacy Framework. </source>
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> (Vercel Inc., Stati Uniti): fa funzionare il sito e il server. Il server è a Dublino, in Irlanda. I trasferimenti verso gli Stati Uniti seguono il quadro UE-USA per la protezione dei dati personali. </target>
+      </segment>
+    </unit>
+    <unit id="3633182408416422654">
+      <notes>
+        <note category="description">At the end of the Help page: where privacy requests and developers go</note>
+      </notes>
+      <segment state="translated">
+        <source> A copy of your data, a correction, or removing it? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/privacy&quot; fragment=&quot;privacy-rights&quot;&gt;" dispEnd="&lt;/a&gt;">See Privacy</pc>. Developers can also open an issue on <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://github.com/kois-studio/board-vault/issues&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">GitHub</pc>. </source>
+        <target> Una copia dei tuoi dati, una correzione o cancellarli? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/privacy&quot; fragment=&quot;privacy-rights&quot;&gt;" dispEnd="&lt;/a&gt;">Vedi Privacy</pc>. Chi sviluppa può anche aprire una issue su <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://github.com/kois-studio/board-vault/issues&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">GitHub</pc>. </target>
       </segment>
     </unit>
     <unit id="3635224618020757014">
@@ -6380,6 +6425,15 @@
         <target>Serata di gioco organizzata.</target>
       </segment>
     </unit>
+    <unit id="421855170984377089">
+      <notes>
+        <note category="description">Toast when the contact email address could not be copied on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Couldn’t copy it. Select the address and copy it yourself.</source>
+        <target>Non è stato possibile copiarlo. Seleziona l’indirizzo e copialo tu.</target>
+      </segment>
+    </unit>
     <unit id="4218793759462491615">
       <notes>
         <note category="description">Under the group name field on the page that creates a group</note>
@@ -7154,6 +7208,15 @@
         <target>Gioco</target>
       </segment>
     </unit>
+    <unit id="4652956580742185422">
+      <notes>
+        <note category="description">Answer on the landing page to Found a problem, or have a question?</note>
+      </notes>
+      <segment state="translated">
+        <source>Write to us. A person reads every email, and you don’t need a GitHub account.</source>
+        <target>Scrivici. Una persona legge ogni email, e non serve un account GitHub.</target>
+      </segment>
+    </unit>
     <unit id="46566196564321776">
       <notes>
         <note category="description">Label of the faces on the group page that open each person&apos;s games</note>
@@ -7206,6 +7269,15 @@
       <segment state="translated">
         <source>Your game nights could not be loaded, so the next one is unknown.</source>
         <target>Non è stato possibile caricare le tue serate di giochi, quindi la prossima non è nota.</target>
+      </segment>
+    </unit>
+    <unit id="466523785537407238">
+      <notes>
+        <note category="description">On the notice while Board Vault cannot be reached, after its explanation</note>
+      </notes>
+      <segment state="translated">
+        <source>Still broken after a while? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Tell us</pc></source>
+        <target>Ancora rotto dopo un po’? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Faccelo sapere</pc></target>
       </segment>
     </unit>
     <unit id="4666533801389851565">
@@ -7442,6 +7514,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="count" disp="rest"/> games</source>
         <target><ph id="0" equiv="count" disp="rest"/> giochi</target>
+      </segment>
+    </unit>
+    <unit id="47652380242299835">
+      <notes>
+        <note category="description">Footer link to the page to report a problem or ask a question</note>
+      </notes>
+      <segment state="translated">
+        <source>Help and feedback</source>
+        <target>Aiuto e suggerimenti</target>
       </segment>
     </unit>
     <unit id="4768463818227698287">
@@ -8092,6 +8173,15 @@
         <target>Cerca nel catalogo e tocca Aggiungi. Copertina, numero di persone e durata arrivano da soli.</target>
       </segment>
     </unit>
+    <unit id="5126965938337368807">
+      <notes>
+        <note category="description">Heading of a choice on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Report a problem</source>
+        <target>Segnala un problema</target>
+      </segment>
+    </unit>
     <unit id="513045381948130029">
       <notes>
         <note category="description">Error from Clerk, the sign-in provider, when an invitation link was used or withdrawn</note>
@@ -8308,6 +8398,15 @@
         <target>Accedi</target>
       </segment>
     </unit>
+    <unit id="5209549995436379050">
+      <notes>
+        <note category="description">Under Report a problem on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source> Something broke or looks wrong. The email already says which page, browser and language, so you only describe what happened. You see all of it before sending. </source>
+        <target> Qualcosa si è rotto o non si vede bene. L’email indica già pagina, browser e lingua, quindi descrivi solo cosa è successo. Vedi tutto prima di inviare. </target>
+      </segment>
+    </unit>
     <unit id="5217191935719657396">
       <notes>
         <note category="description">Help under an error when finishing sign-in failed</note>
@@ -8468,6 +8567,15 @@
       <segment state="translated">
         <source>Last played <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></source>
         <target>Ultima partita: <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></target>
+      </segment>
+    </unit>
+    <unit id="5307437515277159548">
+      <notes>
+        <note category="description">Button on the Help page that starts an email with a question or an idea</note>
+      </notes>
+      <segment state="translated">
+        <source>Write to us</source>
+        <target>Scrivici</target>
       </segment>
     </unit>
     <unit id="5317627183027865971">
@@ -8755,15 +8863,6 @@
       <segment state="translated">
         <source>Keep <ph id="0" equiv="name" disp="name"/> as an attendee because they are recorded for a played game</source>
         <target>Mantieni <ph id="0" equiv="name" disp="name"/> tra le persone invitate perché risulta in un gioco giocato</target>
-      </segment>
-    </unit>
-    <unit id="5506805882198943220">
-      <notes>
-        <note category="description">Subject of the email a reader starts from the contact link in the footer</note>
-      </notes>
-      <segment state="translated">
-        <source>Board Vault</source>
-        <target>Board Vault</target>
       </segment>
     </unit>
     <unit id="5511632235866983478">
@@ -9213,6 +9312,15 @@
         <target>Controlla come l’hai scritto</target>
       </segment>
     </unit>
+    <unit id="5741574844844321278">
+      <notes>
+        <note category="description">Button on the Help page that starts an email reporting a problem</note>
+      </notes>
+      <segment state="translated">
+        <source>Write the report</source>
+        <target>Scrivi la segnalazione</target>
+      </segment>
+    </unit>
     <unit id="5741634183649798398">
       <notes>
         <note category="description">Toast after saving who came to a game night</note>
@@ -9630,6 +9738,15 @@
         <target>No, unisciti come nuova persona</target>
       </segment>
     </unit>
+    <unit id="596583484090545803">
+      <notes>
+        <note category="description">Question on the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Found a problem, or have a question?</source>
+        <target>Hai trovato un problema o hai una domanda?</target>
+      </segment>
+    </unit>
     <unit id="5968132631442328843">
       <notes>
         <note category="description">Heading of the form for who won a game</note>
@@ -9664,6 +9781,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="title" disp="gameTitle(game)"/> ownership for <ph id="1" equiv="name" disp="name"/></source>
         <target>Se <ph id="1" equiv="name" disp="name"/> possiede <ph id="0" equiv="title" disp="gameTitle(game)"/></target>
+      </segment>
+    </unit>
+    <unit id="5990642021000137684">
+      <notes>
+        <note category="description">Button on the Help page that copies the contact email address</note>
+      </notes>
+      <segment state="translated">
+        <source>Copy address</source>
+        <target>Copia indirizzo</target>
       </segment>
     </unit>
     <unit id="5991799134126388640">
@@ -12009,6 +12135,15 @@
         <target>Riprova a caricare gli inviti</target>
       </segment>
     </unit>
+    <unit id="7132108428263709477">
+      <notes>
+        <note category="description">Under Ask a question or share an idea on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>How something works, or what you would like Board Vault to do.</source>
+        <target>Come funziona qualcosa, o cosa vorresti che facesse Board Vault.</target>
+      </segment>
+    </unit>
     <unit id="7139520592812430718">
       <notes>
         <note category="description">Button that opens the form to create a group</note>
@@ -12016,6 +12151,15 @@
       <segment state="translated">
         <source>Create a group</source>
         <target>Crea un gruppo</target>
+      </segment>
+    </unit>
+    <unit id="7142414111434476297">
+      <notes>
+        <note category="description">Heading of a choice on the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Ask a question or share an idea</source>
+        <target>Fai una domanda o condividi un’idea</target>
       </segment>
     </unit>
     <unit id="7148495897092943876">
@@ -12734,6 +12878,15 @@
         <target>Affinità di <ph id="0" equiv="score" disp="this.score()"/> su 100</target>
       </segment>
     </unit>
+    <unit id="7591529335263161422">
+      <notes>
+        <note category="description">Introduction at the top of the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source> Ask anything, report a problem, or share an idea. No GitHub account needed: write to us and a person reads every email. </source>
+        <target> Chiedi qualsiasi cosa, segnala un problema o condividi un’idea. Non serve un account GitHub: scrivici e una persona legge ogni email. </target>
+      </segment>
+    </unit>
     <unit id="7593555694782789615">
       <notes>
         <note category="description">Next to a catalogue game in the game proposal form, opens its page to add it</note>
@@ -13448,15 +13601,6 @@
         <target>Sei in pari con tutto.</target>
       </segment>
     </unit>
-    <unit id="7892199283551347204">
-      <notes>
-        <note category="description">Subject of the email a reader starts from the privacy page</note>
-      </notes>
-      <segment state="translated">
-        <source>About my data in Board Vault</source>
-        <target>Sui miei dati in Board Vault</target>
-      </segment>
-    </unit>
     <unit id="7894133274112638816">
       <notes>
         <note category="description">Hint in the edition chooser: your copy shows the title of the edition you pick</note>
@@ -13500,6 +13644,15 @@
       <segment state="translated">
         <source>Loading your submission stats…</source>
         <target>Caricamento delle statistiche delle tue proposte…</target>
+      </segment>
+    </unit>
+    <unit id="7903018350345715317">
+      <notes>
+        <note category="description">First prompt in the email a problem report from the Help page starts</note>
+      </notes>
+      <segment state="translated">
+        <source>What happened?</source>
+        <target>Cosa è successo?</target>
       </segment>
     </unit>
     <unit id="7903843199053930">
@@ -13570,15 +13723,6 @@
       <segment state="translated">
         <source>Added to the <ph id="0" equiv="date" disp="this.nextNightLabel()"/> shortlist.</source>
         <target>Aggiunto alla preselezione del <ph id="0" equiv="date" disp="this.nextNightLabel()"/>.</target>
-      </segment>
-    </unit>
-    <unit id="7922989125096435449">
-      <notes>
-        <note category="description">Footer link that writes an email to Board Vault</note>
-      </notes>
-      <segment state="translated">
-        <source>Contact</source>
-        <target>Contatti</target>
       </segment>
     </unit>
     <unit id="7924912164252500969">
@@ -14605,6 +14749,15 @@
       <segment state="translated">
         <source>You are the group creator, you cannot leave!</source>
         <target>Hai creato il gruppo, quindi non puoi lasciarlo.</target>
+      </segment>
+    </unit>
+    <unit id="8464797452078992780">
+      <notes>
+        <note category="description">Second prompt in the email a problem report from the Help page starts</note>
+      </notes>
+      <segment state="translated">
+        <source>What did you expect?</source>
+        <target>Cosa ti aspettavi?</target>
       </segment>
     </unit>
     <unit id="8468677650771051088">

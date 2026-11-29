@@ -267,7 +267,12 @@
                         {{ item.q }}
                         <app-icon name="chevron-down" [size]="18" className="shrink-0 transition group-open:rotate-180 motion-reduce:transition-none" />
                     </summary>
-                    <p class="max-w-[36em] pb-4 leading-relaxed text-bv-text-muted">{{ item.a }}</p>
+                    <p class="max-w-[36em] pb-4 leading-relaxed text-bv-text-muted">
+                        {{ item.a }}
+                        @if (item.link; as link) {
+                            <a class="font-medium text-bv-primary underline" [routerLink]="link.route">{{ link.label }}</a>
+                        }
+                    </p>
                 </details>
                 }
             </div>

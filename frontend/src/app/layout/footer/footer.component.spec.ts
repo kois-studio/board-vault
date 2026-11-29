@@ -22,7 +22,7 @@ describe('LayoutFooterComponent', () => {
         fixture.detectChanges()
     })
 
-    it('shows signed-out visitors the landing sections, sign-in, privacy, contact, and the theme switch', () => {
+    it('shows signed-out visitors the landing sections, sign-in, privacy, help, and the theme switch', () => {
         expect(linkTexts()).toEqual([
             'Features',
             'How it works',
@@ -31,9 +31,11 @@ describe('LayoutFooterComponent', () => {
             'Sign in',
             'Create an account',
             'Privacy',
-            'Contact',
+            'Help and feedback',
         ])
-        expect(element().querySelector('a[href^="mailto:contact@kois.app"]')).not.toBeNull()
+        // Help is a page now (#377); the address stays in the text for anyone who wants it.
+        expect(element().querySelector('a[href="/help"]')).not.toBeNull()
+        expect(element().textContent).toContain('contact@kois.app')
         expect(element().querySelector('app-theme-switch')).not.toBeNull()
     })
 
@@ -44,7 +46,7 @@ describe('LayoutFooterComponent', () => {
         const footer = element().querySelector('footer')
         expect(footer?.classList).toContain('hidden')
         expect(footer?.classList).toContain('lg:block')
-        expect(linkTexts()).toEqual(['Privacy', 'Contact', 'Source code on GitHub'])
+        expect(linkTexts()).toEqual(['Privacy', 'Help and feedback', 'Source code on GitHub'])
         // The theme switch lives in the avatar menu.
         expect(element().querySelector('app-theme-switch')).toBeNull()
     })

@@ -5,4 +5,5 @@
         Oops, are you lost? <br/> The page you are looking for might have been removed or its name changed.
     </p>
     <a appButton size="large" class="mt-8" [routerLink]="isAuthenticated() ? '/dashboard' : '/'" i18n="Button on the page shown for an address that does not exist">Go back home</a>
+    <p class="mt-6 text-sm text-bv-text-muted" i18n="On the page shown for an address that does not exist, under Go back home">Followed a link that should work? <a class="font-medium text-bv-primary underline" routerLink="/help">Tell us</a></p>
 </div>

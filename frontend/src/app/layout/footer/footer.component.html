@@ -6,7 +6,7 @@
         <span aria-hidden="true">·</span>
         <a routerLink="/privacy" class="transition hover:text-bv-primary" i18n="Footer link to the privacy page">Privacy</a>
         <span aria-hidden="true">·</span>
-        <a [href]="contactLink" class="transition hover:text-bv-primary" i18n="Footer link that writes an email to Board Vault">Contact</a>
+        <a routerLink="/help" class="transition hover:text-bv-primary" i18n="Footer link to the page to report a problem or ask a question">Help and feedback</a>
         <span aria-hidden="true">·</span>
         <a href="https://github.com/kois-studio/board-vault" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition hover:text-bv-primary"><app-github-mark [size]="14" /><ng-container i18n="Footer link to the project repository">Source code on GitHub</ng-container></a>
     </div>
@@ -44,7 +44,7 @@
             <h2 class="text-sm font-semibold uppercase tracking-wider text-bv-text-muted" i18n="Heading of the footer column of links to the privacy page and to contact Board Vault">Help</h2>
             <ul class="mt-4 space-y-3">
                 <li><a routerLink="/privacy" class="transition hover:text-bv-primary" i18n="Footer link to the privacy page">Privacy</a></li>
-                <li><a [href]="contactLink" class="transition hover:text-bv-primary" i18n="Footer link that writes an email to Board Vault">Contact</a></li>
+                <li><a routerLink="/help" class="transition hover:text-bv-primary" i18n="Footer link to the page to report a problem or ask a question">Help and feedback</a></li>
             </ul>
             <p class="mt-4 text-sm" i18n="Under the contact link in the footer of the public pages; the placeholder is the contact email address">Questions or ideas? Write to {{ contactEmail }}. A person reads every email.</p>
         </div>

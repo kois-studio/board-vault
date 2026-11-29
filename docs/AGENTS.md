@@ -21,6 +21,7 @@ and Upstash.
 | Touch sign-in, sessions, or account resolution | [authentication.md](authentication.md), [ADR-0012](adr/0012-clerk-only-authentication.md) |
 | Sign in locally or run Clerk browser tests | [how-to/run-with-clerk.md](how-to/run-with-clerk.md) |
 | Add or read an environment variable | [environments.md](environments.md) |
+| Answer an email to contact@kois.app (a problem, a question, a privacy request) | [how-to/handle-contact-email.md](how-to/handle-contact-email.md) |
 | Production is down or misbehaving | [how-to/recover-production.md](how-to/recover-production.md) |
 | Tag catalogue games that have no tags (after approving proposals) | [how-to/tag-untagged-games.md](how-to/tag-untagged-games.md) (existing tags only, owner OKs the list, nothing to clear) |
 | Seed or re-run the Wikidata catalogue import | [how-to/import-wikidata-catalogue.md](how-to/import-wikidata-catalogue.md) (dry run first, backup, owner runs it on shared databases) |

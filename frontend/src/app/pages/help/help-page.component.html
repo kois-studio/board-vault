@@ -1,0 +1,37 @@
+<!-- A plain reading page, like Privacy: one column, open to everyone. The layout gives the header, the footer and the page's <main>. -->
+<div class="mx-auto max-w-3xl px-4 py-12 text-bv-text sm:px-6 lg:py-16">
+    <h1 class="text-4xl font-bold tracking-tight" i18n="Heading of the Help page">Help and feedback</h1>
+    <p class="mt-4 text-lg leading-8 text-bv-text-muted" i18n="Introduction at the top of the Help page">
+        Ask anything, report a problem, or share an idea. No GitHub account needed: write to us and a person reads every email.
+    </p>
+
+    <ul class="mt-10 space-y-4">
+        <li class="flex gap-4 rounded-lg border border-bv-border bg-bv-surface p-5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bv-primary-soft text-bv-on-primary-soft" aria-hidden="true"><app-icon name="triangle-alert" [size]="20" /></span>
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold" i18n="Heading of a choice on the Help page">Report a problem</h2>
+                <p class="mt-1 text-sm leading-6 text-bv-text-muted" i18n="Under Report a problem on the Help page">
+                    Something broke or looks wrong. The email already says which page, browser and language, so you only describe what happened. You see all of it before sending.
+                </p>
+                <a appButton class="mt-3" icon="mail" [href]="problemLink()" data-testid="help-problem" i18n="Button on the Help page that starts an email reporting a problem">Write the report</a>
+            </div>
+        </li>
+        <li class="flex gap-4 rounded-lg border border-bv-border bg-bv-surface p-5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bv-primary-soft text-bv-on-primary-soft" aria-hidden="true"><app-icon name="circle-help" [size]="20" /></span>
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold" i18n="Heading of a choice on the Help page">Ask a question or share an idea</h2>
+                <p class="mt-1 text-sm leading-6 text-bv-text-muted" i18n="Under Ask a question or share an idea on the Help page">How something works, or what you would like Board Vault to do.</p>
+                <a appButton variant="secondary" class="mt-3" icon="mail" [href]="questionLink" data-testid="help-question" i18n="Button on the Help page that starts an email with a question or an idea">Write to us</a>
+            </div>
+        </li>
+    </ul>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-bv-surface-2 px-5 py-4">
+        <p class="min-w-0 text-sm wrap-anywhere" i18n="On the Help page, for people without a mail app; the placeholder is the contact email address">No mail app? Write to <strong class="select-all font-semibold" data-testid="help-address">{{ contactEmail }}</strong></p>
+        <button appButton type="button" variant="secondary" size="small" (click)="copyAddress()" i18n="Button on the Help page that copies the contact email address">Copy address</button>
+    </div>
+
+    <p class="mt-8 text-sm leading-6 text-bv-text-muted" i18n="At the end of the Help page: where privacy requests and developers go">
+        A copy of your data, a correction, or removing it? <a class="font-medium text-bv-primary underline" routerLink="/privacy" fragment="privacy-rights">See Privacy</a>. Developers can also open an issue on <a class="font-medium text-bv-primary underline" href="https://github.com/kois-studio/board-vault/issues" target="_blank" rel="noopener">GitHub</a>.
+    </p>
+</div>

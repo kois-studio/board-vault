@@ -2317,6 +2317,15 @@
         <source>Plum and lilac. The Board Vault colors.</source>
       </segment>
     </unit>
+    <unit id="2228679849585991359">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.ts</note>
+        <note category="description">Toast after copying the contact email address on the Help page</note>
+      </notes>
+      <segment>
+        <source>Address copied</source>
+      </segment>
+    </unit>
     <unit id="223321090152278153">
       <notes>
         <note category="location">src/app/core/utils/groupActivity.ts</note>
@@ -3528,6 +3537,15 @@
         <source>Length</source>
       </segment>
     </unit>
+    <unit id="283867556339185636">
+      <notes>
+        <note category="location">src/app/pages/errors/page-not-found/page-not-found.component.html</note>
+        <note category="description">On the page shown for an address that does not exist, under Go back home</note>
+      </notes>
+      <segment>
+        <source>Followed a link that should work? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Tell us</pc></source>
+      </segment>
+    </unit>
     <unit id="2843459797706243256">
       <notes>
         <note category="location">src/app/pages/collection-page/browse-page/browse-page.component.html</note>
@@ -3932,6 +3950,15 @@
       </notes>
       <segment>
         <source>Choose from the games of the people coming</source>
+      </segment>
+    </unit>
+    <unit id="303754491665410131">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, for people without a mail app; the placeholder is the contact email address</note>
+      </notes>
+      <segment>
+        <source>No mail app? Write to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong class=&quot;select-all font-semibold&quot; data-testid=&quot;help-address&quot;&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc></source>
       </segment>
     </unit>
     <unit id="3048609753003147221">
@@ -5070,6 +5097,15 @@
         <source>Title in <ph id="0" equiv="INTERPOLATION" disp="{{ languageName(lang) }}"/></source>
       </segment>
     </unit>
+    <unit id="3586224517734232725">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.ts</note>
+        <note category="description">Line above the technical details written into a problem report email; the person may delete them</note>
+      </notes>
+      <segment>
+        <source>Filled in for us (delete anything you like)</source>
+      </segment>
+    </unit>
     <unit id="3592226001673531572">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -5140,6 +5176,15 @@
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> (Vercel Inc., United States): runs the website and the server. The server runs in Dublin, Ireland. Transfers to the United States follow the EU-US Data Privacy Framework. </source>
+      </segment>
+    </unit>
+    <unit id="3633182408416422654">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">At the end of the Help page: where privacy requests and developers go</note>
+      </notes>
+      <segment>
+        <source> A copy of your data, a correction, or removing it? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/privacy&quot; fragment=&quot;privacy-rights&quot;&gt;" dispEnd="&lt;/a&gt;">See Privacy</pc>. Developers can also open an issue on <pc id="1" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://github.com/kois-studio/board-vault/issues&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">GitHub</pc>. </source>
       </segment>
     </unit>
     <unit id="3635224618020757014">
@@ -6501,6 +6546,15 @@
         <source>Game night planned.</source>
       </segment>
     </unit>
+    <unit id="421855170984377089">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.ts</note>
+        <note category="description">Toast when the contact email address could not be copied on the Help page</note>
+      </notes>
+      <segment>
+        <source>Couldn’t copy it. Select the address and copy it yourself.</source>
+      </segment>
+    </unit>
     <unit id="4218793759462491615">
       <notes>
         <note category="location">src/app/pages/groups/group-create/group-create.component.html</note>
@@ -7278,6 +7332,15 @@
         <source>Game</source>
       </segment>
     </unit>
+    <unit id="4652956580742185422">
+      <notes>
+        <note category="location">src/app/pages/landing/landing.component.ts</note>
+        <note category="description">Answer on the landing page to Found a problem, or have a question?</note>
+      </notes>
+      <segment>
+        <source>Write to us. A person reads every email, and you don’t need a GitHub account.</source>
+      </segment>
+    </unit>
     <unit id="46566196564321776">
       <notes>
         <note category="location">src/app/pages/group-view/group-view.component.html</note>
@@ -7330,6 +7393,15 @@
       </notes>
       <segment>
         <source>Your game nights could not be loaded, so the next one is unknown.</source>
+      </segment>
+    </unit>
+    <unit id="466523785537407238">
+      <notes>
+        <note category="location">src/app/layout/connectivity-banner/connectivity-banner.component.html</note>
+        <note category="description">On the notice while Board Vault cannot be reached, after its explanation</note>
+      </notes>
+      <segment>
+        <source>Still broken after a while? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Tell us</pc></source>
       </segment>
     </unit>
     <unit id="4666533801389851565">
@@ -7569,6 +7641,18 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="rest"/> games</source>
+      </segment>
+    </unit>
+    <unit id="47652380242299835">
+      <notes>
+        <note category="location">src/app/layout/footer/footer.component.html</note>
+        <note category="location">src/app/layout/profile-menu/profile-menu.component.html</note>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="location">src/app/pages/landing/landing.component.ts</note>
+        <note category="description">Footer link to the page to report a problem or ask a question</note>
+      </notes>
+      <segment>
+        <source>Help and feedback</source>
       </segment>
     </unit>
     <unit id="4768463818227698287">
@@ -8230,6 +8314,15 @@
         <source>Search the catalogue and tap Add. The box art, player count and play time come with it.</source>
       </segment>
     </unit>
+    <unit id="5126965938337368807">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Heading of a choice on the Help page</note>
+      </notes>
+      <segment>
+        <source>Report a problem</source>
+      </segment>
+    </unit>
     <unit id="513045381948130029">
       <notes>
         <note category="location">src/app/core/i18n/clerk-localization.ts</note>
@@ -8451,6 +8544,15 @@
         <source>Sign in</source>
       </segment>
     </unit>
+    <unit id="5209549995436379050">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Under Report a problem on the Help page</note>
+      </notes>
+      <segment>
+        <source> Something broke or looks wrong. The email already says which page, browser and language, so you only describe what happened. You see all of it before sending. </source>
+      </segment>
+    </unit>
     <unit id="5217191935719657396">
       <notes>
         <note category="location">src/app/layout/auth-handoff/auth-handoff.component.html</note>
@@ -8616,6 +8718,15 @@
       </notes>
       <segment>
         <source>Last played <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></source>
+      </segment>
+    </unit>
+    <unit id="5307437515277159548">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Button on the Help page that starts an email with a question or an idea</note>
+      </notes>
+      <segment>
+        <source>Write to us</source>
       </segment>
     </unit>
     <unit id="5317627183027865971">
@@ -8908,16 +9019,6 @@
       </notes>
       <segment>
         <source>Keep <ph id="0" equiv="name" disp="name"/> as an attendee because they are recorded for a played game</source>
-      </segment>
-    </unit>
-    <unit id="5506805882198943220">
-      <notes>
-        <note category="location">src/app/layout/footer/footer.component.ts</note>
-        <note category="location">src/app/layout/profile-menu/profile-menu.component.ts</note>
-        <note category="description">Subject of the email a reader starts from the contact link in the footer</note>
-      </notes>
-      <segment>
-        <source>Board Vault</source>
       </segment>
     </unit>
     <unit id="5511632235866983478">
@@ -9373,6 +9474,15 @@
         <source>Please review the spelling</source>
       </segment>
     </unit>
+    <unit id="5741574844844321278">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Button on the Help page that starts an email reporting a problem</note>
+      </notes>
+      <segment>
+        <source>Write the report</source>
+      </segment>
+    </unit>
     <unit id="5741634183649798398">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
@@ -9791,6 +9901,15 @@
         <source>No, join as new person</source>
       </segment>
     </unit>
+    <unit id="596583484090545803">
+      <notes>
+        <note category="location">src/app/pages/landing/landing.component.ts</note>
+        <note category="description">Question on the landing page</note>
+      </notes>
+      <segment>
+        <source>Found a problem, or have a question?</source>
+      </segment>
+    </unit>
     <unit id="5968132631442328843">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -9825,6 +9944,15 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="title" disp="gameTitle(game)"/> ownership for <ph id="1" equiv="name" disp="name"/></source>
+      </segment>
+    </unit>
+    <unit id="5990642021000137684">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Button on the Help page that copies the contact email address</note>
+      </notes>
+      <segment>
+        <source>Copy address</source>
       </segment>
     </unit>
     <unit id="5991799134126388640">
@@ -12213,6 +12341,15 @@
         <source>Retry invitations</source>
       </segment>
     </unit>
+    <unit id="7132108428263709477">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Under Ask a question or share an idea on the Help page</note>
+      </notes>
+      <segment>
+        <source>How something works, or what you would like Board Vault to do.</source>
+      </segment>
+    </unit>
     <unit id="7139520592812430718">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -12222,6 +12359,15 @@
       </notes>
       <segment>
         <source>Create a group</source>
+      </segment>
+    </unit>
+    <unit id="7142414111434476297">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Heading of a choice on the Help page</note>
+      </notes>
+      <segment>
+        <source>Ask a question or share an idea</source>
       </segment>
     </unit>
     <unit id="7148495897092943876">
@@ -12948,6 +13094,15 @@
       </notes>
       <segment>
         <source>Fit score <ph id="0" equiv="score" disp="this.score()"/> out of 100</source>
+      </segment>
+    </unit>
+    <unit id="7591529335263161422">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Introduction at the top of the Help page</note>
+      </notes>
+      <segment>
+        <source> Ask anything, report a problem, or share an idea. No GitHub account needed: write to us and a person reads every email. </source>
       </segment>
     </unit>
     <unit id="7593555694782789615">
@@ -13681,15 +13836,6 @@
         <source>You’re all caught up.</source>
       </segment>
     </unit>
-    <unit id="7892199283551347204">
-      <notes>
-        <note category="location">src/app/pages/privacy/privacy-page.component.ts</note>
-        <note category="description">Subject of the email a reader starts from the privacy page</note>
-      </notes>
-      <segment>
-        <source>About my data in Board Vault</source>
-      </segment>
-    </unit>
     <unit id="7894133274112638816">
       <notes>
         <note category="location">src/app/components/edition-choice-dialog/edition-choice-dialog.component.html</note>
@@ -13733,6 +13879,15 @@
       </notes>
       <segment>
         <source>Loading your submission stats…</source>
+      </segment>
+    </unit>
+    <unit id="7903018350345715317">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.ts</note>
+        <note category="description">First prompt in the email a problem report from the Help page starts</note>
+      </notes>
+      <segment>
+        <source>What happened?</source>
       </segment>
     </unit>
     <unit id="7903843199053930">
@@ -13805,16 +13960,6 @@
       </notes>
       <segment>
         <source>Added to the <ph id="0" equiv="date" disp="this.nextNightLabel()"/> shortlist.</source>
-      </segment>
-    </unit>
-    <unit id="7922989125096435449">
-      <notes>
-        <note category="location">src/app/layout/footer/footer.component.html</note>
-        <note category="location">src/app/layout/profile-menu/profile-menu.component.html</note>
-        <note category="description">Footer link that writes an email to Board Vault</note>
-      </notes>
-      <segment>
-        <source>Contact</source>
       </segment>
     </unit>
     <unit id="7924912164252500969">
@@ -14876,6 +15021,15 @@
       </notes>
       <segment>
         <source>You are the group creator, you cannot leave!</source>
+      </segment>
+    </unit>
+    <unit id="8464797452078992780">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.ts</note>
+        <note category="description">Second prompt in the email a problem report from the Help page starts</note>
+      </notes>
+      <segment>
+        <source>What did you expect?</source>
       </segment>
     </unit>
     <unit id="8468677650771051088">

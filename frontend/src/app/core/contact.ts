@@ -1,6 +1,6 @@
 /**
- * How people reach whoever runs Board Vault. Every contact link and the privacy page read these, so a new inbox
- * or a registered company is a change here only.
+ * How people reach whoever runs Board Vault. Every contact link, the Help page and the privacy page read these, so a
+ * new inbox or a registered company is a change here only.
  */
 
 /** The studio inbox (Proton), read by a person. */
@@ -9,7 +9,18 @@ export const CONTACT_EMAIL = 'contact@kois.app'
 /** Who is responsible for personal data in Board Vault (the GDPR controller), named on the privacy page. */
 export const DATA_CONTROLLER = 'David M. Fajardo Oubiña'
 
-/** A `mailto:` link to the inbox, with the subject already filled in. */
-export function contactMailto(subject: string): string {
-    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+/**
+ * What an email is about (#377). The subjects stay in English in every language, so the inbox, shared by every Kois
+ * app, can sort Board Vault's problems, questions and privacy requests with one filter each.
+ */
+export const CONTACT_SUBJECTS = {
+    problem: 'Board Vault · problem',
+    question: 'Board Vault · question',
+    privacy: 'Board Vault · privacy',
+} as const
+
+/** A `mailto:` link to the inbox, with the subject and, optionally, the body already filled in. */
+export function contactMailto(subject: string, body?: string): string {
+    const query = `subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`
+    return `mailto:${CONTACT_EMAIL}?${query}`
 }

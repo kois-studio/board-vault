@@ -50,6 +50,11 @@
                     }
                 </a>
             </li>
+            <li>
+                <a routerLink="/help" class="app-menu-item" data-testid="menu-help">
+                    <app-icon name="circle-help" [size]="18" /> <ng-container i18n="Item of the avatar menu that opens the page to report a problem or ask a question">Help and feedback</ng-container>
+                </a>
+            </li>
             @if (isAdmin()) {
             <li>
                 <a routerLink="/admin" class="app-menu-item">
@@ -68,8 +73,6 @@
             <a routerLink="/" class="inline-flex min-h-11 items-center hover:text-bv-primary" i18n="Link in the avatar menu to the landing page">About Board Vault</a>
             <span aria-hidden="true">·</span>
             <a routerLink="/privacy" class="inline-flex min-h-11 items-center hover:text-bv-primary" i18n="Link in the avatar menu to the privacy page">Privacy</a>
-            <span aria-hidden="true">·</span>
-            <a [href]="contactLink" class="inline-flex min-h-11 items-center hover:text-bv-primary" i18n="Link in the avatar menu that writes an email to Board Vault">Contact</a>
             <span aria-hidden="true">·</span>
             <a href="https://github.com/kois-studio/board-vault" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 hover:text-bv-primary"><app-github-mark [size]="14" /><ng-container i18n="Link in the avatar menu to the project repository">Source code</ng-container></a>
         </p>

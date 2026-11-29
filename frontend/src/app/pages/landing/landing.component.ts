@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { ImageProfileComponent } from '../../components/image-profile/image-profile.component'
 import { RecommendationCardComponent } from '../../components/recommendation-card/recommendation-card.component'
 import { ButtonComponent } from '../../components/ui/button/button.component'
@@ -34,6 +35,7 @@ const COVER_TILT = [-4, 2, 3, 2, -3, 1, -1, -2, -3, 4, -2, 2]
         InPageLinkDirective,
         RecommendationCardComponent,
         ReviewDisplayComponent,
+        RouterLink,
     ],
     selector: 'app-landing',
     templateUrl: 'landing.component.html',
@@ -102,6 +104,14 @@ export class LandingComponent {
         {
             q: $localize`:Question on the landing page:Is it open source?`,
             a: $localize`:Answer on the landing page to Is it open source?:Yes. The code is public on GitHub under the MIT license.`,
+        },
+        {
+            q: $localize`:Question on the landing page:Found a problem, or have a question?`,
+            a: $localize`:Answer on the landing page to Found a problem, or have a question?:Write to us. A person reads every email, and you don’t need a GitHub account.`,
+            link: {
+                label: $localize`:Link after an answer on the landing page, to the page to report a problem or ask a question:Help and feedback`,
+                route: '/help',
+            },
         },
     ]
 }

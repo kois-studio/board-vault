@@ -7,6 +7,7 @@
                 <p class="min-w-0 text-sm leading-6 text-bv-text">
                     <strong class="block font-semibold" i18n="Notice under the header while Board Vault cannot be reached">We can’t reach Board Vault right now.</strong>
                     <span class="text-bv-text-muted" i18n="Notice under the header while Board Vault cannot be reached, below the heading">What you see may be out of date, and changes won’t save until we’re back.</span>
+                    <span class="block text-bv-text-muted" i18n="On the notice while Board Vault cannot be reached, after its explanation">Still broken after a while? <a class="font-medium text-bv-primary underline" routerLink="/help">Tell us</a></span>
                 </p>
             </div>
             <button #retryButton appButton type="button" variant="secondary" icon="refresh" [loading]="isChecking()" (click)="retry()" i18n="Button on the notice while Board Vault cannot be reached; reloads what could not load">Try again</button>

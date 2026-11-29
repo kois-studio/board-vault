@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, ElementRef, effect, Injector, inject, untracked, viewChild } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { ButtonComponent } from '../../components/ui/button/button.component'
 import { IconComponent } from '../../components/ui/icon/icon.component'
 import { ConnectivityService } from '../../core/services/connectivity.service'
@@ -13,7 +14,7 @@ import { LoginService } from '../../core/services/login.service'
  * (#238). The `role="status"` region stays in the page, so screen readers announce the notice when it appears.
  */
 @Component({
-    imports: [ButtonComponent, IconComponent],
+    imports: [ButtonComponent, IconComponent, RouterLink],
     selector: 'app-connectivity-banner',
     templateUrl: 'connectivity-banner.component.html',
 })

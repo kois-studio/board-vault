@@ -41,6 +41,11 @@ export const routes: Routes = [
                 path: 'privacy',
                 loadComponent: () => import('./pages/privacy/privacy-page.component').then((m) => m.PrivacyPageComponent),
             },
+            // Help and feedback (#377): signed in or not, so anyone can report a problem or ask.
+            {
+                path: 'help',
+                loadComponent: () => import('./pages/help/help-page.component').then((m) => m.HelpPageComponent),
+            },
             // accessible to unauthenticated users
             {
                 path: 'login',

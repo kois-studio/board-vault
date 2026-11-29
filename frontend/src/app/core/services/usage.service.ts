@@ -27,6 +27,8 @@ export function routeTemplate(root: ActivatedRouteSnapshot): string {
 @Injectable({ providedIn: 'root' })
 export class CurrentViewService {
     readonly view = signal<string | null>(null)
+    /** The screen before this one, as a route template: the page a problem report from Help is about (#377). */
+    readonly previousView = signal<string | null>(null)
 }
 
 /** API requests say which screen they came from, so an action knows where it started (ADR-0021). */
@@ -64,6 +66,7 @@ export class UsageService {
                 // The same page again (a fragment, a query) is not a new view.
                 if (page === previous) return
                 this.from = previous
+                this.currentView.previousView.set(previous)
                 this.counted = false
                 this.currentView.view.set(page)
                 this.count()

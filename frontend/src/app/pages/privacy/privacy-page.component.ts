@@ -1,6 +1,6 @@
 import { Component } from '@angular/core'
 import { RouterLink } from '@angular/router'
-import { CONTACT_EMAIL, contactMailto, DATA_CONTROLLER } from '../../core/contact'
+import { CONTACT_EMAIL, CONTACT_SUBJECTS, contactMailto, DATA_CONTROLLER } from '../../core/contact'
 import { formatDateTime } from '../../core/i18n/format'
 
 /**
@@ -14,8 +14,6 @@ import { formatDateTime } from '../../core/i18n/format'
 export class PrivacyPageComponent {
     protected readonly contactEmail = CONTACT_EMAIL
     protected readonly controllerName = DATA_CONTROLLER
-    protected readonly contactLink = contactMailto(
-        $localize`:Subject of the email a reader starts from the privacy page:About my data in Board Vault`,
-    )
+    protected readonly contactLink = contactMailto(CONTACT_SUBJECTS.privacy)
     protected readonly lastUpdated = formatDateTime(new Date(2026, 10, 12), { dateStyle: 'long' })
 }
