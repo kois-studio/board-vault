@@ -21,6 +21,7 @@ import {
     clerkAuthStatusSchema,
     clerkSyncResultSchema,
     createdGroupSchema,
+    gameCompleteListSchema,
     gameCompleteSchema,
     gameEditionsSchema,
     gameOwnedSchema,
@@ -834,6 +835,13 @@ export class Api {
     }
 
     /** Totals over your whole history, or the nights of one group or with one game (#252). */
+    /** Every game you played on a finished night, once each, newest first: what Reviews offers to rate. */
+    getUserPlayedGames(userId: number) {
+        return this.http
+            .get<Array<GameCompleteType>>(`${this.url}/play/users/${userId}/history/played-games`)
+            .pipe(map((response) => gameCompleteListSchema.parse(response)))
+    }
+
     getUserHistorySummary(userId: number, filters: { groupId?: number; gameId?: number } = {}) {
         const params: Record<string, number> = {}
         if (filters.groupId !== undefined) params['groupId'] = filters.groupId

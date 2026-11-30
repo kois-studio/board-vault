@@ -4886,6 +4886,45 @@
         ]
       }
     },
+    "/play/users/{userId}/history/played-games": {
+      "get": {
+        "operationId": "PlayController_getUserPlayedGames",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameCompleteDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every game the user played on a finished night, once each, most recently played first",
+        "tags": [
+          "play"
+        ]
+      }
+    },
     "/play/users/{userId}/meets": {
       "get": {
         "operationId": "PlayController_getUserMeets",

@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { RequestLocale } from '../../../common/decorators/request-locale.decorator.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
+import { GameCompleteDto } from '../../../common/types/game.type.js'
 import { AccountMeetDto } from '../../../common/types/meet.type.js'
 
 import { PlayService } from './play.service.js'
@@ -110,6 +111,14 @@ export class PlayController {
         @RequestLocale() locale: Locale,
     ) {
         return this.playService.getUserHistorySummary(userId, query, locale)
+    }
+
+    @UseGuards(UserOwnershipGuard)
+    @Get('/users/:userId/history/played-games')
+    @ApiOperation({ summary: 'Every game the user played on a finished night, once each, most recently played first' })
+    @ApiResponse({ status: 200, type: [GameCompleteDto] })
+    async getUserPlayedGames(@Param('userId', ParseIntPipe) userId: number, @RequestLocale() locale: Locale) {
+        return this.playService.getUserPlayedGames(userId, locale)
     }
 
     @UseGuards(UserOwnershipGuard)

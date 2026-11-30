@@ -100,6 +100,7 @@ const gameCompleteObject = z.object({
 })
 
 export const gameCompleteSchema: z.ZodMiniType<GameCompleteType> = gameCompleteObject
+export const gameCompleteListSchema = z.array(gameCompleteSchema)
 
 /** Shelf entries say which edition the copy is; the wishlist's entries do not, which reads as "not said". */
 const ownedGameCompleteSchema: z.ZodMiniType<OwnedGameCompleteType> = z.extend(gameCompleteObject, {

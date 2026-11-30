@@ -2196,15 +2196,6 @@
         <target>Noche marcada como en curso.</target>
       </segment>
     </unit>
-    <unit id="2190007641518402590">
-      <notes>
-        <note category="description">Error on the Reviews page when your groups could not load</note>
-      </notes>
-      <segment state="translated">
-        <source>The games from your groups could not be loaded, so the ones waiting for your rating are missing.</source>
-        <target>No se han podido cargar los juegos de tus grupos, así que faltan los que esperan tu puntuación.</target>
-      </segment>
-    </unit>
     <unit id="2191804087027655913">
       <notes>
         <note category="description">Upcoming card on the Play page while it loads</note>
@@ -3291,15 +3282,6 @@
       <segment state="translated">
         <source>The history could not be loaded.</source>
         <target>No se ha podido cargar el historial.</target>
-      </segment>
-    </unit>
-    <unit id="276581714137144093">
-      <notes>
-        <note category="description">Under the heading Waiting for your rating</note>
-      </notes>
-      <segment state="translated">
-        <source>Games someone in your groups owns that you haven’t rated yet.</source>
-        <target>Juegos que tiene alguien de tus grupos y que aún no has puntuado.</target>
       </segment>
     </unit>
     <unit id="2766969724475977787">
@@ -8792,6 +8774,15 @@
         <target>¿Eliminar <ph id="0" equiv="INTERPOLATION" disp="{{ groupData?.name }}"/>?</target>
       </segment>
     </unit>
+    <unit id="5470983483388435873">
+      <notes>
+        <note category="description">Error on the Reviews page when your groups or the games you played could not load</note>
+      </notes>
+      <segment state="translated">
+        <source>The games waiting for your rating could not be loaded.</source>
+        <target>No se han podido cargar los juegos pendientes de tu puntuación.</target>
+      </segment>
+    </unit>
     <unit id="548035914615045180">
       <notes>
         <note category="description">Password warning in Clerk, the sign-in provider</note>
@@ -10479,15 +10470,6 @@
         <target>No se ha podido cargar.</target>
       </segment>
     </unit>
-    <unit id="6333594302334536712">
-      <notes>
-        <note category="description">Read by screen readers on the Reviews page while the games from your groups load</note>
-      </notes>
-      <segment state="translated">
-        <source>Loading the games from your groups</source>
-        <target>Cargando los juegos de tus grupos</target>
-      </segment>
-    </unit>
     <unit id="6330702430614588298">
       <notes>
         <note category="description">Error on the page of a person of a group when undoing a takeover failed</note>
@@ -10802,6 +10784,15 @@
       <segment state="translated">
         <source>We’ll add it to Board Vault and let you know when it’s ready. It will be on your shelf.</source>
         <target>Lo añadiremos a Board Vault y te avisaremos cuando esté listo. Estará en tu estantería.</target>
+      </segment>
+    </unit>
+    <unit id="6448615403698753117">
+      <notes>
+        <note category="description">Toast when the games you played could not load</note>
+      </notes>
+      <segment state="translated">
+        <source>The games you played could not load</source>
+        <target>No se han podido cargar los juegos a los que has jugado</target>
       </segment>
     </unit>
     <unit id="6448641551368612870">
@@ -12615,6 +12606,15 @@
         <target>nuevas</target>
       </segment>
     </unit>
+    <unit id="7409130134357105224">
+      <notes>
+        <note category="description">Under the heading Waiting for your rating</note>
+      </notes>
+      <segment state="translated">
+        <source>Games you played, or that someone in your groups owns, that you haven’t rated yet.</source>
+        <target>Juegos a los que has jugado, o que tiene alguien de tus grupos, que aún no has puntuado.</target>
+      </segment>
+    </unit>
     <unit id="7418678146418721766">
       <notes>
         <note category="description">Invite button on the group&apos;s settings page</note>
@@ -13428,6 +13428,15 @@
       <segment state="translated">
         <source>This group is not available</source>
         <target>Este grupo no está disponible</target>
+      </segment>
+    </unit>
+    <unit id="7841087278924009598">
+      <notes>
+        <note category="description">Read by screen readers on the Reviews page while the games you played and the games from your groups load</note>
+      </notes>
+      <segment state="translated">
+        <source>Loading the games waiting for your rating</source>
+        <target>Cargando los juegos pendientes de tu puntuación</target>
       </segment>
     </unit>
     <unit id="7844706011418789951">

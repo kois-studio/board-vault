@@ -41,6 +41,7 @@ export type UserListKey =
     | 'meets'
     | 'history'
     | 'historySummary'
+    | 'playedGames'
     | 'wishlist'
     | 'collectionActivity'
     | 'proposals'
@@ -56,6 +57,7 @@ const USER_LIST_KEYS: ReadonlyArray<UserListKey> = [
     'meets',
     'history',
     'historySummary',
+    'playedGames',
     'wishlist',
     'collectionActivity',
     'proposals',
@@ -96,6 +98,7 @@ export class DataService {
     private readonly meets = new ResourceSignal<Array<AccountMeetType>>([])
     private readonly history = new ResourceSignal<Array<HistoryRecordType>>([])
     private readonly historySummary = new ResourceSignal<HistorySummaryType | null>(null)
+    private readonly playedGames = new ResourceSignal<Array<GameCompleteType>>([])
     private readonly wishlist = new ResourceSignal<Array<GameCompleteType>>([])
     private readonly collectionActivity = new ResourceSignal<Array<CollectionActivityWithGameDataType>>([])
     private readonly proposals = new ResourceSignal<Array<GameProposalType>>([])
@@ -119,6 +122,7 @@ export class DataService {
         this.meets,
         this.history,
         this.historySummary,
+        this.playedGames,
         this.wishlist,
         this.collectionActivity,
         this.proposals,
@@ -178,6 +182,11 @@ export class DataService {
                 this.historySummary,
                 (id) => this.api.getUserHistorySummary(id),
                 (id) => this._getUserHistorySummary(id),
+            ),
+            playedGames: this.kept(
+                this.playedGames,
+                (id) => this.api.getUserPlayedGames(id),
+                (id) => this._getUserPlayedGames(id),
             ),
             wishlist: this.kept(
                 this.wishlist,
@@ -278,6 +287,9 @@ export class DataService {
     /** Totals over your whole history, counted by the server; null until they load. */
     public readonly userHistorySummary = this.historySummary.value
     public readonly userHistorySummaryState = this.historySummary.state
+    /** Every game you played on a finished night, once each (Reviews asks you to rate them). */
+    public readonly userPlayedGames = this.playedGames.value
+    public readonly userPlayedGamesState = this.playedGames.state
     /** Goes up when your history changes, so screens that page it themselves read it again. */
     public readonly userHistoryRevision = signal(0)
     public readonly userWishlist = this.wishlist.value
@@ -678,6 +690,18 @@ export class DataService {
         })
     }
 
+    private _getUserPlayedGames(userId: number) {
+        this.failedLoads.delete('playedGames')
+        this.playedGames.load(this.api.getUserPlayedGames(userId).pipe(takeUntil(this.userChanged)), {
+            failed: () =>
+                this.loadFailed(
+                    'playedGames',
+                    () => this._getUserPlayedGames(userId),
+                    $localize`:Toast when the games you played could not load:The games you played could not load`,
+                ),
+        })
+    }
+
     private _getUserWishlist(userId: number) {
         this.failedLoads.delete('wishlist')
         this.wishlist.load(this.api.getUserWishlist(userId).pipe(takeUntil(this.userChanged)), {
@@ -1074,6 +1098,10 @@ export class DataService {
         this.cache.invalidate('reviews')
     }
 
+    public refreshUserPlayedGames() {
+        this.cache.invalidate('playedGames')
+    }
+
     public refreshUserWishlist() {
         this.cache.invalidate('wishlist')
     }
@@ -1249,6 +1277,7 @@ export class DataService {
         this.userHistoryRevision.update((revision) => revision + 1)
         this.cache.invalidate('history')
         this.cache.invalidate('historySummary')
+        this.cache.invalidate('playedGames')
     }
 
     public updateSessionAttendees(meetId: number, attendeeIds: Array<number>) {

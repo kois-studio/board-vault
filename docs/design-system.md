@@ -271,7 +271,7 @@ from screen readers unless it has a `label`.
   after a successful load: never say "0", "nothing yet" or "nobody" while a
   list loads or after it failed. A count that has not loaded reads
   "Loading…" or "Unavailable". `mapState` derives one state from another
-  (the games waiting for your rating come from your groups),
+  (the games waiting for your rating come from your groups and the nights you played),
   `settledValue` reads a value only once it is loaded and current, and a
   page-wide skeleton waits on `isFirstLoad(state)`, not `isPending`, so a
   refresh never takes the content away.

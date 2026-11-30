@@ -35,6 +35,7 @@ import type {
     RecommendationsDto,
 } from './play.types.js'
 import type { Locale } from '../../../common/i18n/locale.js'
+import type { GameCompleteDto } from '../../../common/types/game.type.js'
 import type { AccountMeetDto } from '../../../common/types/meet.type.js'
 import type { AvatarDto, UserPublicDto } from '../../../common/types/user.type.js'
 
@@ -584,6 +585,22 @@ export class PlayService {
                 return game ? [{ game, plays: line.plays, wins: line.wins }] : []
             }),
         }
+    }
+
+    /** Every game the caller played on a finished night, once each, newest first: what Reviews offers to rate. */
+    @LogFeature(new Logger('PlayService'))
+    async getUserPlayedGames(userId: number, locale: Locale): Promise<Array<GameCompleteDto>> {
+        const gameIds = await this.databaseService.sessions.getPlayedGameIds(userId)
+        const games = await this.gamesService.getGamesByIds(gameIds)
+
+        return this.gameTitlesService.withTitles(
+            gameIds.flatMap(id => {
+                const game = games.get(id)
+
+                return game ? [game] : []
+            }),
+            locale,
+        )
     }
 
     @LogFeature(new Logger('PlayService'))

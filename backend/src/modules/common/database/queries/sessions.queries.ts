@@ -1228,6 +1228,35 @@ export class SessionQueries {
         }
     }
 
+    /**
+     * The games the account played on its completed nights, once each: as itself, or as a group person linked
+     * to it, the same people Home asks to rate a night's games. Newest night first.
+     */
+    async getPlayedGameIds(accountId: number): Promise<Array<number>> {
+        const nights = historyNights(accountId)
+        const result = await this.database.execute({
+            sql: `
+                WITH mine AS (${nights.sql}), played AS (${PLAYED_IN_MINE})
+                SELECT played.gameId, MAX(datetime(mine.meetDate)) AS lastPlayed
+                FROM played
+                INNER JOIN mine ON mine.id = played.meetId
+                WHERE EXISTS (
+                    SELECT 1 FROM MeetAccountGame mag
+                    WHERE mag.meetId = played.meetId AND mag.gameId = played.gameId AND mag.accountId = ?
+                ) OR EXISTS (
+                    SELECT 1 FROM MeetPersonGame mpg
+                    INNER JOIN GroupPerson gp ON gp.id = mpg.groupPersonId
+                    WHERE mpg.meetId = played.meetId AND mpg.gameId = played.gameId AND gp.accountId = ?
+                )
+                GROUP BY played.gameId
+                ORDER BY lastPlayed DESC, played.gameId ASC
+            `,
+            args: [...nights.args, accountId, accountId],
+        })
+
+        return result.rows.map(row => Number(row[0]))
+    }
+
     async updateMeetAttendance(meetId: number, attendedIds: Array<number>, activity?: GroupActivityEntry): Promise<void> {
         const transaction = await this.database.transaction('write')
 

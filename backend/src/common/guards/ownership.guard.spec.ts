@@ -42,6 +42,7 @@ describe('UserOwnershipGuard', () => {
         expect(hasOwnershipGuard(CollectionController.prototype, 'getUserWishlist')).toBe(true)
         expect(hasOwnershipGuard(PlayController.prototype, 'getUserGamesHistoryPage')).toBe(true)
         expect(hasOwnershipGuard(PlayController.prototype, 'getUserHistorySummary')).toBe(true)
+        expect(hasOwnershipGuard(PlayController.prototype, 'getUserPlayedGames')).toBe(true)
         expect(hasOwnershipGuard(ProfileController.prototype, 'getUserById')).toBe(true)
         expect(hasOwnershipGuard(ProfileController.prototype, 'getNotificationsByAccountId')).toBe(true)
         expect(hasOwnershipGuard(ProfileController.prototype, 'getUserInvitations')).toBe(true)

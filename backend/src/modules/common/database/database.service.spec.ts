@@ -1074,6 +1074,27 @@ describe('DatabaseService logging', () => {
         expect(sql).toContain('ORDER BY datetime(m.meetDate) DESC, m.id DESC LIMIT ?')
     })
 
+    it('lists the games you played on your nights once each, as yourself or as your linked group person, newest first', async () => {
+        const service = new DatabaseService({} as ConfigService)
+        const execute = vi.fn().mockResolvedValue({
+            rows: [
+                [67, '2026-11-28'],
+                [60, '2026-11-20'],
+            ],
+        })
+
+        ;(service as unknown as { tursoClient: { execute: typeof execute } }).tursoClient = { execute }
+
+        await expect(service.sessions.getPlayedGameIds(7)).resolves.toEqual([67, 60])
+        const { sql, args } = execute.mock.calls[0]![0] as { sql: string; args: Array<number> }
+
+        expect(args).toEqual([7, 7, 7, 7, 7, 7, 7, 7])
+        expect(sql).toContain('m.groupId IN (SELECT gm.groupId FROM GroupMembership gm WHERE gm.accountId = ?)')
+        expect(sql).toContain('mag.accountId = ?')
+        expect(sql).toContain('gp.accountId = ?')
+        expect(sql).toContain('GROUP BY played.gameId')
+    })
+
     it('reads one group’s nights from the day before a date to the day after, only for a member (#252)', async () => {
         const service = new DatabaseService({} as ConfigService)
         const execute = vi.fn().mockResolvedValue({ rows: [[11], [10]] })
