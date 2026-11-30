@@ -26,6 +26,7 @@ const LISTS: Record<string, string> = {
     meets: '/play/users/:me/meets',
     history: '/play/users/:me/history/page',
     historySummary: '/play/users/:me/history/summary',
+    playedGames: '/play/users/:me/history/played-games',
     wishlist: '/collection/users/:me/wishlist',
     collectionActivity: '/collection/users/:me/recent-activity',
     proposals: '/profile/users/:me/proposals',
