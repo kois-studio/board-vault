@@ -3,6 +3,7 @@ import { Type } from 'class-transformer'
 import { IsInt, IsOptional, Max, Min } from 'class-validator'
 
 import { GROUP_PERSON_STANDINGS, type GroupPersonStanding } from './group-person.type.js'
+import { AvatarDto } from './user.type.js'
 
 /** What a group history entry says happened (ADR-0020). */
 export const GROUP_ACTIVITY_TYPES = [
@@ -94,6 +95,13 @@ export class GroupActivityAccountDto {
 
     @ApiProperty({ enum: GROUP_PERSON_STANDINGS })
     standing: GroupPersonStanding
+
+    @ApiPropertyOptional({
+        type: AvatarDto,
+        nullable: true,
+        description: 'The current picture; null once the account is deleted or without one.',
+    })
+    avatar?: AvatarDto | null
 }
 
 export class GroupActivityGameDto {
@@ -122,6 +130,17 @@ export class GroupActivityDto {
 
     @ApiPropertyOptional({ example: 31, nullable: true, type: Number })
     meetId: number | null
+
+    @ApiPropertyOptional({
+        example: '2026-11-28 12:00:00',
+        nullable: true,
+        type: String,
+        description: "The game night's date, so the entry can name it (stored UTC); null without a game night or once it is gone.",
+    })
+    meetDate?: string | null
+
+    @ApiPropertyOptional({ example: 'Europe/Madrid', nullable: true, type: String, description: "The game night's timezone." })
+    meetTimezone?: string | null
 
     @ApiPropertyOptional({ type: GroupActivityPersonDto, nullable: true })
     person: GroupActivityPersonDto | null

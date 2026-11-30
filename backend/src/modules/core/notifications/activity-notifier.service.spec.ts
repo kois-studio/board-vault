@@ -147,19 +147,63 @@ describe('ActivityNotifier', () => {
         }
 
         expect(await messages(null)).toEqual([
-            'Ana said Leo has Catan, in Thursdays.',
+            "Ana added Catan to Leo's games, in Thursdays.",
             "Ana removed Catan from Leo's games in Thursdays.",
             'Ana marked Catan as unsure for Leo, in Thursdays.',
             'Ana changed how much Leo likes Catan, in Thursdays.',
             'Ana removed what Leo thinks of Catan, in Thursdays.',
         ])
         expect(await messages(3)).toEqual([
-            'Ana said they have Catan, in Thursdays.',
+            'Ana added Catan to their games, in Thursdays.',
             'Ana removed Catan from their games in Thursdays.',
             "Ana isn't sure they have Catan, in Thursdays.",
             'Ana changed how much they like Catan, in Thursdays.',
             'Ana removed what they think of Catan, in Thursdays.',
         ])
+    })
+
+    it('tells a member when someone else changes their own games, once, as "you" (#390)', async () => {
+        const { database, notifier } = setup()
+
+        // Leo is member 1; member 2 had entered the value before.
+        database.getGroupPersonById.mockResolvedValue(rows([[8, 7, 1, 'active', 'linked', 'Leo']]))
+        await notifier.groupPersonEntryChanged({
+            groupId: 7,
+            actorAccountId: 3,
+            enteredByAccountId: 2,
+            groupPersonId: 8,
+            gameId: 40,
+            change: 'owned',
+        })
+        await notifier.groupPersonEntryChanged({
+            groupId: 7,
+            actorAccountId: 3,
+            enteredByAccountId: null,
+            groupPersonId: 8,
+            gameId: 40,
+            change: 'preference',
+        })
+        // Leo had entered it himself: he hears it once, as "you".
+        await notifier.groupPersonEntryChanged({
+            groupId: 7,
+            actorAccountId: 3,
+            enteredByAccountId: 1,
+            groupPersonId: 8,
+            gameId: 40,
+            change: 'not_owned',
+        })
+
+        const sent = database.createNotifications.mock.calls.map(
+            call => (call[0] as Array<{ accountId: number; message: string; data: object }>)[0],
+        )
+
+        expect(sent.map(notification => [notification?.accountId, notification?.message])).toEqual([
+            [1, 'Ana says you have Catan, in Thursdays.'],
+            [2, "Ana added Catan to Leo's games, in Thursdays."],
+            [1, 'Ana changed how much you like Catan, in Thursdays.'],
+            [1, "Ana says you don't have Catan, in Thursdays."],
+        ])
+        expect(sent[0]?.data).toEqual({ account: 3, group: 7, person: 8, game: 40, change: 'owned', you: 1 })
     })
 
     it('records a shelf change under the name of the person whose shelf it is', async () => {

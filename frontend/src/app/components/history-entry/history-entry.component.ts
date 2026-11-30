@@ -1,14 +1,14 @@
-import { Component, input } from '@angular/core'
+import { Component, computed, input } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import type { GroupStanding, UserType } from '../../api/api.types'
-import { ImageProfileComponent } from '../image-profile/image-profile.component'
+import { PeopleFacesComponent, type PersonFace } from '../people-faces/people-faces.component'
 import { IconComponent } from '../ui/icon/icon.component'
 
 export type HistoryEntryView = {
     id: string
-    /** The group's name. */
+    /** The group's name; empty on the group's own page, where the date is the title. */
     title: string
-    /** "2 October 2026 at 12:00". */
+    /** "2 October 2026": a past night's time says nothing (recorded nights default to noon). */
     dateLabel: string
     weekday: string
     day: string
@@ -32,19 +32,32 @@ export type HistoryEntryView = {
         playCount?: number
         /** "Ana and Leo", or null when players were not recorded. */
         playedBy: string | null
-        /** Every attendee played: the card says so, and keeps the names for the tooltip and screen readers. */
+        /** Every attendee played. */
         everyonePlayed: boolean
+        /** Who played it, as faces; winners are highlighted (#390). */
+        players: Array<PersonFace>
     }>
 }
 
 /** One recorded game night: who came, what they played, who won. The history page and the landing example render it. */
 @Component({
     selector: 'app-history-entry',
-    imports: [RouterLink, ImageProfileComponent, IconComponent],
+    imports: [RouterLink, IconComponent, PeopleFacesComponent],
     templateUrl: './history-entry.component.html',
 })
 export class HistoryEntryComponent {
     readonly entry = input.required<HistoryEntryView>()
+
+    /** Who came, as faces; the summary next to them names them. */
+    protected readonly attendeeFaces = computed(
+        (): Array<PersonFace> =>
+            this.entry().attendees.map((person) => ({
+                key: person.key,
+                name: person.name,
+                avatar: person.avatar,
+                muted: person.standing === 'left' || person.standing === 'deleted',
+            })),
+    )
 
     /** The Open link's name for screen readers, with the night's date. */
     public openLabel(dateLabel: string): string {
@@ -59,6 +72,12 @@ export class HistoryEntryComponent {
     /** Who played a game, for its tooltip and screen readers. */
     public playedByLabel(names: string): string {
         return $localize`:Who played a game in a recorded night; the placeholder is a list of names:Played by ${names}:names:`
+    }
+
+    /** What screen readers hear for a game's faces: who played it, and who won. */
+    public playersLabel(game: HistoryEntryView['games'][number]): string {
+        const played = this.playedByLabel(game.playedBy ?? '')
+        return game.winners ? `${played}. ${game.winners}.` : played
     }
 
     public hideBrokenImage(event: Event): void {

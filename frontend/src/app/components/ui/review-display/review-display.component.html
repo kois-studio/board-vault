@@ -5,7 +5,11 @@
             <app-icon name="star" [size]="16" fill="currentColor" className="text-bv-warning dark:text-bv-accent" />
         }
         @for (star of halfStars; track $index) {
-            <app-icon name="star-half" [size]="16" fill="currentColor" className="text-bv-warning dark:text-bv-accent" />
+            <!-- The half icon draws only its left half: an empty star under it keeps the outline whole. -->
+            <span class="relative inline-flex">
+                <app-icon name="star" [size]="16" className="text-bv-border" />
+                <app-icon name="star-half" [size]="16" fill="currentColor" className="absolute inset-0 text-bv-warning dark:text-bv-accent" />
+            </span>
         }
         @for (star of emptyStars; track $index) {
             <app-icon name="star" [size]="16" className="text-bv-border" />

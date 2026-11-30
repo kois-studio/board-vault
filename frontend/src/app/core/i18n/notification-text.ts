@@ -61,6 +61,8 @@ function wordNotification(notification: NotificationType, context: NotificationC
             if (!actor || !person || !game || !group) return null
             // A member changing their own games: "Ana said they have Catan", not "Ana said Ana has Catan".
             const own = typeof groupPerson?.accountId === 'number' && groupPerson.accountId === data['account']
+            // The reader is the person someone else changed (#390).
+            if (data['you'] === 1) return yourChange(String(data['change'] ?? ''), actor, game, group)
             return own
                 ? ownChange(String(data['change'] ?? ''), actor, game, group)
                 : groupPersonChange(String(data['change'] ?? ''), actor, person, game, group)
@@ -90,7 +92,7 @@ function wordNotification(notification: NotificationType, context: NotificationC
 function ownChange(change: string, actor: string, game: string, group: string): string | null {
     switch (change) {
         case 'owned':
-            return $localize`:Notification, someone changing their own games or preferences in a group; person is a name, game is a game title:${actor}:person: said they have ${game}:game:, in ${group}:group:.`
+            return $localize`:Notification, someone changing their own games or preferences in a group; person is a name, game is a game title:${actor}:person: added ${game}:game: to their games, in ${group}:group:.`
         case 'not_owned':
             return $localize`:Notification, someone changing their own games or preferences in a group; person is a name, game is a game title:${actor}:person: removed ${game}:game: from their games in ${group}:group:.`
         case 'unsure':
@@ -104,10 +106,28 @@ function ownChange(change: string, actor: string, game: string, group: string): 
     }
 }
 
+/** To the person someone else changed: "Ana says you have Catan, in Friday Table." */
+function yourChange(change: string, actor: string, game: string, group: string): string | null {
+    switch (change) {
+        case 'owned':
+            return $localize`:Notification to someone whose games another member changed in a group; person is that member's name, game is a game title:${actor}:person: says you have ${game}:game:, in ${group}:group:.`
+        case 'not_owned':
+            return $localize`:Notification to someone whose games another member changed in a group; person is that member's name, game is a game title:${actor}:person: says you don’t have ${game}:game:, in ${group}:group:.`
+        case 'unsure':
+            return $localize`:Notification to someone whose games another member changed in a group; person is that member's name, game is a game title:${actor}:person: isn’t sure you have ${game}:game:, in ${group}:group:.`
+        case 'preference':
+            return $localize`:Notification to someone whose preferences another member changed in a group; person is that member's name, game is a game title:${actor}:person: changed how much you like ${game}:game:, in ${group}:group:.`
+        case 'preference_removed':
+            return $localize`:Notification to someone whose preferences another member changed in a group; person is that member's name, game is a game title:${actor}:person: removed what you think of ${game}:game:, in ${group}:group:.`
+        default:
+            return null
+    }
+}
+
 function groupPersonChange(change: string, actor: string, person: string, game: string, group: string): string | null {
     switch (change) {
         case 'owned':
-            return $localize`${actor}:person: said ${person}:groupPerson: has ${game}:game:, in ${group}:group:.`
+            return $localize`:Notification, someone adding a game to another person's games in a group; person and groupPerson are names, game is a game title:${actor}:person: added ${game}:game: to ${person}:groupPerson:’s games, in ${group}:group:.`
         case 'not_owned':
             return $localize`${actor}:person: removed ${game}:game: from ${person}:groupPerson:'s games in ${group}:group:.`
         case 'unsure':

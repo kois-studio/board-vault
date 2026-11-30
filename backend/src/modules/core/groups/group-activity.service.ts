@@ -31,6 +31,18 @@ function idsIn(data: GroupActivityData, keys: Array<string>): Array<number> {
     })
 }
 
+/** A stored avatar (JSON text) as the API sends it; null when missing or unreadable. */
+function parseAvatar(value: unknown): GroupActivityAccountDto['avatar'] {
+    if (value === null || value === undefined || value === '') return null
+    try {
+        const parsed: unknown = typeof value === 'object' ? value : JSON.parse(String(value))
+
+        return parsed !== null && typeof parsed === 'object' ? (parsed as GroupActivityAccountDto['avatar']) : null
+    } catch {
+        return null
+    }
+}
+
 function parseData(value: unknown): GroupActivityData {
     try {
         const parsed: unknown = JSON.parse(String(value ?? '{}'))
@@ -68,6 +80,8 @@ export class GroupActivityService {
             gameId: row[6] === null ? null : Number(row[6]),
             subjectAccountId: row[7] === null ? null : Number(row[7]),
             data: parseData(row[8]),
+            meetDate: row[9] === null || row[9] === undefined ? null : String(row[9]),
+            meetTimezone: row[10] === null || row[10] === undefined ? null : String(row[10]),
         }))
 
         const accountIds = [
@@ -99,7 +113,12 @@ export class GroupActivityService {
         const accounts = new Map<number, GroupActivityAccountDto>(
             accountRows.rows.map(row => [
                 Number(row[0]),
-                { id: Number(row[0]), name: String(row[1]), standing: String(row[2]) as GroupPersonStanding },
+                {
+                    id: Number(row[0]),
+                    name: String(row[1]),
+                    standing: String(row[2]) as GroupPersonStanding,
+                    avatar: parseAvatar(row[3]),
+                },
             ]),
         )
         // A person not found in this group is never named: ids from elsewhere resolve to nothing.
@@ -124,7 +143,8 @@ export class GroupActivityService {
                 },
             ]),
         )
-        const account = (id: number): GroupActivityAccountDto => accounts.get(id) ?? { id, name: 'Deleted account', standing: 'deleted' }
+        const account = (id: number): GroupActivityAccountDto =>
+            accounts.get(id) ?? { id, name: 'Deleted account', standing: 'deleted', avatar: null }
         const game = (id: number): GroupActivityGameDto => games.get(id) ?? { id, title: null, titleLanguage: null }
 
         return {
@@ -134,6 +154,8 @@ export class GroupActivityService {
                 createdAt: entry.createdAt,
                 actor: account(entry.actorAccountId),
                 meetId: entry.meetId,
+                meetDate: entry.meetDate,
+                meetTimezone: entry.meetTimezone,
                 person: entry.groupPersonId === null ? null : (people.get(entry.groupPersonId) ?? null),
                 game: entry.gameId === null ? null : game(entry.gameId),
                 subject: entry.subjectAccountId === null ? null : account(entry.subjectAccountId),

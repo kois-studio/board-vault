@@ -41,6 +41,22 @@ export class GroupGamePlayCountDto {
     lastPlayedAt: string
 }
 
+export class GroupNeverPlayedGameDto {
+    @ApiProperty({ type: GameCompleteDto })
+    gameData: GameCompleteDto
+
+    @ApiProperty({
+        example: 8.5,
+        nullable: true,
+        type: Number,
+        description: "The group's members' average rating, 0–10; null when nobody rated it.",
+    })
+    rating: number | null
+
+    @ApiProperty({ example: 2, description: 'How many members rated it.' })
+    ratings: number
+}
+
 export class GroupInsightsDto {
     @ApiProperty({ example: 8, description: 'Completed game nights.' })
     sessions: number
@@ -57,8 +73,18 @@ export class GroupInsightsDto {
     @ApiProperty({ type: [GroupGamePlayCountDto], description: 'The five games played on most game nights.' })
     mostPlayed: Array<GroupGamePlayCountDto>
 
-    @ApiProperty({ type: [GameCompleteDto], description: 'Up to twelve games the group owns but has never played, by title.' })
+    @ApiProperty({
+        type: [GameCompleteDto],
+        description:
+            "Up to twelve games the group owns but has never played: best rated by the group's members first, unrated last, then by title.",
+    })
     neverPlayed: Array<GameCompleteDto>
+
+    @ApiProperty({
+        type: [GroupNeverPlayedGameDto],
+        description: "The same games as `neverPlayed`, in the same order, with the group's rating.",
+    })
+    neverPlayedRated: Array<GroupNeverPlayedGameDto>
 
     @ApiProperty({ example: 23, description: 'How many owned games the group has never played.' })
     neverPlayedCount: number

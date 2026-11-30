@@ -412,15 +412,6 @@
         <target>Account eliminato</target>
       </segment>
     </unit>
-    <unit id="1221643742069715632">
-      <notes>
-        <note category="description">Shown on the group page when no game night is planned</note>
-      </notes>
-      <segment state="translated">
-        <source>Nothing planned yet</source>
-        <target>Ancora niente in programma</target>
-      </segment>
-    </unit>
     <unit id="1225085275995545699">
       <notes>
         <note category="description">Description of a game&apos;s picture when no other is given</note>
@@ -539,15 +530,6 @@
         <target>In attesa</target>
       </segment>
     </unit>
-    <unit id="1257763851250011113">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have an opinion on <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato cosa pensa di <ph id="1" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="1260099573097287890">
       <notes>
         <note category="description">Hidden name of the button that adds a catalogue game to the games step; the placeholder is the game title</note>
@@ -564,15 +546,6 @@
       <segment state="translated">
         <source>Total Proposals</source>
         <target>Proposte in totale</target>
-      </segment>
-    </unit>
-    <unit id="1274668146835758541">
-      <notes>
-        <note category="description">Notification, someone changing their own games or preferences in a group; person is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="person" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
-        <target><ph id="0" equiv="person" disp="actor"/> ha indicato di avere <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
     <unit id="1286983255645370171">
@@ -826,6 +799,15 @@
         <target>Vista membro</target>
       </segment>
     </unit>
+    <unit id="1419679661416946052">
+      <notes>
+        <note category="description">Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> gave an opinion for <ph id="1" equiv="person" disp="person"/> on <ph id="2" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha dato un parere per <ph id="1" equiv="person" disp="person"/> su <ph id="2" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
     <unit id="1419904787123994788">
       <notes>
         <note category="description">Under the name on the page of a person of a group, for someone without an account, before the group name loads</note>
@@ -844,6 +826,15 @@
         <target>Il tuo nuovo nome non è stato salvato. Riprova.</target>
       </segment>
     </unit>
+    <unit id="1451725624424023568">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they like <ph id="1" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che gli piace <ph id="1" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
     <unit id="1464671133091144057">
       <notes>
         <note category="description">Button that finishes a game night with no game marked as played</note>
@@ -851,6 +842,15 @@
       <segment state="translated">
         <source>Finish anyway</source>
         <target>Termina comunque</target>
+      </segment>
+    </unit>
+    <unit id="1469517502901011592">
+      <notes>
+        <note category="description">Group history line, someone adding a game to another person&apos;s games; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to <ph id="2" equiv="person" disp="person"/>’s games</source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha aggiunto <ph id="1" equiv="game" disp="game"/> ai giochi di <ph id="2" equiv="person" disp="person"/></target>
       </segment>
     </unit>
     <unit id="1477020961894413786">
@@ -997,6 +997,15 @@
         <target><ph id="0" equiv="actor" disp="actor"/> ha rimosso l’opinione di <ph id="1" equiv="person" disp="person"/> su <ph id="2" equiv="game" disp="game"/></target>
       </segment>
     </unit>
+    <unit id="1539603776910724571">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they don’t mind <ph id="1" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="game" disp="game"/> gli va bene</target>
+      </segment>
+    </unit>
     <unit id="1540518919131947382">
       <notes>
         <note category="description">What other people see, on the privacy page</note>
@@ -1131,15 +1140,6 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/><pc id="1" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposal waiting</pc>} other {<ph id="2" equiv="INTERPOLATION"/><pc id="3" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposals waiting</pc>}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/><pc id="1" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposta in attesa</pc>} other {<ph id="2" equiv="INTERPOLATION"/><pc id="3" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposte in attesa</pc>}}</target>
-      </segment>
-    </unit>
-    <unit id="1621407558187096166">
-      <notes>
-        <note category="description">Under a game in a recorded night: every person who came played it</note>
-      </notes>
-      <segment state="translated">
-        <source>Everyone played</source>
-        <target>Ha giocato tutto il gruppo</target>
       </segment>
     </unit>
     <unit id="1622957540974937471">
@@ -1382,15 +1382,6 @@
         <target>Impossibile caricare le tue serate di gioco.</target>
       </segment>
     </unit>
-    <unit id="176989928276125552">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> doesn’t mind <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che a <ph id="1" equiv="person" disp="person"/> va bene <ph id="2" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="1773516898174063069">
       <notes>
         <note category="description">Label of the mood choice on What to play</note>
@@ -1470,15 +1461,6 @@
       <segment state="translated">
         <source>Change edition</source>
         <target>Cambia edizione</target>
-      </segment>
-    </unit>
-    <unit id="1826151550199685921">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="person" disp="person"/> ha <ph id="2" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="1830554030016307335">
@@ -1758,6 +1740,15 @@
       <segment state="translated">
         <source>Add to shortlist</source>
         <target>Aggiungi alla preselezione</target>
+      </segment>
+    </unit>
+    <unit id="1957783634065158073">
+      <notes>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> says you have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> dice che hai <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
     <unit id="1958534205686817942">
@@ -2476,15 +2467,6 @@
         <target>Gratis. Funziona in qualsiasi browser.</target>
       </segment>
     </unit>
-    <unit id="2361780304691868918">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> likes <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che a <ph id="1" equiv="person" disp="person"/> piace <ph id="2" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="2364510331496483714">
       <notes>
         <note category="description">Text on Home under Invitations waiting for you</note>
@@ -2807,15 +2789,6 @@
       <segment state="translated">
         <source>That day has already passed. To add a night you already played, <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;underline&quot; routerLink=&quot;/play/log-session&quot;&gt;" dispEnd="&lt;/a&gt;">record a session</pc>.</source>
         <target>Quel giorno è già passato. Per aggiungere una serata già giocata, <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;underline&quot; routerLink=&quot;/play/log-session&quot;&gt;" dispEnd="&lt;/a&gt;">registrala</pc>.</target>
-      </segment>
-    </unit>
-    <unit id="2509141182388535183">
-      <notes>
-        <note category="description">Link on a played game night on the group page that opens it</note>
-      </notes>
-      <segment state="translated">
-        <source>View</source>
-        <target>Vedi</target>
       </segment>
     </unit>
     <unit id="2509949159956584567">
@@ -3266,6 +3239,15 @@
         <target>Serata di gioco da Mia</target>
       </segment>
     </unit>
+    <unit id="2761041712159782310">
+      <notes>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> corrected the record of the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha corretto la registrazione della serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
+      </segment>
+    </unit>
     <unit id="2762080931810219937">
       <notes>
         <note category="description">Title of a game night&apos;s calendar event; the placeholder is the group name</note>
@@ -3300,6 +3282,15 @@
       <segment state="translated">
         <source>Game nights could not be loaded.</source>
         <target>Impossibile caricare le serate di gioco.</target>
+      </segment>
+    </unit>
+    <unit id="2775552473240038193">
+      <notes>
+        <note category="description">Group history line, someone marking that another person does not own a game; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="person" disp="person"/> as not having <ph id="2" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="person" disp="person"/> non ha <ph id="2" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="2792305829555200169">
@@ -4109,17 +4100,11 @@
     </unit>
     <unit id="3192745557893367001">
       <notes>
-        <note category="description">Read by screen readers after the number of wins in a group&apos;s standings</note>
+        <note category="description">Under a group&apos;s name on your own page: games you won in that group</note>
       </notes>
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> win} other {<ph id="1" equiv="INTERPOLATION"/> wins}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> vittoria} other {<ph id="1" equiv="INTERPOLATION"/> vittorie}}</target>
-      </segment>
-    </unit>
-    <unit id="3193445750573709207">
-      <segment state="translated">
-        <source><ph id="0" equiv="person" disp="actor"/> said <ph id="1" equiv="groupPerson" disp="person"/> has <ph id="2" equiv="game" disp="game"/>, in <ph id="3" equiv="group" disp="group"/>.</source>
-        <target><ph id="0" equiv="person" disp="actor"/> ha indicato che <ph id="1" equiv="groupPerson" disp="person"/> ha <ph id="2" equiv="game" disp="game"/>, in <ph id="3" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
     <unit id="319600188148502918">
@@ -4501,6 +4486,15 @@
         <target>Impossibile caricare le persone del gruppo.</target>
       </segment>
     </unit>
+    <unit id="3360423891598238869">
+      <notes>
+        <note category="description">On a game in a member&apos;s games on the group page that someone else added; it is not on their own shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>Added by the group, not on their shelf</source>
+        <target>Aggiunto dal gruppo, non è sul suo scaffale</target>
+      </segment>
+    </unit>
     <unit id="3369109552231003200">
       <notes>
         <note category="description">Button that opens the form to record a game night that already happened</note>
@@ -4661,6 +4655,15 @@
       <segment state="translated">
         <source>Already have an account? Sign in with it as usual.</source>
         <target>Hai già un account? Accedi come sempre.</target>
+      </segment>
+    </unit>
+    <unit id="3438272172231473608">
+      <notes>
+        <note category="description">After a row of faces, how many more people there are; read only as a hint, the names are read separately</note>
+      </notes>
+      <segment state="translated">
+        <source>+<ph id="0" equiv="count" disp="count"/></source>
+        <target>+<ph id="0" equiv="count" disp="count"/></target>
       </segment>
     </unit>
     <unit id="3442074134540073346">
@@ -5287,15 +5290,6 @@
         <target>Venerdì</target>
       </segment>
     </unit>
-    <unit id="374534302404164936">
-      <notes>
-        <note category="description">Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has an opinion on <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato l’opinione di <ph id="1" equiv="person" disp="person"/> su <ph id="2" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="3754729295562748338">
       <notes>
         <note category="description">Button under an error, to the home page</note>
@@ -5330,6 +5324,15 @@
       <segment state="translated">
         <source>The preferences of the people coming favor this game</source>
         <target>Chi viene ha voglia di questo gioco</target>
+      </segment>
+    </unit>
+    <unit id="3760884739792831927">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> gave their opinion on <ph id="1" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha dato il suo parere su <ph id="1" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="3763543734947983947">
@@ -5422,6 +5425,15 @@
         <target>Aggiunta…</target>
       </segment>
     </unit>
+    <unit id="3801399022300043128">
+      <notes>
+        <note category="description">Notification, someone changing their own games or preferences in a group; person is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to their games, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> ha aggiunto <ph id="1" equiv="game" disp="game"/> ai suoi giochi, in <ph id="2" equiv="group" disp="group"/>.</target>
+      </segment>
+    </unit>
     <unit id="3802474981569028143">
       <notes>
         <note category="description">First step on the page that creates a group</note>
@@ -5456,6 +5468,15 @@
       <segment state="translated">
         <source>With <ph id="0" equiv="names" disp="attendeeNames(attendees)"/></source>
         <target>Con <ph id="0" equiv="names" disp="attendeeNames(attendees)"/></target>
+      </segment>
+    </unit>
+    <unit id="3823469855485870121">
+      <notes>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> cancelled the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha annullato la serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
       </segment>
     </unit>
     <unit id="3823634031420484062">
@@ -5502,15 +5523,6 @@
       <segment state="translated">
         <source>Delete this group</source>
         <target>Elimina questo gruppo</target>
-      </segment>
-    </unit>
-    <unit id="3837355392149877236">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they like <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di apprezzare <ph id="1" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="3841095492114279113">
@@ -5826,15 +5838,6 @@
       <segment state="translated">
         <source>Game removed from collection</source>
         <target>Gioco tolto dalla tua collezione</target>
-      </segment>
-    </unit>
-    <unit id="3959937502464503632">
-      <notes>
-        <note category="description">How many people played a game on a played game night</note>
-      </notes>
-      <segment state="translated">
-        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> played} other {<ph id="1" equiv="INTERPOLATION"/> played}}</source>
-        <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> ha giocato} other {<ph id="1" equiv="INTERPOLATION"/> hanno giocato}}</target>
       </segment>
     </unit>
     <unit id="3965292610786650718">
@@ -6461,6 +6464,15 @@
         <target>Scegli un’emoji, un’icona o le tue iniziali, e un colore.</target>
       </segment>
     </unit>
+    <unit id="4237613158795168549">
+      <notes>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> says you don’t have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> dice che non hai <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
+      </segment>
+    </unit>
     <unit id="4237890068713752985">
       <notes>
         <note category="description">Next to Your favourites on your own page: how many games you rated</note>
@@ -6488,15 +6500,6 @@
         <target>Chi sei in questo gruppo?</target>
       </segment>
     </unit>
-    <unit id="4244995398387742877">
-      <notes>
-        <note category="description">Text next to the group switcher at the top of the group page</note>
-      </notes>
-      <segment state="translated">
-        <source>All decisions, games, and sessions stay scoped to this private group.</source>
-        <target>Tutte le decisioni, i giochi e le serate restano in questo gruppo privato.</target>
-      </segment>
-    </unit>
     <unit id="4246160445033682989">
       <notes>
         <note category="description">Button that confirms removing a member</note>
@@ -6522,15 +6525,6 @@
       <segment state="translated">
         <source>Choose player colour <ph id="0" equiv="position" disp="position"/></source>
         <target>Scegli il colore <ph id="0" equiv="position" disp="position"/></target>
-      </segment>
-    </unit>
-    <unit id="425659463820154089">
-      <notes>
-        <note category="description">Label of the group switcher at the top of the group page, read by screen readers</note>
-      </notes>
-      <segment state="translated">
-        <source>Switch current group</source>
-        <target>Cambia gruppo</target>
       </segment>
     </unit>
     <unit id="425959220948419245">
@@ -6622,6 +6616,15 @@
         <target><ph id="0" equiv="actor" disp="actor"/> ha aggiunto <ph id="1" equiv="person" disp="person"/> al gruppo</target>
       </segment>
     </unit>
+    <unit id="4285506297159273302">
+      <notes>
+        <note category="description">On the group page when no game night is planned</note>
+      </notes>
+      <segment state="translated">
+        <source>No game night planned</source>
+        <target>Nessuna serata di gioco in programma</target>
+      </segment>
+    </unit>
     <unit id="4287070028471913183">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -6647,15 +6650,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="person" disp="actor"/> removed <ph id="1" equiv="game" disp="game"/> from their games in <ph id="2" equiv="group" disp="group"/>.</source>
         <target><ph id="0" equiv="person" disp="actor"/> ha tolto <ph id="1" equiv="game" disp="game"/> dai propri giochi in <ph id="2" equiv="group" disp="group"/>.</target>
-      </segment>
-    </unit>
-    <unit id="43221390339107806">
-      <notes>
-        <note category="description">Button that opens the editor of a person&apos;s games on the group page</note>
-      </notes>
-      <segment state="translated">
-        <source>Edit games and preferences</source>
-        <target>Modifica giochi e preferenze</target>
       </segment>
     </unit>
     <unit id="4332051178768718411">
@@ -6935,15 +6929,6 @@
       <segment state="translated">
         <source> This information comes from the group&apos;s members. Board Vault keeps it, and the game nights of people who deleted their account, for the legitimate interest of groups in organising their games and keeping a shared record (GDPR, Article 6(1)(f)). </source>
         <target> Queste informazioni provengono dai membri del gruppo. Board Vault le conserva, insieme alle serate di gioco delle persone che hanno eliminato il proprio account, per il legittimo interesse dei gruppi a organizzare i loro giochi e a mantenere una memoria condivisa (GDPR, articolo 6, paragrafo 1, lettera f)). </target>
-      </segment>
-    </unit>
-    <unit id="4493418406674855888">
-      <notes>
-        <note category="description">Name of the group switcher at the top of the group page</note>
-      </notes>
-      <segment state="translated">
-        <source>Current group context</source>
-        <target>Gruppo attuale</target>
       </segment>
     </unit>
     <unit id="4494622777389770517">
@@ -7811,6 +7796,15 @@
         <target>Profilo</target>
       </segment>
     </unit>
+    <unit id="4916022066022998428">
+      <notes>
+        <note category="description">Group history line, someone recording a game night that already happened; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> recorded the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha registrato la serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
+      </segment>
+    </unit>
     <unit id="4928942411756065619">
       <notes>
         <note category="description">Button that loads a recorded game night again</note>
@@ -7827,15 +7821,6 @@
       <segment state="translated">
         <source>Settings</source>
         <target>Impostazioni</target>
-      </segment>
-    </unit>
-    <unit id="4933144856966619908">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they don’t have <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di non avere <ph id="1" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="4934924354211996143">
@@ -8110,6 +8095,15 @@
         <target>Lo porta <ph id="0" equiv="INTERPOLATION" disp="{{ bringer.name }}"/></target>
       </segment>
     </unit>
+    <unit id="5101870755936365886">
+      <notes>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> isn’t sure you have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> non è sicuro che tu abbia <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
+      </segment>
+    </unit>
     <unit id="5108849304606297992">
       <notes>
         <note category="description">Toast after you answer a game night</note>
@@ -8380,6 +8374,15 @@
         <target>Accedi</target>
       </segment>
     </unit>
+    <unit id="5208072124742433104">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they don’t have <ph id="1" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di non avere <ph id="1" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
     <unit id="5209549995436379050">
       <notes>
         <note category="description">Under Report a problem on the Help page</note>
@@ -8452,15 +8455,6 @@
         <target>Nome utente</target>
       </segment>
     </unit>
-    <unit id="5252594547865416175">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> would rather not play <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="person" disp="person"/> preferisce non giocare a <ph id="2" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="5260833557519317589">
       <notes>
         <note category="description">Button that cancels a game night</note>
@@ -8477,6 +8471,15 @@
       <segment state="translated">
         <source>Edit profile</source>
         <target>Modifica il profilo</target>
+      </segment>
+    </unit>
+    <unit id="5266332426248734622">
+      <notes>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="game" disp="game"/> as a favourite of <ph id="2" equiv="person" disp="person"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha segnato <ph id="1" equiv="game" disp="game"/> come preferito di <ph id="2" equiv="person" disp="person"/></target>
       </segment>
     </unit>
     <unit id="5270883622503105591">
@@ -8692,6 +8695,15 @@
         <target>Non ce l’ha nessuna delle persone invitate</target>
       </segment>
     </unit>
+    <unit id="5403489540901187784">
+      <notes>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> likes <ph id="2" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che a <ph id="1" equiv="person" disp="person"/> piace <ph id="2" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
     <unit id="541593160745590442">
       <notes>
         <note category="description">Under the second step once done; how many games were played</note>
@@ -8754,15 +8766,6 @@
       <segment state="translated">
         <source>None of these is you?</source>
         <target>Non sei nessuna di queste persone?</target>
-      </segment>
-    </unit>
-    <unit id="5462476764405547286">
-      <notes>
-        <note category="description">Label of the group switcher at the top of the group page</note>
-      </notes>
-      <segment state="translated">
-        <source>Current group</source>
-        <target>Gruppo attuale</target>
       </segment>
     </unit>
     <unit id="5466462453448475339">
@@ -8928,6 +8931,15 @@
         <target>Non c’eri</target>
       </segment>
     </unit>
+    <unit id="5536766193715771665">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they would rather not play <ph id="1" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che preferisce non giocare a <ph id="1" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
     <unit id="5556287223564037604">
       <notes>
         <note category="description">Button that opens Home, where your groups are</note>
@@ -9047,7 +9059,7 @@
     </unit>
     <unit id="5610292640913590235">
       <notes>
-        <note category="description">Button next to the group switcher, to Home</note>
+        <note category="description">Option of the group filter on History</note>
       </notes>
       <segment state="translated">
         <source>All groups</source>
@@ -9466,15 +9478,6 @@
         <target>Impossibile salvare la tua risposta. Riprova.</target>
       </segment>
     </unit>
-    <unit id="5806773975851900783">
-      <notes>
-        <note category="description">Button that opens the next game night on the group page</note>
-      </notes>
-      <segment state="translated">
-        <source>Open session</source>
-        <target>Apri la serata di gioco</target>
-      </segment>
-    </unit>
     <unit id="5820112000586701818">
       <notes>
         <note category="description">Who is interested in a game the group might buy; the placeholder is a list of names</note>
@@ -9608,6 +9611,15 @@
       <segment state="translated">
         <source>Error removing invitation</source>
         <target>Errore nel ritiro dell’invito</target>
+      </segment>
+    </unit>
+    <unit id="59089498106898158">
+      <notes>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> would rather not play <ph id="2" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="person" disp="person"/> preferisce non giocare a <ph id="2" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="5911968732881816627">
@@ -10358,7 +10370,7 @@
     </unit>
     <unit id="6297950127540572260">
       <notes>
-        <note category="description">Badge on a person of the group page who has an account</note>
+        <note category="description">Stand-in name for a group member whose name is unknown</note>
       </notes>
       <segment state="translated">
         <source>Member</source>
@@ -10649,6 +10661,15 @@
       <segment state="translated">
         <source>Choose who is coming and how long you have. Suggestions update as you go and only use games the people coming own.</source>
         <target>Scegli chi viene e quanto tempo avete. I suggerimenti si aggiornano man mano e usano solo i giochi di chi viene.</target>
+      </segment>
+    </unit>
+    <unit id="6396441101148990515">
+      <notes>
+        <note category="description">On a game the group owns and never played, when nobody in the group rated it</note>
+      </notes>
+      <segment state="translated">
+        <source>Not rated</source>
+        <target>Non valutato</target>
       </segment>
     </unit>
     <unit id="6400107603101936946">
@@ -11026,6 +11047,15 @@
         <target>Scegli una data e lascia che il gruppo trasformi questo spazio in un ricordo.</target>
       </segment>
     </unit>
+    <unit id="6640246127387615103">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to their games</source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha aggiunto <ph id="1" equiv="game" disp="game"/> ai suoi giochi</target>
+      </segment>
+    </unit>
     <unit id="6647877672661218894">
       <notes>
         <note category="description">Upcoming card on the Play page: the next game night; group name, then a day such as Tomorrow</note>
@@ -11285,15 +11315,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="title" disp="title"/> leads with <ph id="1" equiv="votes" disp="votes"/> votes</source>
         <target><ph id="0" equiv="title" disp="title"/> è in testa con <ph id="1" equiv="votes" disp="votes"/> voti</target>
-      </segment>
-    </unit>
-    <unit id="6762830186305693321">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they don’t mind <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di non avere nulla contro <ph id="1" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="6763649338954617045">
@@ -11793,6 +11814,15 @@
         <target>Gli ultimi aggiunti al catalogo</target>
       </segment>
     </unit>
+    <unit id="7015196294925443531">
+      <notes>
+        <note category="description">Notification, someone adding a game to another person&apos;s games in a group; person and groupPerson are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to <ph id="2" equiv="groupPerson" disp="person"/>’s games, in <ph id="3" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> ha aggiunto <ph id="1" equiv="game" disp="game"/> ai giochi di <ph id="2" equiv="groupPerson" disp="person"/>, in <ph id="3" equiv="group" disp="group"/>.</target>
+      </segment>
+    </unit>
     <unit id="7017107942157732351">
       <notes>
         <note category="description">Next to a catalogue game in the game proposal form when it is already in your games</note>
@@ -11854,15 +11884,6 @@
       <segment state="translated">
         <source>Every game someone in the group owns, best rated first.</source>
         <target>Ogni gioco che qualcuno del gruppo possiede, prima i più votati.</target>
-      </segment>
-    </unit>
-    <unit id="7051528060076760035">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they would rather not play <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di preferire non giocare a <ph id="1" equiv="game" disp="game"/></target>
       </segment>
     </unit>
     <unit id="7058018508163407413">
@@ -11955,6 +11976,15 @@
         <target>Il titolo del gioco è obbligatorio</target>
       </segment>
     </unit>
+    <unit id="7088395857262858448">
+      <notes>
+        <note category="description">Notification to someone whose preferences another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="person" disp="actor"/> changed how much you like <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> ha cambiato quanto ti piace <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
+      </segment>
+    </unit>
     <unit id="7089063259376505154">
       <notes>
         <note category="description">Form that records a game night when you are in no group, under the message</note>
@@ -11971,15 +12001,6 @@
       <segment state="translated">
         <source>Who is invited</source>
         <target>Persone invitate</target>
-      </segment>
-    </unit>
-    <unit id="7091938172464642490">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has <ph id="2" equiv="game" disp="game"/> as a favourite</source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="2" equiv="game" disp="game"/> è tra i preferiti di <ph id="1" equiv="person" disp="person"/></target>
       </segment>
     </unit>
     <unit id="7096162610064912614">
@@ -12751,13 +12772,13 @@
         <target>Nessuno</target>
       </segment>
     </unit>
-    <unit id="7498758319202138253">
+    <unit id="7498952737434261183">
       <notes>
-        <note category="description">Under the date of the next game night on the group page</note>
+        <note category="description">Notification to someone whose preferences another member changed in a group; person is that member&apos;s name, game is a game title</note>
       </notes>
       <segment state="translated">
-        <source>Your next planned session.</source>
-        <target>La vostra prossima serata di gioco in programma.</target>
+        <source><ph id="0" equiv="person" disp="actor"/> removed what you think of <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+        <target><ph id="0" equiv="person" disp="actor"/> ha tolto cosa pensi di <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
     <unit id="7510300062473097008">
@@ -12862,7 +12883,7 @@
     </unit>
     <unit id="7585826646011739428">
       <notes>
-        <note category="description">Button that opens an editor on a game night&apos;s page</note>
+        <note category="description">Button on a person of the group page that opens the editor of their games and preferences</note>
       </notes>
       <segment state="translated">
         <source>Edit</source>
@@ -13321,15 +13342,6 @@
         <target>Serata in Board Vault: <ph id="0" equiv="url" disp="url"/></target>
       </segment>
     </unit>
-    <unit id="7780232441598492946">
-      <notes>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> doesn’t have <ph id="2" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="1" equiv="person" disp="person"/> non ha <ph id="2" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="7785494816001962051">
       <notes>
         <note category="description">Under the heading of the group&apos;s history of changes on the group page</note>
@@ -13350,11 +13362,20 @@
     </unit>
     <unit id="7799987464743006164">
       <notes>
-        <note category="description">How many games a game night played</note>
+        <note category="description">Under a group&apos;s name on your own page: games you played in that group</note>
       </notes>
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> game played} other {<ph id="1" equiv="INTERPOLATION"/> games played}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> gioco giocato} other {<ph id="1" equiv="INTERPOLATION"/> giochi giocati}}</target>
+      </segment>
+    </unit>
+    <unit id="7800051123787383199">
+      <notes>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> planned the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha programmato la serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
       </segment>
     </unit>
     <unit id="7804204067782273582">
@@ -13644,6 +13665,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ user.username }}"/> · Only you see this page</source>
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ user.username }}"/> · Questa pagina la vedi solo tu</target>
+      </segment>
+    </unit>
+    <unit id="7901282855825723354">
+      <notes>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="game" disp="game"/> as a favourite of theirs</source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha segnato <ph id="1" equiv="game" disp="game"/> tra i suoi preferiti</target>
       </segment>
     </unit>
     <unit id="79023103072360058">
@@ -14029,15 +14059,6 @@
       <segment state="translated">
         <source>Short keyboard patterns are easy to guess.</source>
         <target>Le sequenze di tasti brevi sono facili da indovinare.</target>
-      </segment>
-    </unit>
-    <unit id="8084671515694152986">
-      <notes>
-        <note category="description">Shown on the group page when no game night is planned</note>
-      </notes>
-      <segment state="translated">
-        <source>Give the group a date and let everyone know what you might play.</source>
-        <target>Fissa una data e fai sapere al gruppo a cosa potreste giocare.</target>
       </segment>
     </unit>
     <unit id="8088034315613725937">
@@ -14688,6 +14709,15 @@
         <target>Le mie proposte — Board Vault</target>
       </segment>
     </unit>
+    <unit id="8434869956563357505">
+      <notes>
+        <note category="description">Link on the group page when no game night is planned</note>
+      </notes>
+      <segment state="translated">
+        <source>Plan one</source>
+        <target>Programmane una</target>
+      </segment>
+    </unit>
     <unit id="8439160099000475740">
       <notes>
         <note category="description">Link above the form that proposes a game, back to the Browse page</note>
@@ -15093,15 +15123,6 @@
         <target>Gruppo</target>
       </segment>
     </unit>
-    <unit id="8624101861978584839">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/> as a favourite</source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato <ph id="1" equiv="game" disp="game"/> tra i propri preferiti</target>
-      </segment>
-    </unit>
     <unit id="8626011843982871371">
       <notes>
         <note category="description">Name of your own shelf, in the landing example</note>
@@ -15326,6 +15347,15 @@
       <segment state="translated">
         <source>If none of these is your game, carry on.</source>
         <target>Se nessuno di questi è il tuo gioco, vai avanti.</target>
+      </segment>
+    </unit>
+    <unit id="8705416076783351761">
+      <notes>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> doesn’t mind <ph id="2" equiv="game" disp="game"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato che <ph id="2" equiv="game" disp="game"/> va bene a <ph id="1" equiv="person" disp="person"/></target>
       </segment>
     </unit>
     <unit id="8711759548676227784">
@@ -15587,15 +15617,6 @@
         <target>Decisione d’acquisto aggiornata: <ph id="0" equiv="status" disp="this.getAcquisitionDecisionLabel(status)"/>.</target>
       </segment>
     </unit>
-    <unit id="8838456709946633598">
-      <notes>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/></source>
-        <target><ph id="0" equiv="actor" disp="actor"/> ha indicato di avere <ph id="1" equiv="game" disp="game"/></target>
-      </segment>
-    </unit>
     <unit id="884821975591494973">
       <notes>
         <note category="description">Group history line; actor and person are names</note>
@@ -15768,6 +15789,15 @@
         <target><ph id="0" equiv="actor" disp="actor"/> ha detto di non essere <ph id="1" equiv="person" disp="person"/> e ha restituito la persona al gruppo</target>
       </segment>
     </unit>
+    <unit id="8945130257654770887">
+      <notes>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> finished the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha concluso la serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
+      </segment>
+    </unit>
     <unit id="8954448049813376034">
       <notes>
         <note category="description">A game night&apos;s suggestions when they could not load</note>
@@ -15775,6 +15805,15 @@
       <segment state="translated">
         <source>Suggestions could not be loaded.</source>
         <target>Non è stato possibile caricare i suggerimenti.</target>
+      </segment>
+    </unit>
+    <unit id="8955683006460178166">
+      <notes>
+        <note category="description">Accessible name of the Edit button on a person of the group page; the placeholder is their name</note>
+      </notes>
+      <segment state="translated">
+        <source>Edit <ph id="0" equiv="name" disp="name"/>’s games and preferences</source>
+        <target>Modifica giochi e preferenze di <ph id="0" equiv="name" disp="name"/></target>
       </segment>
     </unit>
     <unit id="8957370839586560700">
@@ -16281,6 +16320,15 @@
         <target>Giochi diversi</target>
       </segment>
     </unit>
+    <unit id="925069949539422185">
+      <notes>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="actor" disp="actor"/> started the game night of <ph id="1" equiv="date" disp="night"/></source>
+        <target><ph id="0" equiv="actor" disp="actor"/> ha iniziato la serata di gioco del <ph id="1" equiv="date" disp="night"/></target>
+      </segment>
+    </unit>
     <unit id="926163655842070473">
       <notes>
         <note category="description">Paragraph under the main heading of the landing page</note>
@@ -16388,15 +16436,6 @@
       <segment state="translated">
         <source>Refreshing…</source>
         <target>Aggiornamento…</target>
-      </segment>
-    </unit>
-    <unit id="96017348812413257">
-      <notes>
-        <note category="description">Under the date of the next game night on the group page, while it is under way</note>
-      </notes>
-      <segment state="translated">
-        <source>This session is happening now.</source>
-        <target>Questa serata di gioco è in corso.</target>
       </segment>
     </unit>
     <unit id="972737146753537235">

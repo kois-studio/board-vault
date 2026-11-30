@@ -177,16 +177,14 @@ export class GroupPeopleService {
             gameId: body.gameId,
             data: { status: body.status, previousStatus: previous?.status ?? null },
         })
-        if (previous) {
-            await this.activityNotifier.groupPersonEntryChanged({
-                groupId,
-                actorAccountId,
-                enteredByAccountId: previous.enteredByAccountId,
-                groupPersonId: personId,
-                gameId: body.gameId,
-                change: body.status === 'asserted' ? 'owned' : body.status === 'rejected' ? 'not_owned' : 'unsure',
-            })
-        }
+        await this.activityNotifier.groupPersonEntryChanged({
+            groupId,
+            actorAccountId,
+            enteredByAccountId: previous?.enteredByAccountId ?? null,
+            groupPersonId: personId,
+            gameId: body.gameId,
+            change: body.status === 'asserted' ? 'owned' : body.status === 'rejected' ? 'not_owned' : 'unsure',
+        })
         return { success: true }
     }
 
@@ -216,16 +214,14 @@ export class GroupPeopleService {
             gameId: body.gameId,
             data: { preference: body.preference, previousPreference: previous?.preference ?? null },
         })
-        if (previous) {
-            await this.activityNotifier.groupPersonEntryChanged({
-                groupId,
-                actorAccountId,
-                enteredByAccountId: previous.enteredByAccountId,
-                groupPersonId: personId,
-                gameId: body.gameId,
-                change: 'preference',
-            })
-        }
+        await this.activityNotifier.groupPersonEntryChanged({
+            groupId,
+            actorAccountId,
+            enteredByAccountId: previous?.enteredByAccountId ?? null,
+            groupPersonId: personId,
+            gameId: body.gameId,
+            change: 'preference',
+        })
         return { success: true }
     }
 
@@ -245,16 +241,14 @@ export class GroupPeopleService {
         if (result.rowsAffected !== 1) {
             throw new NotFoundException('Group person preference not found')
         }
-        if (previous) {
-            await this.activityNotifier.groupPersonEntryChanged({
-                groupId,
-                actorAccountId,
-                enteredByAccountId: previous.enteredByAccountId,
-                groupPersonId: personId,
-                gameId,
-                change: 'preference_removed',
-            })
-        }
+        await this.activityNotifier.groupPersonEntryChanged({
+            groupId,
+            actorAccountId,
+            enteredByAccountId: previous?.enteredByAccountId ?? null,
+            groupPersonId: personId,
+            gameId,
+            change: 'preference_removed',
+        })
 
         return { success: true }
     }

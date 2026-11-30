@@ -8,8 +8,9 @@
         <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <h3 class="font-semibold wrap-anywhere" [id]="'history-session-' + item.id">{{ item.title }}</h3>
-                    <p class="text-sm text-bv-text-muted">{{ item.dateLabel }} · <ng-container i18n="Under a recorded game night's group name, after its date: how many games were played">{item.games.length, plural, one {{{ item.games.length }} game} other {{{ item.games.length }} games}}</ng-container>@if (item.absent) { · <ng-container i18n="After a recorded game night's date on a group's history: the person viewing it neither came nor played">You weren’t there</ng-container>}</p>
+                    <!-- On a group's own page the group name says nothing: the date is the title (#390). -->
+                    <h3 class="font-semibold wrap-anywhere" [id]="'history-session-' + item.id">{{ item.title || item.dateLabel }}</h3>
+                    <p class="text-sm text-bv-text-muted">@if (item.title) {{{ item.dateLabel }} · }<ng-container i18n="Under a recorded game night's group name, after its date: how many games were played">{item.games.length, plural, one {{{ item.games.length }} game} other {{{ item.games.length }} games}}</ng-container>@if (item.absent) { · <ng-container i18n="After a recorded game night's date on a group's history: the person viewing it neither came nor played">You weren’t there</ng-container>}</p>
                 </div>
                 @if (item.link; as link) {
                 <a class="flex shrink-0 items-center gap-1 rounded text-sm font-medium text-bv-primary hover:underline" [routerLink]="link" [attr.aria-label]="openLabel(item.dateLabel)">
@@ -20,11 +21,7 @@
 
             <div class="mt-3 flex min-w-0 items-center gap-3">
                 @if (item.attendees.length > 0) {
-                <div class="flex shrink-0 -space-x-2" aria-hidden="true">
-                    @for (person of item.attendees.slice(0, 6); track person.key) {
-                    <app-image-profile size="small" class="rounded-full ring-2 ring-bv-surface" [class.opacity-50]="person.standing === 'left'" [avatar]="person.avatar" [title]="person.name" />
-                    }
-                </div>
+                <app-people-faces class="shrink-0" [people]="attendeeFaces()" [max]="6" [label]="''" aria-hidden="true" />
                 }
                 <p class="min-w-0 text-sm text-bv-text-muted wrap-anywhere">{{ item.attendeeSummary }}</p>
             </div>
@@ -54,19 +51,10 @@
                     <div class="min-w-0">
                         <p class="truncate text-sm font-semibold" [title]="game.title">{{ game.title }}</p>
                         @if ((game.playCount ?? 1) > 1) { <p class="text-xs text-bv-text-muted" i18n="Under a game played several times in one night; its results are on the night's page">{game.playCount, plural, one {{{ game.playCount }} play · results in the session} other {{{ game.playCount }} plays · results in the session}}</p> }
-                        @if (game.winners) {
-                        <p class="flex min-w-0 items-center gap-1 text-xs font-medium text-bv-success"><app-icon name="award-fill" [size]="12" className="shrink-0" aria-hidden="true" /><span class="min-w-0 truncate" [title]="game.winners">{{ game.winners }}</span></p>
-                        }
                         @if (game.playedBy === null) {
                         <p class="text-xs text-bv-text-muted" i18n="Under a game played in a recorded night that saved nobody as playing it">Players not recorded</p>
                         } @else {
-                        <p class="min-w-0 line-clamp-2 text-xs text-bv-text-muted wrap-anywhere" [attr.aria-label]="playedByLabel(game.playedBy)" [title]="playedByLabel(game.playedBy)">
-                            @if (game.everyonePlayed) {
-                                <ng-container i18n="Under a game in a recorded night: every person who came played it">Everyone played</ng-container>
-                            } @else {
-                                {{ game.playedBy }}
-                            }
-                        </p>
+                        <app-people-faces class="mt-1 block" [people]="game.players" [max]="6" [label]="playersLabel(game)" />
                         }
                     </div>
                 </li>

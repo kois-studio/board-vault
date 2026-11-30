@@ -1,0 +1,16 @@
+<span class="inline-flex min-w-0 items-center">
+    <span class="flex shrink-0 -space-x-2" aria-hidden="true">
+        @for (person of shown(); track person.key) {
+            <span class="relative rounded-full ring-2 ring-bv-surface" [class.opacity-50]="person.muted" [class.ring-bv-success]="person.highlight" [title]="person.name">
+                <app-image-profile [size]="size()" [avatar]="avatarOf(person)" />
+                @if (person.highlight) {
+                    <span class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-bv-success text-bv-on-success" data-testid="face-winner"><app-icon name="award-fill" [size]="9" /></span>
+                }
+            </span>
+        }
+        @if (hidden() > 0) {
+            <span class="relative flex items-center justify-center rounded-full bg-bv-surface-2 text-xs font-semibold text-bv-text-muted ring-2 ring-bv-surface" [class.h-7]="size() === 'small'" [class.min-w-7]="size() === 'small'" [class.h-10]="size() === 'base'" [class.min-w-10]="size() === 'base'" [class.px-1]="true">{{ moreLabel(hidden()) }}</span>
+        }
+    </span>
+    <span class="sr-only">{{ readable() }}</span>
+</span>

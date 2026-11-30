@@ -194,11 +194,10 @@ describe('HistoryPageComponent shared-memory summaries', () => {
                 }),
         })
 
-        // jsdom has no layout: assert the classes that keep the text inside the card.
-        const playedBy = element.querySelector('[title^="Played by"]') as HTMLElement
-        expect(playedBy.title).toBe(`Played by ${longName}`)
-        expect(playedBy.getAttribute('aria-label')).toBe(`Played by ${longName}`)
-        expect([...playedBy.classList]).toEqual(expect.arrayContaining(['min-w-0', 'line-clamp-2', 'wrap-anywhere']))
+        // Who played is a row of faces (#390); screen readers hear the names, and each face's tooltip is the name.
+        const faces = element.querySelector('article li app-people-faces') as HTMLElement
+        expect(faces.querySelector('.sr-only')?.textContent).toBe(`Played by ${longName}`)
+        expect(faces.querySelector(`[title="${longName}"]`)).not.toBeNull()
 
         const attendees = [...element.querySelectorAll('article p')].find((paragraph) =>
             paragraph.textContent?.startsWith('With'),
@@ -246,12 +245,13 @@ describe('HistoryPageComponent sessions recorded with group people', () => {
         expect(text).not.toContain('Attendance not recorded')
         expect(text).not.toContain('Players not recorded')
         expect(text).toContain('With bloddsword, David M. Fajardo, Guest')
-        expect(element.querySelector('[title^="Played by"]')?.getAttribute('title')).toBe('Played by bloddsword, David M. Fajardo, Guest')
-        // Two attendee avatars come from accounts, and the guest without one gets initials.
+        expect(element.querySelector('article li app-people-faces .sr-only')?.textContent).toBe(
+            'Played by bloddsword, David M. Fajardo, Guest',
+        )
+        // Three faces for who came and three for who played: two from accounts, and the guest without one gets initials.
         const avatars = [...element.querySelectorAll('app-image-profile')] as Array<HTMLElement>
-        expect(avatars.length).toBe(3)
+        expect(avatars.length).toBe(6)
         expect(avatars[2]?.textContent).toContain('G')
-        expect(text).toContain('Everyone played')
     })
 })
 

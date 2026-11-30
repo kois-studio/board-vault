@@ -62,8 +62,9 @@ export class GroupActivityQueries {
         return this.database.execute({
             sql: `
                 SELECT ga.id, ga.type, ga.createdAt, ga.actorAccountId, ga.meetId, ga.groupPersonId, ga.gameId,
-                       ga.subjectAccountId, ga.data
+                       ga.subjectAccountId, ga.data, m.meetDate, m.timezone
                 FROM GroupActivity ga
+                LEFT JOIN Meet m ON m.id = ga.meetId AND m.groupId = ga.groupId
                 WHERE ga.groupId = ? ${before === null ? '' : 'AND ga.id < ?'}
                 ORDER BY ga.id DESC
                 LIMIT ?
@@ -82,7 +83,8 @@ export class GroupActivityQueries {
                         WHEN ug.createdBy = a.id
                             OR EXISTS (SELECT 1 FROM GroupMembership gm WHERE gm.groupId = ug.id AND gm.accountId = a.id) THEN 'member'
                         ELSE 'left'
-                    END AS standing
+                    END AS standing,
+                    CASE WHEN a.isDeleted = 1 THEN NULL ELSE a.avatar END AS avatar
                 FROM Account a
                 INNER JOIN UserGroup ug ON ug.id = ?
                 WHERE a.id IN (${accountIds.map(() => '?').join(', ')})

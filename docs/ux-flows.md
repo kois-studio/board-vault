@@ -43,16 +43,32 @@ counting at once and deletes the account's recent events. Admins read the
 results in Administration → **Usage**: people and events per day, pages and
 ways in, actions and where they come from, two funnels, and monthly totals.
 
+The group page opens with the next game night on one line (a calendar tile,
+its date and time, and Open; or "No game night planned · Plan one") and the
+group pulse as one band: people, games, nights, approximate worth and the
+faces of who brings what. There is no group switcher: Home lists the groups.
+Recent sessions use the same card as History: a calendar tile, the date
+without the time (recorded nights default to noon), and faces for who came
+and who played each game, winners marked with an award. Standings name the
+wins in their line; "On the shelf, never played" lists covers with the group
+members' average rating, best rated first and unrated last. Each person's
+card has their face and a tag only for the exceptions (No account yet, Left
+the group, Archived); a quiet pencil **Edit** opens their games and
+preferences, and a member's game that someone else added (not on their own
+shelf) is outlined. Rows of faces are `<app-people-faces>` (#390).
+
 Every group page ends with **What changed**, the group history
 ([ADR-0020](adr/0020-group-history.md)): who planned, started or cancelled a
 night, changed its invitations, shortlist, bringers, games played or results,
 answered it, added or changed a group person and their games, joined, left or
 was removed. Newest first, ten at a time with "Show older changes", each with
-a link to its night when it has one. Entries can't be edited: a mistake is
+the face of who did it and a link to its night when it has one; lines about a
+night name its date ("recorded the game night of 28 Nov"). Entries can't be edited: a mistake is
 fixed by changing it back, and both changes stay. People show under their
 current name, "Name (left)" or "Deleted account". Any member can edit a group
 person's games and preferences; creating, renaming and archiving people stays
-with the owner.
+with the owner. A member with an account whose games or preferences someone
+else changes is told ("Ana says you have Catan").
 
 A scheduled night is where the group decides what to play. Its games on
 offer are the games of the people coming: invited and not declined.
