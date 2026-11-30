@@ -1,10 +1,10 @@
 @if (rows().length > 0) {
     <ol class="divide-y divide-bv-border rounded-2xl border border-bv-border bg-bv-surface" aria-label="Changes in this group, newest first" i18n-aria-label="Name of the list of the group's history of changes">
         @for (row of rows(); track row.id) {
-            <li class="flex items-start gap-3 px-4 py-3">
+            <li class="flex items-center gap-3 px-4 py-3">
                 <!-- The line starts with their name, so the face is only a picture of it. -->
                 <app-people-faces class="shrink-0" [people]="[row.actor]" [label]="''" aria-hidden="true" />
-                <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <p class="min-w-0 text-sm wrap-anywhere">
                     {{ row.text }}
                     @if (row.meetId !== null) {
