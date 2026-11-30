@@ -116,6 +116,15 @@ neither came to nor played in say "You weren’t there", so a night you recorded
 for others or missed can still be found and corrected (#373). Its totals count
 the same nights; `/you`, a game's plays and standings stay with the nights you
 were at.
+A Game filter (`?gameId=`), next to the group one, keeps only the nights
+that played that game; it lists the games you played, and the group page's
+library links each game's "N played" to History filtered by the group and
+that game (#392).
+
+The group page's library shows each game as a compact card, three across on
+wide screens: cover, title, rating, length and players, the ratings and
+times played, and the faces of who owns it (their names on hover and for
+screen readers). When it was last played is in History, not on the card.
 
 History keeps everyone who played. Someone who left the group shows as
 "Name (left)" with a muted avatar; a deleted account shows as "Deleted

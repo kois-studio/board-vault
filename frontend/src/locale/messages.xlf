@@ -1907,8 +1907,9 @@
     </unit>
     <unit id="2017823433923732184">
       <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.ts</note>
         <note category="location">src/app/pages/landing/landing.component.ts</note>
-        <note category="description">Who owns a game in the landing example group; the placeholder is a list of names</note>
+        <note category="description">Who owns a game in the group&apos;s library; the placeholder is a list of names</note>
       </notes>
       <segment>
         <source>Owned by <ph id="0" equiv="names" disp="names"/></source>
@@ -2561,6 +2562,15 @@
         <source>This game night was cancelled. It stays here for reference.</source>
       </segment>
     </unit>
+    <unit id="2375793162536063961">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.ts</note>
+        <note category="description">Accessible name of the link on a game in the group&apos;s library that opens History filtered to that game; the placeholder is the game title</note>
+      </notes>
+      <segment>
+        <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
+      </segment>
+    </unit>
     <unit id="238649539848159335">
       <notes>
         <note category="location">src/app/pages/you-page/you-page.component.html</note>
@@ -3058,7 +3068,6 @@
     <unit id="2609601448289645518">
       <notes>
         <note category="location">src/app/pages/games/game-view/game-view.component.html</note>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="description">Who owns a game in one of your groups, on its page; the placeholder is a list of names</note>
       </notes>
       <segment>
@@ -5863,6 +5872,15 @@
         <source>Thank You!</source>
       </segment>
     </unit>
+    <unit id="3929934383569326844">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="description">On a game in the group&apos;s library the group has never played</note>
+      </notes>
+      <segment>
+        <source>Never played</source>
+      </segment>
+    </unit>
     <unit id="3933514315493510143">
       <notes>
         <note category="location">src/app/pages/group-person-choose/group-person-choose.component.ts</note>
@@ -7291,6 +7309,7 @@
     <unit id="4643591148728960560">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
         <note category="description">Title shown for a game whose title is not known</note>
       </notes>
       <segment>
@@ -7758,7 +7777,6 @@
     <unit id="4834637535368761490">
       <notes>
         <note category="location">src/app/core/i18n/recommendation-text.ts</note>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.ts</note>
         <note category="description">Recommendation reason</note>
       </notes>
@@ -8692,15 +8710,6 @@
       </notes>
       <segment>
         <source>No nights yet</source>
-      </segment>
-    </unit>
-    <unit id="530703302902404334">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">When the group last played a game in its library; the placeholder is a date</note>
-      </notes>
-      <segment>
-        <source>Last played <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></source>
       </segment>
     </unit>
     <unit id="5307437515277159548">
@@ -11087,15 +11096,6 @@
       </notes>
       <segment>
         <source>Add my interest</source>
-      </segment>
-    </unit>
-    <unit id="6530480685740650212">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">How many people in the group own a game in its library</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> owner} other {<ph id="1" equiv="INTERPOLATION"/> owners}}</source>
       </segment>
     </unit>
     <unit id="6531239915585520376">
@@ -14878,6 +14878,15 @@
       </notes>
       <segment>
         <source>You are not in this night</source>
+      </segment>
+    </unit>
+    <unit id="8388963488273320019">
+      <notes>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
+        <note category="description">Option of the game filter on History</note>
+      </notes>
+      <segment>
+        <source>All games</source>
       </segment>
     </unit>
     <unit id="8389293487680016063">
