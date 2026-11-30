@@ -57,7 +57,8 @@ export type NotificationDataMap = {
         group: number
         member: number
     }
-    // {account} changed a game or preference you entered for {person} in {group} (ADR-0020)
+    // {account} changed a game or preference you entered for {person} in {group} (ADR-0020),
+    // or, with `you`, a game or preference of yours: {person} is you (#390)
     [NotificationTypeEnum.GROUP_PERSON_CHANGED]: {
         account: number
         group: number
@@ -65,6 +66,8 @@ export type NotificationDataMap = {
         game: number
         /** What changed; rows written before it was stored only have it in their message. */
         change?: GroupPersonChange
+        /** 1 when the reader is the person changed: "Ana says you have Catan". */
+        you?: 1
     }
     // {account} undid your takeover of {person} in {group}: {person} is back as before, and you are in it as yourself (ADR-0027)
     [NotificationTypeEnum.GROUP_PERSON_TAKEOVER_UNDONE]: {

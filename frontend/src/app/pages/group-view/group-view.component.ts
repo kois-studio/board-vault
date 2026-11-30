@@ -18,7 +18,9 @@ import type {
     PublicUserType,
 } from '../../api/api.types'
 import { GroupActivityFeedComponent } from '../../components/group-activity-feed/group-activity-feed.component'
+import { HistoryEntryComponent, type HistoryEntryView } from '../../components/history-entry/history-entry.component'
 import { ImageProfileComponent } from '../../components/image-profile/image-profile.component'
+import { PeopleFacesComponent } from '../../components/people-faces/people-faces.component'
 import { SkeletonGroupPageComponent } from '../../components/skeletons/skeleton-group-page/skeleton-group-page.component'
 import { SkeletonRecentSessionsComponent } from '../../components/skeletons/skeleton-recent-sessions/skeleton-recent-sessions.component'
 import { SkeletonStandingsComponent } from '../../components/skeletons/skeleton-standings/skeleton-standings.component'
@@ -31,6 +33,7 @@ import { IconComponent } from '../../components/ui/icon/icon.component'
 import { ImageBackgroundComponent } from '../../components/ui/image-background/image-background.component'
 import { InPageLinkDirective } from '../../components/ui/in-page-link/in-page-link.directive'
 import { PageHeaderComponent } from '../../components/ui/page-header/page-header.component'
+import { ReviewDisplayComponent } from '../../components/ui/review-display/review-display.component'
 import { isFirstLoad, loadingState, type ResourceState, readyState } from '../../core/async/resource-state'
 import { formatList, formatNumber, intlLocale } from '../../core/i18n/format'
 import { PlayersPipe } from '../../core/pipes/count.pipe'
@@ -42,10 +45,11 @@ import { attendeeNames, formatAttendeeSummary } from '../../core/utils/formatAtt
 import { gameCoverAlt, gameTitle } from '../../core/utils/gameTitle'
 import { groupGameCount, groupPeopleCount } from '../../core/utils/groupCounts'
 import { withShelf } from '../../core/utils/groupShelf'
+import { toHistoryEntryView } from '../../core/utils/historyEntryView'
 import { formatWinners, historyWinnerNames, mergeHistoryParticipants } from '../../core/utils/historyParticipants'
 import { initialsAvatar } from '../../core/utils/initialsAvatar'
 import { isPlainName } from '../../core/utils/plainName'
-import { upcomingState } from '../../core/utils/sessionTiming'
+import { sessionDateParts, upcomingState } from '../../core/utils/sessionTiming'
 import { DISPLAY_NAME_MAX_LENGTH } from '../../core/utils/shortName'
 import { GroupViewService } from './group-view.service'
 
@@ -91,6 +95,9 @@ export function shouldShowFirstGroupSetup(input: {
         ...ASYNC,
         PageHeaderComponent,
         InPageLinkDirective,
+        ReviewDisplayComponent,
+        HistoryEntryComponent,
+        PeopleFacesComponent,
     ],
     templateUrl: 'group-view.component.html',
     styleUrls: ['group-view.component.scss'],
@@ -159,6 +166,7 @@ export class GroupViewComponent {
     }
     public readonly totalUniqueGamesComputed = this.groupViewService.totalUniqueGamesComputed
     // Group pulse: everyone in the group, with or without an account, as on Home.
+    public readonly dateParts = sessionDateParts
     public readonly groupPeopleCount = groupPeopleCount
     public readonly groupGameCount = groupGameCount
 
@@ -417,6 +425,16 @@ export class GroupViewComponent {
         return context
     })
 
+    /** Never-played games with the group's rating, best first; an older API sends them unrated (#390). */
+    public neverPlayedRated(insights: GroupInsightsType): NonNullable<GroupInsightsType['neverPlayedRated']> {
+        return insights.neverPlayedRated ?? insights.neverPlayed.map((gameData) => ({ gameData, rating: null, ratings: 0 }))
+    }
+
+    /** A recorded night as the History card shows it (#390). */
+    public toHistoryEntry(record: HistoryRecordType): HistoryEntryView {
+        return toHistoryEntryView(record, { groupName: '', currentUserId: this.currentUser$()?.id })
+    }
+
     public getAttendeeSummary(attendees: Array<PublicUserType>, people: HistoryRecordType['attendedByPeople'] = []): string {
         // Older sessions list the same people as accounts and as group people: count each once.
         return formatAttendeeSummary(mergeHistoryParticipants(attendees, people))
@@ -562,13 +580,6 @@ export class GroupViewComponent {
         this.dataService.refreshUserGroups()
     }
 
-    public onGroupSwitcherChange(event: Event): void {
-        const groupId = Number((event.target as HTMLSelectElement).value)
-        if (!Number.isInteger(groupId) || groupId <= 0 || !this.userGroups$().some((group) => group.id === groupId)) return
-
-        void this.router.navigate(['/groups', groupId])
-    }
-
     public retryAcquisitionBoard(): void {
         const groupId = this.groupData$()?.id
         if (!groupId) return
@@ -681,6 +692,29 @@ export class GroupViewComponent {
     public getGroupPersonOwnedGames(person: GroupPersonWorkspaceType): Array<GameCompleteType> {
         const owned = new Set(person.ownership.filter((ownership) => ownership.status === 'asserted').map((ownership) => ownership.gameId))
         return this.groupPersonAvailableGamesComputed().filter((game) => owned.has(game.id))
+    }
+
+    /** The Edit button's name for screen readers, with whose games it edits. */
+    public editPersonLabel(name: string): string {
+        return $localize`:Accessible name of the Edit button on a person of the group page; the placeholder is their name:Edit ${name}:name:’s games and preferences`
+    }
+
+    /** On a game someone else added for a member: it is not on their own shelf. */
+    public addedByGroupLabel(): string {
+        return $localize`:On a game in a member's games on the group page that someone else added; it is not on their own shelf:Added by the group, not on their shelf`
+    }
+
+    /** A game someone else added for a member with an account: it is not on their own shelf (#390). */
+    public isAddedByGroup(person: GroupPersonWorkspaceType, gameId: number): boolean {
+        if (person.person.kind !== 'linked') return false
+        const sources = person.ownership.filter((ownership) => ownership.gameId === gameId && ownership.status === 'asserted')
+        // Not on their shelf, and someone other than them said so.
+        return (
+            sources.length > 0 &&
+            sources.every(
+                (ownership) => ownership.source !== 'account_collection' && ownership.enteredByAccountId !== person.person.accountId,
+            )
+        )
     }
 
     /** Editor rows: filtered by title, games with something recorded first. */
@@ -1047,15 +1081,14 @@ export class GroupViewComponent {
     }
 
     /** The badge on a group person: no account, a member, or someone no longer in the group. */
-    public groupPersonBadge(person: GroupPersonWorkspaceType['person']): string {
+    /** A tag only for the exceptions: having an account is the usual case, so a member has none (#390). */
+    public groupPersonBadge(person: GroupPersonWorkspaceType['person']): string | null {
         if (person.standing === 'deleted') return $localize`:Name shown for someone who deleted their account:Deleted account`
         if (person.standing === 'left')
             return person.kind === 'linked'
                 ? $localize`:Note on someone in a group's history who left the group:Left the group`
                 : $localize`:Badge on a person of the group page that the group owner archived:Archived`
-        return person.kind === 'linked'
-            ? $localize`:Badge on a person of the group page who has an account:Member`
-            : $localize`:Badge on a person of the group page who has no account:No account yet`
+        return person.kind === 'linked' ? null : $localize`:Badge on a person of the group page who has no account:No account yet`
     }
 
     /**

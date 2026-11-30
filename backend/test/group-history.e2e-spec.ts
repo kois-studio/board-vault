@@ -18,7 +18,9 @@ const avatar = `'{"backgroundColor":"#2563EB","iconName":null,"emoji":"😎","ty
 type Entry = {
     id: number
     type: string
-    actor: { id: number; name: string; standing: string }
+    actor: { id: number; name: string; standing: string; avatar?: unknown }
+    meetDate?: string | null
+    meetTimezone?: string | null
     person: { id: number; name: string } | null
     game: { id: number; title: string | null } | null
     subject: { id: number; name: string; standing: string } | null
@@ -96,7 +98,13 @@ describe('group history (e2e)', () => {
         expect(entries.slice(0, 2)).toEqual([
             expect.objectContaining({
                 type: 'person_game_set',
-                actor: { id: 3, name: 'Rita', standing: 'member' },
+                // With her current picture, for the face on the line (#390).
+                actor: expect.objectContaining({
+                    id: 3,
+                    name: 'Rita',
+                    standing: 'member',
+                    avatar: expect.objectContaining({ type: 'emoji' }),
+                }),
                 person: { id: 7, name: 'Pedro', standing: 'member', accountId: null },
                 game: { id: 2, title: 'Catan', titleLanguage: 'en' },
                 data: { status: 'rejected', previousStatus: 'asserted' },
@@ -151,6 +159,10 @@ describe('group history (e2e)', () => {
             ['session_planned', 'Paula'],
         ])
         expect(entries[2]?.games).toEqual([{ id: 1, title: 'Azul', titleLanguage: 'en' }])
+        // Each line about the night carries its date, so the page can say which night (#390).
+        expect(entries[3]).toEqual(
+            expect.objectContaining({ meetDate: expect.stringContaining('2026-11-06'), meetTimezone: 'Europe/Madrid' }),
+        )
     })
 
     it('pages newest first', async () => {
@@ -175,15 +187,13 @@ describe('group history (e2e)', () => {
             expect.objectContaining({
                 type: 'member_removed',
                 actor: expect.objectContaining({ name: 'Olga' }),
-                subject: { id: 3, name: 'Rita', standing: 'left' },
+                subject: expect.objectContaining({ id: 3, name: 'Rita', standing: 'left' }),
             }),
         )
         // Entries Rita wrote stay hers, under her standing (ADR-0018).
-        expect((await history('user_pau')).entries.find(entry => entry.type === 'session_started')?.actor).toEqual({
-            id: 3,
-            name: 'Rita',
-            standing: 'left',
-        })
+        expect((await history('user_pau')).entries.find(entry => entry.type === 'session_started')?.actor).toEqual(
+            expect.objectContaining({ id: 3, name: 'Rita', standing: 'left' }),
+        )
         // And Rita, no longer a member, cannot read it.
         await request(app.getHttpServer()).get('/groups/10/activity').set(as('user_rita')).expect(403)
     })

@@ -5,6 +5,7 @@ import { Api } from '../../api/api'
 import type { GroupActivityType, GroupPersonTakeoverType } from '../../api/api.types'
 import { timeAgo } from '../../core/i18n/format'
 import { describeActivity } from '../../core/utils/groupActivity'
+import { PeopleFacesComponent, type PersonFace } from '../people-faces/people-faces.component'
 import { ButtonComponent } from '../ui/button/button.component'
 
 const PAGE_SIZE = 10
@@ -18,7 +19,15 @@ function storedTime(value: string): number {
  * `takeoverAccountId`: while a "took over" entry can still be undone (ADR-0027), the member who took the person over.
  * Their page (`members/:accountId`, as for any member) is where the undo is.
  */
-export type GroupActivityRow = { id: number; text: string; when: string; meetId: number | null; takeoverAccountId: number | null }
+export type GroupActivityRow = {
+    id: number
+    text: string
+    when: string
+    meetId: number | null
+    takeoverAccountId: number | null
+    /** Who did it, as a face (#390). */
+    actor: PersonFace
+}
 
 /**
  * The group history (ADR-0020): who changed what, newest first, ten at a time. Read-only: a
@@ -26,7 +35,7 @@ export type GroupActivityRow = { id: number; text: string; when: string; meetId:
  */
 @Component({
     selector: 'app-group-activity-feed',
-    imports: [ButtonComponent, RouterLink],
+    imports: [ButtonComponent, RouterLink, PeopleFacesComponent],
     templateUrl: './group-activity-feed.component.html',
 })
 export class GroupActivityFeedComponent {
@@ -89,6 +98,12 @@ export class GroupActivityFeedComponent {
             when: timeAgo(storedTime(entry.createdAt)),
             meetId: entry.meetId,
             takeoverAccountId: takeover?.accountId ?? null,
+            actor: {
+                key: `account:${entry.actor.id}`,
+                name: entry.actor.name,
+                avatar: entry.actor.avatar ?? null,
+                muted: entry.actor.standing !== 'member',
+            },
         }
     }
 }

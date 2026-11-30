@@ -928,18 +928,25 @@ export class GroupQueries {
                         JOIN GroupPerson gp ON gp.id = gpo.groupPersonId AND gp.groupId = ? AND gp.status = 'active'
                         WHERE gpo.status = 'asserted'
                     )
-                    SELECT ${gameColumns}, COUNT(*) OVER () AS total
+                    SELECT ${gameColumns}, COUNT(*) OVER () AS total, r.rating, COALESCE(r.ratings, 0) AS ratings
                     FROM shelf s
                     JOIN Game g ON g.id = s.gameId
+                    -- How the group's members rate it (0–10), so the games the group loves come first (#390).
+                    LEFT JOIN (
+                        SELECT gr.gameId, AVG(gr.review) AS rating, COUNT(*) AS ratings
+                        FROM GameReview gr
+                        JOIN GroupMembership gm ON gm.accountId = gr.accountId AND gm.groupId = ?
+                        GROUP BY gr.gameId
+                    ) r ON r.gameId = s.gameId
                     WHERE NOT EXISTS (
                         SELECT 1
                         FROM MeetGame mg
                         JOIN Meet m ON m.id = mg.meetId AND m.groupId = ? AND m.status = 'completed'
                         WHERE mg.gameId = s.gameId AND mg.gameStatus = 'played'
                     )
-                    ORDER BY ${resolved.title} COLLATE NOCASE
+                    ORDER BY r.rating IS NULL, r.rating DESC, ${resolved.title} COLLATE NOCASE
                     LIMIT 12`,
-                args: [groupId, groupId, groupId],
+                args: [groupId, groupId, groupId, groupId],
             }),
         ])
 

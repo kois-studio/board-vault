@@ -60,6 +60,11 @@ export class GroupInsightsService {
                 lastPlayedAt: toIsoDate(String(row[8] ?? '')),
             })),
             neverPlayed: neverPlayed.rows.map(row => toGame(row)),
+            neverPlayedRated: neverPlayed.rows.map(row => ({
+                gameData: toGame(row),
+                rating: row[8] === null || row[8] === undefined ? null : Math.round(Number(row[8]) * 10) / 10,
+                ratings: Number(row[9] ?? 0),
+            })),
             neverPlayedCount: Number(neverPlayed.rows[0]?.[7] ?? 0),
         }
     }

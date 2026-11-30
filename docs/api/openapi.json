@@ -7648,6 +7648,16 @@
               "left",
               "deleted"
             ]
+          },
+          "avatar": {
+            "nullable": true,
+            "description": "The current picture; null once the account is deleted or without one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvatarDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7762,6 +7772,18 @@
             "type": "number",
             "example": 31,
             "nullable": true
+          },
+          "meetDate": {
+            "type": "string",
+            "example": "2026-11-28 12:00:00",
+            "nullable": true,
+            "description": "The game night's date, so the entry can name it (stored UTC); null without a game night or once it is gone."
+          },
+          "meetTimezone": {
+            "type": "string",
+            "example": "Europe/Madrid",
+            "nullable": true,
+            "description": "The game night's timezone."
           },
           "person": {
             "nullable": true,
@@ -7930,6 +7952,30 @@
           "lastPlayedAt"
         ]
       },
+      "GroupNeverPlayedGameDto": {
+        "type": "object",
+        "properties": {
+          "gameData": {
+            "$ref": "#/components/schemas/GameCompleteDto"
+          },
+          "rating": {
+            "type": "number",
+            "example": 8.5,
+            "nullable": true,
+            "description": "The group's members' average rating, 0–10; null when nobody rated it."
+          },
+          "ratings": {
+            "type": "number",
+            "example": 2,
+            "description": "How many members rated it."
+          }
+        },
+        "required": [
+          "gameData",
+          "rating",
+          "ratings"
+        ]
+      },
       "GroupInsightsDto": {
         "type": "object",
         "properties": {
@@ -7963,10 +8009,17 @@
             }
           },
           "neverPlayed": {
-            "description": "Up to twelve games the group owns but has never played, by title.",
+            "description": "Up to twelve games the group owns but has never played: best rated by the group's members first, unrated last, then by title.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GameCompleteDto"
+            }
+          },
+          "neverPlayedRated": {
+            "description": "The same games as `neverPlayed`, in the same order, with the group's rating.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupNeverPlayedGameDto"
             }
           },
           "neverPlayedCount": {
@@ -7982,6 +8035,7 @@
           "standings",
           "mostPlayed",
           "neverPlayed",
+          "neverPlayedRated",
           "neverPlayedCount"
         ]
       },

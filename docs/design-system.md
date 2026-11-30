@@ -226,6 +226,12 @@ from screen readers unless it has a `label`.
   a `<fieldset class="min-w-0">` with a `<legend>`: without `min-w-0` a
   fieldset cannot shrink below its widest chip and a long name widens the
   page on phones.
+- **Who, at a glance:** `<app-people-faces [people]="faces" [label]="…" />`
+  is a row of overlapping faces with "+N" for the rest: who came, who played,
+  who did something. `highlight` marks a winner with an award, `muted` someone
+  who left. The faces are decoration; `label` is what screen readers hear
+  (the names when left out). Prefer it to a list of names wherever a row of
+  people fits.
 - **Session timing:** `core/utils/sessionTiming.ts` says whether a scheduled
   session is `planned`, `live`, or waiting for results (`wrap-up`, 12 hours
   after it started), and formats date blocks and "in 6 days" labels.

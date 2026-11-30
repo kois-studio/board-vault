@@ -89,6 +89,13 @@ the inbox keeps meaning something: when someone changes a group person's game
 or preference that another member entered, that member is told. Game night
 notifications stay as they are.
 
+Amended 2026-11-30 (#390): when the group person is a member with an account
+and someone else changes their games or preferences, that member is told too,
+in their own words ("Ana says you have Catan, in Thursdays"), even when nobody
+had entered a value before. One person often keeps the group up to date for
+members who rarely sign in; this tells them what was said about them. They
+hear it once, also when they had entered the value themselves.
+
 ### A group person's games and preferences
 
 Every member may now set a group person's games and preferences, not only

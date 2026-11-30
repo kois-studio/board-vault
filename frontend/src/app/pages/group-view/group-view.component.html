@@ -29,26 +29,6 @@
     } @else {
         @if (groupData$(); as group) {
         <div class="flex flex-col space-y-8 py-6">
-            <nav class="flex flex-col gap-3 rounded-2xl border border-bv-border bg-bv-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between" aria-label="Current group context" i18n-aria-label="Name of the group switcher at the top of the group page">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-secondary" i18n="Label of the group switcher at the top of the group page">Current group</p>
-                    <p class="mt-1 text-sm text-secondary" i18n="Text next to the group switcher at the top of the group page">All decisions, games, and sessions stay scoped to this private group.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <label class="sr-only" for="current-group-switcher" i18n="Label of the group switcher at the top of the group page, read by screen readers">Switch current group</label>
-                    <select
-                        id="current-group-switcher"
-                        class="min-h-11 min-w-48 rounded-xl border border-bv-border bg-bv-surface px-3 py-2 text-sm font-semibold text-bv-text"
-                        [value]="group.id"
-                        (change)="onGroupSwitcherChange($event)"
-                    >
-                        @for (availableGroup of userGroups$(); track availableGroup.id) {
-                            <option [value]="availableGroup.id">{{ availableGroup.name }}</option>
-                        }
-                    </select>
-                    <a appButton variant="secondary" class="text-center" routerLink="/dashboard" i18n="Button next to the group switcher, to Home">All groups</a>
-                </div>
-            </nav>
 
             @if (needsFirstGroupSetup()) {
                 <section class="rounded-3xl border border-bv-primary/30 bg-bv-primary-soft p-6 sm:p-8" aria-labelledby="first-group-setup-heading">
@@ -100,120 +80,132 @@
                 </section>
             }
 
-            <section id="overview" class="grid grid-cols-1 gap-4 lg:grid-cols-3" aria-label="Group overview" i18n-aria-label="Name of the section at the top of the group page with the next game night and the group's numbers">
-                <article class="rounded-2xl bg-bv-primary p-6 text-bv-on-primary shadow-lg lg:col-span-2">
-                    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-bv-on-primary/80" i18n="Label of the next game night on the group page">Next game night</p>
-                    <!-- "Nothing planned yet" only once your game nights have loaded (#260). -->
-                    <app-async holdSpace [state]="nextMeetingState()" loadingLabel="Loading the next game night" i18n-loadingLabel="Read by screen readers on the group page while the game nights load" (retry)="retryMeets()">
+            <section id="overview" class="space-y-3" aria-label="Group overview" i18n-aria-label="Name of the section at the top of the group page with the next game night and the group's numbers">
+                <!-- The next game night in one line: most of the time nothing is planned (#390). "Nothing planned" only once your game nights have loaded (#260). -->
+                <div class="flex min-h-14 items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface px-4 py-3 shadow-sm" data-testid="next-night">
+                    <app-async class="block min-w-0 flex-1" holdSpace [state]="nextMeetingState()" loadingLabel="Loading the next game night" i18n-loadingLabel="Read by screen readers on the group page while the game nights load" (retry)="retryMeets()">
                         <ng-template appAsyncLoading>
-                            <div class="motion-safe:animate-pulse">
-                                <div class="mt-3 flex h-9 items-center"><div class="h-7 w-64 max-w-full rounded bg-bv-on-primary/25"></div></div>
-                                <div class="mt-2 flex h-6 items-center"><div class="h-4 w-48 max-w-full rounded bg-bv-on-primary/25"></div></div>
-                            </div>
+                            <div class="flex h-8 items-center motion-safe:animate-pulse"><div class="h-4 w-64 max-w-full rounded bg-bv-border"></div></div>
                         </ng-template>
                         <ng-template appAsyncError>
-                            <p class="mt-3 text-bv-on-primary/90" role="alert" i18n="On the group page in place of the next game night, when the game nights could not be loaded">Your game nights could not be loaded, so the next one is unknown.</p>
-                            <button appButton variant="secondary" type="button" class="mt-4" icon="arrow-repeat" (click)="retryMeets()" i18n="Button under an error">Retry</button>
+                            <p class="text-sm" role="alert">
+                                <ng-container i18n="On the group page in place of the next game night, when the game nights could not be loaded">Your game nights could not be loaded, so the next one is unknown.</ng-container>
+                                <button type="button" class="ml-1 font-medium text-bv-primary underline" (click)="retryMeets()" i18n="Button under an error">Retry</button>
+                            </p>
                         </ng-template>
                         <ng-template appAsyncEmpty>
-                            <h2 class="mt-3 text-3xl font-bold" i18n="Shown on the group page when no game night is planned">Nothing planned yet</h2>
-                            <p class="mt-2 max-w-xl text-bv-on-primary/90" i18n="Shown on the group page when no game night is planned">Give the group a date and let everyone know what you might play.</p>
-                            <a appButton variant="secondary" class="mt-5" [routerLink]="['/groups', group.id, 'sessions', 'new']" i18n="Link that plans a game night on the group page">Plan a session</a>
+                            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                                <app-icon name="calendar-plus" [size]="18" className="text-bv-text-muted" aria-hidden="true" />
+                                <span class="text-secondary" i18n="On the group page when no game night is planned">No game night planned</span>
+                                <a class="font-semibold text-bv-primary hover:underline" [routerLink]="['/groups', group.id, 'sessions', 'new']" i18n="Link on the group page when no game night is planned">Plan one</a>
+                            </p>
                         </ng-template>
                         <ng-template [appAsyncReady]="nextMeetingState()" let-nextMeeting>
                             @if (nextMeeting) {
-                                <div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                                    <div>
-                                        <h2 class="text-3xl font-bold">{{ nextMeeting.meetDate | customDate: true: nextMeeting.timezone }}</h2>
-                                        <p class="mt-2 text-bv-on-primary/90">
+                                @let when = dateParts(nextMeeting);
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <span class="flex w-12 shrink-0 flex-col items-center rounded-lg bg-bv-primary-soft py-1 text-bv-on-primary-soft" aria-hidden="true">
+                                        <span class="text-[0.6875rem] font-semibold uppercase">{{ when.weekday }}</span>
+                                        <span class="text-xl font-bold leading-none">{{ when.day }}</span>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">
                                             @if (nextMeeting.status === 'active') {
-                                                <ng-container i18n="Under the date of the next game night on the group page, while it is under way">This session is happening now.</ng-container>
+                                                <ng-container i18n="Label of the next game night on the group page, while it is under way">Happening now</ng-container>
                                             } @else {
-                                                <ng-container i18n="Under the date of the next game night on the group page">Your next planned session.</ng-container>
+                                                <ng-container i18n="Label of the next game night on the group page">Next game night</ng-container>
                                             }
                                         </p>
+                                        <p class="truncate font-semibold">{{ nextMeeting.meetDate | customDate: true: nextMeeting.timezone }}</p>
                                     </div>
-                                    <a appButton variant="secondary" class="text-center" [routerLink]="['/sessions', nextMeeting.id]" i18n="Button that opens the next game night on the group page">Open session</a>
+                                    <a class="flex shrink-0 items-center gap-1 text-sm font-medium text-bv-primary hover:underline" [routerLink]="['/sessions', nextMeeting.id]">
+                                        <ng-container i18n="Link on the next game night on the group page that opens it">Open</ng-container> <app-icon name="chevron-right" [size]="16" aria-hidden="true" />
+                                    </a>
                                 </div>
                             }
                         </ng-template>
                     </app-async>
-                </article>
+                </div>
 
-                <article class="rounded-2xl border border-bv-border bg-bv-surface p-6 shadow-sm">
-                    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-bv-primary" i18n="Label of the group's numbers on the group page">Group pulse</p>
-                    <dl class="mt-5 grid grid-cols-3 gap-3 text-center">
-                        <div class="rounded-xl bg-bv-bg p-3">
-                            <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page">People</dt>
-                            <dd class="mt-1 text-2xl font-bold">{{ groupPeopleCount(group) }}</dd>
-                        </div>
-                        <div class="rounded-xl bg-bv-bg p-3">
-                            <dt class="text-xs text-secondary" i18n="games owned|One of the group's numbers on the group page, how many games its people own">Games</dt>
-                            <dd class="mt-1 text-2xl font-bold">{{ groupGameCount(group) }}</dd>
-                        </div>
-                        <div class="rounded-xl bg-bv-bg p-3">
-                            <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page, how many game nights it has played">Sessions</dt>
-                            @switch (historyState().status) {
-                                @case ('loading') {
-                                    <dd class="mt-1 flex h-8 items-center justify-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
-                                }
-                                @case ('error') {
-                                    <!-- Never "0" for game nights that could not be counted (#260). -->
-                                    <dd class="mt-1 text-2xl font-bold"><span aria-hidden="true">—</span><span class="sr-only" i18n="Read by screen readers in place of a count on the group page that could not be loaded">Unavailable</span></dd>
-                                }
-                                @default {
-                                    <dd class="mt-1 text-2xl font-bold">{{ groupHistory$().length }}</dd>
-                                }
-                            }
-                        </div>
-                    </dl>
-                    <app-async holdSpace [state]="collectionState()" loadingLabel="Adding up the collection…" i18n-loadingLabel="Shown on the group page while the collection worth loads" (retry)="retryCollection()">
-                        <ng-template appAsyncLoading>
-                            <!-- Who brings what; the worth line above it shows only when copies have a price. -->
-                            <div class="mt-4 motion-safe:animate-pulse" data-testid="collection-skeleton">
-                                <div class="flex h-4 items-center"><div class="h-3 w-24 rounded bg-bv-border"></div></div>
-                                <div class="mt-2 flex gap-2">
-                                    @for (face of [1, 2, 3, 4]; track face) {
-                                        <div class="h-7 w-7 rounded-full bg-bv-surface-2"></div>
+                <!-- Group pulse: the numbers, the worth and who brings what in one band (#390). -->
+                <article class="rounded-2xl border border-bv-border bg-bv-surface p-4 shadow-sm sm:p-5" aria-labelledby="pulse-heading">
+                    <h2 id="pulse-heading" class="sr-only" i18n="Label of the group's numbers on the group page">Group pulse</h2>
+                    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+                        <dl class="flex shrink-0 gap-6">
+                            <div class="flex flex-col-reverse">
+                                <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page">People</dt>
+                                <dd class="text-2xl font-bold leading-tight">{{ groupPeopleCount(group) }}</dd>
+                            </div>
+                            <div class="flex flex-col-reverse">
+                                <dt class="text-xs text-secondary" i18n="games owned|One of the group's numbers on the group page, how many games its people own">Games</dt>
+                                <dd class="text-2xl font-bold leading-tight">{{ groupGameCount(group) }}</dd>
+                            </div>
+                            <div class="flex flex-col-reverse">
+                                <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page, how many game nights it has played">Sessions</dt>
+                                @switch (historyState().status) {
+                                    @case ('loading') {
+                                        <dd class="flex h-8 items-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
                                     }
-                                </div>
+                                    @case ('error') {
+                                        <!-- Never "0" for game nights that could not be counted (#260). -->
+                                        <dd class="text-2xl font-bold leading-tight"><span aria-hidden="true">—</span><span class="sr-only" i18n="Read by screen readers in place of a count on the group page that could not be loaded">Unavailable</span></dd>
+                                    }
+                                    @default {
+                                        <dd class="text-2xl font-bold leading-tight">{{ groupHistory$().length }}</dd>
+                                    }
+                                }
                             </div>
-                        </ng-template>
-                        <ng-template appAsyncError>
-                            <div class="mt-5 text-sm" role="alert">
-                                <p i18n="Error on the group page">The collection’s worth and who brings what could not be loaded.</p>
-                                <button type="button" class="mt-1 font-medium text-bv-primary underline" (click)="retryCollection()" i18n="Button under an error">Retry</button>
-                            </div>
-                        </ng-template>
-                        <ng-template [appAsyncReady]="collectionState()" let-collection>
-                            @if (collection.pricedCopies > 0) {
-                                <p class="mt-5 text-sm">
-                                    <ng-container i18n="The group's collection worth on the group page; the placeholder is an amount in euros">Collection worth about <span class="font-semibold">{{ collection.worth | currency: 'EUR' : 'symbol' : '1.0-0' }}</span></ng-container>
-                                    <span class="block text-xs text-secondary">
-                                        @if (collection.pricedCopies < collection.copies) {
-                                            <ng-container i18n="Under the group's collection worth, when only some copies have a price">From retail prices for {{ collection.pricedCopies }} of {{ collection.copies }} copies, not what anyone paid.</ng-container>
-                                        } @else {
-                                            <ng-container i18n="Under the group's collection worth">From retail prices, not what anyone paid.</ng-container>
-                                        }
-                                    </span>
-                                </p>
-                            }
-                            @if (collection.people.length > 0) {
-                                <div class="mt-4">
-                                    <p class="text-xs text-secondary" i18n="Label of the faces on the group page that open each person's games">Who brings what</p>
-                                    <ul class="mt-2 flex flex-wrap gap-2">
-                                        @for (person of collection.people; track person.accountId ?? 'person-' + person.groupPersonId) {
-                                            <li>
-                                                <a [routerLink]="personLink(group.id, person)" class="block rounded-full transition hover:opacity-80" [title]="person.displayName" [attr.aria-label]="bringsLabel(person.displayName)">
-                                                    <app-image-profile size="small" [avatar]="person.avatar ?? initialsAvatar(person.displayName)" />
-                                                </a>
-                                            </li>
-                                        }
-                                    </ul>
-                                </div>
-                            }
-                        </ng-template>
-                    </app-async>
+                        </dl>
+                        <div class="min-w-0 flex-1 lg:border-l lg:border-bv-border lg:pl-8">
+                            <app-async holdSpace [state]="collectionState()" loadingLabel="Adding up the collection…" i18n-loadingLabel="Shown on the group page while the collection worth loads" (retry)="retryCollection()">
+                                <ng-template appAsyncLoading>
+                                    <!-- Who brings what; the worth line above it shows only when copies have a price. -->
+                                    <div class="motion-safe:animate-pulse" data-testid="collection-skeleton">
+                                        <div class="flex h-4 items-center"><div class="h-3 w-24 rounded bg-bv-border"></div></div>
+                                        <div class="mt-2 flex gap-2">
+                                            @for (face of [1, 2, 3, 4]; track face) {
+                                                <div class="h-7 w-7 rounded-full bg-bv-surface-2"></div>
+                                            }
+                                        </div>
+                                    </div>
+                                </ng-template>
+                                <ng-template appAsyncError>
+                                    <div class="text-sm" role="alert">
+                                        <p i18n="Error on the group page">The collection’s worth and who brings what could not be loaded.</p>
+                                        <button type="button" class="mt-1 font-medium text-bv-primary underline" (click)="retryCollection()" i18n="Button under an error">Retry</button>
+                                    </div>
+                                </ng-template>
+                                <ng-template [appAsyncReady]="collectionState()" let-collection>
+                                    @if (collection.pricedCopies > 0) {
+                                        <p class="text-sm">
+                                            <ng-container i18n="The group's collection worth on the group page; the placeholder is an amount in euros">Collection worth about <span class="font-semibold">{{ collection.worth | currency: 'EUR' : 'symbol' : '1.0-0' }}</span></ng-container>
+                                            <span class="block text-xs text-secondary">
+                                                @if (collection.pricedCopies < collection.copies) {
+                                                    <ng-container i18n="Under the group's collection worth, when only some copies have a price">From retail prices for {{ collection.pricedCopies }} of {{ collection.copies }} copies, not what anyone paid.</ng-container>
+                                                } @else {
+                                                    <ng-container i18n="Under the group's collection worth">From retail prices, not what anyone paid.</ng-container>
+                                                }
+                                            </span>
+                                        </p>
+                                    }
+                                    @if (collection.people.length > 0) {
+                                        <div class="mt-3">
+                                            <p class="text-xs text-secondary" i18n="Label of the faces on the group page that open each person's games">Who brings what</p>
+                                            <ul class="mt-2 flex flex-wrap gap-2">
+                                                @for (person of collection.people; track person.accountId ?? 'person-' + person.groupPersonId) {
+                                                    <li>
+                                                        <a [routerLink]="personLink(group.id, person)" class="block rounded-full transition hover:opacity-80" [title]="person.displayName" [attr.aria-label]="bringsLabel(person.displayName)">
+                                                            <app-image-profile size="small" [avatar]="person.avatar ?? initialsAvatar(person.displayName)" />
+                                                        </a>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </ng-template>
+                            </app-async>
+                        </div>
+                    </div>
                 </article>
             </section>
 
@@ -257,41 +249,12 @@
                         </div>
                     </ng-template>
                     <ng-template appAsyncReady>
-                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                        <!-- The same card as History, with the calendar date and faces (#390). -->
+                        <ul class="space-y-4">
                             @for (historyRecord of recentGroupHistoryComputed(); track historyRecord.meetData.id) {
-                                <article class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div class="min-w-0">
-                                            <p class="font-semibold">{{ historyRecord.meetData.meetDate | customDate: true: historyRecord.meetData.timezone }}</p>
-                                            <p class="mt-1 text-sm text-secondary wrap-anywhere">{{ getAttendeeSummary(historyRecord.attendedBy, historyRecord.attendedByPeople ?? []) }}</p>
-                                            <p class="mt-1 text-sm text-secondary" i18n="How many games a game night played">{historyRecord.gamesPlayed.length, plural, one {{{ historyRecord.gamesPlayed.length }} game played} other {{{ historyRecord.gamesPlayed.length }} games played}}</p>
-                                        </div>
-                                        <a [routerLink]="['/sessions', historyRecord.meetData.id]" class="text-sm text-bv-primary hover:underline" i18n="Link on a played game night on the group page that opens it">View</a>
-                                    </div>
-                                    @if (historyRecord.meetData.notes) {
-                                        <p class="mt-4 rounded-xl bg-bv-bg p-3 text-sm text-secondary wrap-anywhere">{{ historyRecord.meetData.notes }}</p>
-                                    }
-                                    <ul class="mt-4 space-y-3">
-                                        @for (gamePlayed of historyRecord.gamesPlayed; track gamePlayed.gameData.id) {
-                                            <li class="flex items-center gap-3">
-                                                <image-background class="block h-10 w-10 shrink-0 rounded-lg" [src]="gamePlayed.gameData.imageUrl" [alt]="coverAlt(gamePlayed.gameData)" />
-                                                <span class="min-w-0 flex-1">
-                                                    <span class="block truncate text-sm font-medium">{{ gamePlayed.gameData | gameTitle }}</span>
-                                                    @if (getWinners(gamePlayed); as winners) {
-                                                        <span class="block truncate text-xs font-medium text-bv-success" [title]="winners">{{ winners }}</span>
-                                                    }
-                                                </span>
-                                                @if (getPlayerCount(gamePlayed) > 0) {
-                                                    <span class="text-xs text-secondary" i18n="How many people played a game on a played game night">{getPlayerCount(gamePlayed), plural, one {{{ getPlayerCount(gamePlayed) }} played} other {{{ getPlayerCount(gamePlayed) }} played}}</span>
-                                                } @else {
-                                                    <span class="text-xs text-secondary" i18n="On a game of a played game night that recorded nobody as playing it">Players not recorded</span>
-                                                }
-                                            </li>
-                                        }
-                                    </ul>
-                                </article>
+                                <li><app-history-entry [entry]="toHistoryEntry(historyRecord)" /></li>
                             }
-                        </div>
+                        </ul>
                         @if (groupHistory$().length > 3) {
                             <a routerLink="/play/history" [queryParams]="{ groupId: group.id }" class="mt-5 inline-block text-sm font-medium text-bv-primary hover:underline" i18n="Link on the group page to Play, History; the placeholder is the group name">See all {{ group.name }} sessions</a>
                         }
@@ -337,9 +300,6 @@
                                                         <span class="block truncate text-sm font-medium" [title]="standing.displayName">{{ standing.displayName }}</span>
                                                         <span class="block text-xs text-secondary">{{ standingSummary(standing) }}</span>
                                                     </span>
-                                                    @if (standing.wins > 0) {
-                                                        <span class="flex shrink-0 items-center gap-1 rounded-full bg-bv-success/15 px-2 py-0.5 text-xs font-semibold text-bv-success" ><app-icon name="award-fill" [size]="12" aria-hidden="true" /><span aria-hidden="true">{{ standing.wins }}</span><span class="sr-only" i18n="Read by screen readers after the number of wins in a group's standings">{standing.wins, plural, one {{{ standing.wins }} win} other {{{ standing.wins }} wins}}</span></span>
-                                                    }
                                                 </li>
                                             }
                                         </ol>
@@ -364,14 +324,25 @@
                                     <article class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
                                         <h3 class="font-semibold" i18n="Heading of the games a group owns and never played">On the shelf, never played</h3>
                                         <p class="mt-1 text-sm text-secondary" i18n="Under On the shelf, never played on the group page">{insights.neverPlayedCount, plural, one {{{ insights.neverPlayedCount }} game someone in the group owns that has not hit the table yet.} other {{{ insights.neverPlayedCount }} games someone in the group owns that have not hit the table yet.}}</p>
-                                        <ul class="mt-4 flex flex-wrap gap-2">
-                                            @for (game of insights.neverPlayed; track game.id) {
-                                                <li class="max-w-full"><a class="app-chip" [routerLink]="['/games', game.id]"><span class="truncate">{{ game | gameTitle }}</span></a></li>
-                                            }
-                                            @if (insights.neverPlayedCount > insights.neverPlayed.length) {
-                                                <li class="self-center text-sm text-secondary" i18n="After the never played games on the group page, how many more there are">{insights.neverPlayedCount - insights.neverPlayed.length, plural, one {and {{ insights.neverPlayedCount - insights.neverPlayed.length }} more} other {and {{ insights.neverPlayedCount - insights.neverPlayed.length }} more}}</li>
+                                        <!-- Best rated by the group first, so a game everyone loves but never played stands out (#390). -->
+                                        <ul class="mt-4 space-y-3">
+                                            @for (item of neverPlayedRated(insights).slice(0, 6); track item.gameData.id) {
+                                                <li>
+                                                    <a class="flex min-w-0 items-center gap-3 rounded-lg hover:bg-bv-surface-2" [routerLink]="['/games', item.gameData.id]">
+                                                        <image-background [src]="item.gameData.imageUrl" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
+                                                        <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.gameData | gameTitle }}</span>
+                                                        @if (item.rating !== null) {
+                                                            <review-display class="shrink-0" [review]="item.rating" />
+                                                        } @else {
+                                                            <span class="shrink-0 text-xs text-secondary" i18n="On a game the group owns and never played, when nobody in the group rated it">Not rated</span>
+                                                        }
+                                                    </a>
+                                                </li>
                                             }
                                         </ul>
+                                        @if (insights.neverPlayedCount > 6) {
+                                            <p class="mt-3 text-sm text-secondary" i18n="After the never played games on the group page, how many more there are">{insights.neverPlayedCount - 6, plural, one {and {{ insights.neverPlayedCount - 6 }} more} other {and {{ insights.neverPlayedCount - 6 }} more}}</p>
+                                        }
                                     </article>
                                 }
                                 @if (revisitGamesComputed().length > 0) {
@@ -683,12 +654,17 @@
                         @for (person of visibleGroupPeopleComputed(); track person.person.id) {
                             <article class="min-w-0 rounded-2xl border border-bv-border bg-bv-surface p-4 shadow-sm">
                                 <div class="flex items-start justify-between gap-3">
-                                    <div class="min-w-0">
+                                    <div class="flex min-w-0 items-start gap-3">
+                                        <app-image-profile size="base" class="shrink-0" [class.opacity-50]="person.person.standing === 'left' || person.person.standing === 'deleted'" [avatar]="person.person.avatar ?? initialsAvatar(person.person.displayName)" />
+                                        <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <h3 class="max-w-full truncate font-semibold">{{ person.person.displayName }}</h3>
-                                            <span class="rounded-full bg-bv-surface-2 px-2 py-1 text-xs text-secondary">{{ groupPersonBadge(person.person) }}</span>
+                                            @if (groupPersonBadge(person.person); as badge) {
+                                                <span class="rounded-full bg-bv-surface-2 px-2 py-1 text-xs text-secondary">{{ badge }}</span>
+                                            }
                                         </div>
                                         <p class="mt-1 text-xs text-secondary"><ng-container i18n="How many games a person of the group owns">{getGroupPersonOwnedGameCount(person), plural, one {{{ getGroupPersonOwnedGameCount(person) }} game} other {{{ getGroupPersonOwnedGameCount(person) }} games}}</ng-container> · <ng-container i18n="How many games a person of the group has a preference about">{person.preferences.length, plural, one {{{ person.preferences.length }} preference} other {{{ person.preferences.length }} preferences}}</ng-container></p>
+                                        </div>
                                     </div>
                                     @if (isGroupOwnerComputed() && person.person.kind === 'placeholder') {
                                         <div class="flex shrink-0 items-center gap-3">
@@ -709,7 +685,12 @@
                                 @if (ownedGames.length) {
                                     <ul class="mt-3 flex flex-wrap gap-1.5" [attr.aria-label]="ownedGamesLabel(person.person.displayName)">
                                         @for (game of ownedGames.slice(0, 8); track game.id) {
-                                            <li class="max-w-full truncate rounded-full bg-bv-surface-2 px-2.5 py-1 text-xs">{{ game | gameTitle }}</li>
+                                            @if (isAddedByGroup(person, game.id)) {
+                                                <!-- Someone else said they have it; it is not on their own shelf (#390). -->
+                                                <li class="max-w-full truncate rounded-full border border-dashed border-bv-border px-2.5 py-1 text-xs text-secondary" [title]="addedByGroupLabel()"><span>{{ game | gameTitle }}</span><span class="sr-only"> ({{ addedByGroupLabel() }})</span></li>
+                                            } @else {
+                                                <li class="max-w-full truncate rounded-full bg-bv-surface-2 px-2.5 py-1 text-xs">{{ game | gameTitle }}</li>
+                                            }
                                         }
                                         @if (ownedGames.length > 8) {
                                             <li class="rounded-full px-2.5 py-1 text-xs text-secondary" i18n="After the games a person of the group owns, how many more there are">{ownedGames.length - 8, plural, one {+{{ ownedGames.length - 8 }} more} other {+{{ ownedGames.length - 8 }} more}}</li>
@@ -720,11 +701,13 @@
                                 }
                                 <!-- Any member may edit a person's games and preferences: the group history shows who did (ADR-0020). -->
                                 @if (groupPersonAvailableGamesComputed().length > 0) {
-                                    <button type="button" class="mt-3 text-sm font-semibold text-bv-primary hover:underline" [attr.aria-expanded]="editingGroupPersonId() === person.person.id" (click)="toggleGroupPersonEditor(person.person.id)">
+                                    <!-- A quiet control: editing is possible on every card, not the main thing to do here (#390). -->
+                                    <button type="button" class="mt-3 inline-flex items-center gap-1.5 rounded text-sm font-medium text-secondary hover:text-bv-primary" [class.text-bv-primary]="editingGroupPersonId() === person.person.id" [attr.aria-expanded]="editingGroupPersonId() === person.person.id" [attr.aria-label]="editingGroupPersonId() === person.person.id ? null : editPersonLabel(person.person.displayName)" (click)="toggleGroupPersonEditor(person.person.id)">
                                         @if (editingGroupPersonId() === person.person.id) {
                                             <ng-container i18n="Button that closes the editor of a person's games on the group page">Done</ng-container>
                                         } @else {
-                                            <ng-container i18n="Button that opens the editor of a person's games on the group page">Edit games and preferences</ng-container>
+                                            <app-icon name="pencil" [size]="14" aria-hidden="true" />
+                                            <ng-container i18n="Button on a person of the group page that opens the editor of their games and preferences">Edit</ng-container>
                                         }
                                     </button>
                                     @if (editingGroupPersonId() === person.person.id) {

@@ -1,5 +1,18 @@
 import type { GroupActivityNameType, GroupActivityType } from '../../api/api.types'
-import { formatList } from '../i18n/format'
+import { formatDateTime, formatList } from '../i18n/format'
+
+/** Stored times are UTC, with or without a zone ("2026-10-16 18:30:00"). */
+function storedDate(value: string): Date {
+    return new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`)
+}
+
+/** The game night an entry is about, as "28 Nov" in its own timezone; null without one (#390). */
+function nightDate(entry: GroupActivityType): string | null {
+    if (!entry.meetDate) return null
+    const date = storedDate(entry.meetDate)
+    if (Number.isNaN(date.getTime())) return null
+    return formatDateTime(date, { day: 'numeric', month: 'short' }, entry.meetTimezone ?? undefined)
+}
 
 /** How the history names someone: their current name, marked when they left (ADR-0018). */
 export function activityName(person: GroupActivityNameType | null | undefined): string {
@@ -29,33 +42,33 @@ function personNames(entry: GroupActivityType, key: string): Array<string> {
     return ids(entry, key).map((id) => activityName(entry.people.find((person) => person.id === id)))
 }
 
-/** "Rita said Pedro likes Catan", one sentence per preference; "Rita said they like Catan" for their own. */
+/** "Rita marked that Pedro likes Catan", one sentence per preference; "Rita marked that they like Catan" for their own. */
 function preferenceSet(actor: string, person: string, game: string, preference: unknown, own: boolean): string {
     if (own) {
         switch (preference) {
             case 'favorite':
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they have ${game}:game: as a favourite`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: marked ${game}:game: as a favourite of theirs`
             case 'like':
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they like ${game}:game:`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: marked that they like ${game}:game:`
             case 'neutral':
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they don’t mind ${game}:game:`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: marked that they don’t mind ${game}:game:`
             case 'avoid':
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they would rather not play ${game}:game:`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: marked that they would rather not play ${game}:game:`
             default:
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they have an opinion on ${game}:game:`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: gave their opinion on ${game}:game:`
         }
     }
     switch (preference) {
         case 'favorite':
-            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: has ${game}:game: as a favourite`
+            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: marked ${game}:game: as a favourite of ${person}:person:`
         case 'like':
-            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: likes ${game}:game:`
+            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: marked that ${person}:person: likes ${game}:game:`
         case 'neutral':
-            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: doesn’t mind ${game}:game:`
+            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: marked that ${person}:person: doesn’t mind ${game}:game:`
         case 'avoid':
-            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: would rather not play ${game}:game:`
+            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: marked that ${person}:person: would rather not play ${game}:game:`
         default:
-            return $localize`:Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: has an opinion on ${game}:game:`
+            return $localize`:Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title:${actor}:actor: gave an opinion for ${person}:person: on ${game}:game:`
     }
 }
 
@@ -69,17 +82,29 @@ export function describeActivity(entry: GroupActivityType, context: { previousNa
     const game = entry.game?.title ?? aGame()
     // A member changing their own games or preferences: "Ana said they have Catan", not "Ana said Ana has Catan".
     const own = typeof entry.person?.accountId === 'number' && entry.person.accountId === entry.actor.id
+    // Which night: "recorded the game night of 28 Nov" tells the lines apart (#390).
+    const night = nightDate(entry)
 
     switch (entry.type) {
         case 'session_planned':
+            if (night)
+                return $localize`:Group history line; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: planned the game night of ${night}:date:`
             return $localize`:Group history line; actor is a name:${actor}:actor: planned a game night`
         case 'session_recorded':
+            if (night)
+                return $localize`:Group history line, someone recording a game night that already happened; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: recorded the game night of ${night}:date:`
             return $localize`:Group history line; actor is a name:${actor}:actor: recorded a game night that already happened`
         case 'session_started':
+            if (night)
+                return $localize`:Group history line; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: started the game night of ${night}:date:`
             return $localize`:Group history line; actor is a name:${actor}:actor: started a game night`
         case 'session_finished':
+            if (night)
+                return $localize`:Group history line; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: finished the game night of ${night}:date:`
             return $localize`:Group history line; actor is a name:${actor}:actor: finished a game night`
         case 'session_cancelled':
+            if (night)
+                return $localize`:Group history line; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: cancelled the game night of ${night}:date:`
             return $localize`:Group history line; actor is a name:${actor}:actor: cancelled a game night`
         case 'session_invites_changed': {
             const invited = formatList([...accountNames(entry, 'addedAccountIds'), ...personNames(entry, 'addedPersonIds')])
@@ -120,8 +145,11 @@ export function describeActivity(entry: GroupActivityType, context: { previousNa
             return $localize`:Group history line; actor and bringer are names, game is a game title:${actor}:actor: said ${bringer}:bringer: will bring ${game}:game: to a game night`
         }
         case 'session_played_changed': {
-            if (entry.data['corrected'] === true)
+            if (entry.data['corrected'] === true) {
+                if (night)
+                    return $localize`:Group history line; actor is a name, date is a day and month such as 28 Nov:${actor}:actor: corrected the record of the game night of ${night}:date:`
                 return $localize`:Group history line; actor is a name:${actor}:actor: corrected the record of a game night`
+            }
             const added = formatList(gameTitles(entry, 'addedGameIds'))
             const removed = formatList(gameTitles(entry, 'removedGameIds'))
             const changed = formatList(gameTitles(entry, 'changedGameIds'))
@@ -184,20 +212,20 @@ export function describeActivity(entry: GroupActivityType, context: { previousNa
             const status = entry.data['status']
             if (own) {
                 if (status === 'asserted')
-                    return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they have ${game}:game:`
+                    return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: added ${game}:game: to their games`
                 if (status === 'disputed')
                     return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: isn’t sure they have ${game}:game:`
                 if (entry.data['previousStatus'] === 'asserted')
                     return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: removed ${game}:game: from their games`
-                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: said they don’t have ${game}:game:`
+                return $localize`:Group history line, someone changing their own games or preferences; actor is a name, game is a game title:${actor}:actor: marked that they don’t have ${game}:game:`
             }
             if (status === 'asserted')
-                return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: has ${game}:game:`
+                return $localize`:Group history line, someone adding a game to another person's games; actor and person are names, game is a game title:${actor}:actor: added ${game}:game: to ${person}:person:’s games`
             if (status === 'disputed')
                 return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: marked ${game}:game: as not sure for ${person}:person:`
             if (entry.data['previousStatus'] === 'asserted')
                 return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: removed ${game}:game: from ${person}:person:’s games`
-            return $localize`:Group history line; actor and person are names, game is a game title:${actor}:actor: said ${person}:person: doesn’t have ${game}:game:`
+            return $localize`:Group history line, someone marking that another person does not own a game; actor and person are names, game is a game title:${actor}:actor: marked ${person}:person: as not having ${game}:game:`
         }
         case 'person_preference_set':
             return preferenceSet(actor, person, game, entry.data['preference'], own)

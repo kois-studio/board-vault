@@ -218,7 +218,7 @@ describe('GroupPeopleService participant boundaries', () => {
             expect(activityNotifier.groupPersonEntryChanged).not.toHaveBeenCalled()
         })
 
-        it('records a new preference with no previous one and notifies nobody', async () => {
+        it('records a new preference with no previous one, and hands it to the notifier with nobody who entered it', async () => {
             const { service, databaseService, activityNotifier } = createService({
                 upsertGroupPersonPreference: vi.fn().mockResolvedValue([]),
             })
@@ -233,7 +233,15 @@ describe('GroupPeopleService participant boundaries', () => {
                 gameId: 43,
                 data: { preference: 'avoid', previousPreference: null },
             })
-            expect(activityNotifier.groupPersonEntryChanged).not.toHaveBeenCalled()
+            // The notifier still tells the person themselves, if they have an account (#390).
+            expect(activityNotifier.groupPersonEntryChanged).toHaveBeenCalledWith({
+                groupId: 12,
+                actorAccountId: 8,
+                enteredByAccountId: null,
+                groupPersonId: 21,
+                gameId: 43,
+                change: 'preference',
+            })
         })
 
         it('records a removed preference with what it was', async () => {

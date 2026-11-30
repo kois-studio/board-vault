@@ -16,7 +16,7 @@ describe('GroupInsightsService', () => {
                     ],
                 },
                 mostPlayed: { rows: [[10, 'image', 60, 2, 4, 'Alpha', 'en', 2, '2026-09-08T18:00:00.000Z']] },
-                neverPlayed: { rows: [[13, 'image', 20, 3, 8, 'Delta', 'de', 5]] },
+                neverPlayed: { rows: [[13, 'image', 20, 3, 8, 'Delta', 'de', 5, 7.666, 3]] },
             }),
         }
         const service = new GroupInsightsService(fakeDatabase(database))
@@ -68,6 +68,22 @@ describe('GroupInsightsService', () => {
                     titleTranslations: { de: 'Delta' },
                 },
             ],
+            neverPlayedRated: [
+                {
+                    gameData: {
+                        id: 13,
+                        title: 'Delta',
+                        imageUrl: 'image',
+                        gameAvgDuration: 20,
+                        minPlayers: 3,
+                        maxPlayers: 8,
+                        titleLanguage: 'de',
+                        titleTranslations: { de: 'Delta' },
+                    },
+                    rating: 7.7,
+                    ratings: 3,
+                },
+            ],
             neverPlayedCount: 5,
         })
     })
@@ -89,6 +105,7 @@ describe('GroupInsightsService', () => {
             standings: [],
             mostPlayed: [],
             neverPlayed: [],
+            neverPlayedRated: [],
             neverPlayedCount: 0,
         })
     })

@@ -160,19 +160,21 @@ export class ActivityNotifier {
     }
 
     /**
-     * Someone changed a game or a preference that another member entered for a group person
-     * (ADR-0020): that member hears it, if they are still in the group. Everyone else sees it in the
-     * group history.
+     * Someone changed a game or a preference of a group person (ADR-0020). Two people may hear it,
+     * if they are still in the group and are not the one who acted:
+     * - the member the person is (a member with an account), worded to them: "Ana says you have Catan" (#390);
+     * - the member who had entered the value that changed, as before.
+     * Everyone else sees it in the group history.
      */
     async groupPersonEntryChanged(change: {
         groupId: number
         actorAccountId: number
-        enteredByAccountId: number
+        /** Who entered the value that changed; null when there was none. */
+        enteredByAccountId: number | null
         groupPersonId: number
         gameId: number
         change: GroupPersonChange
     }): Promise<void> {
-        if (change.enteredByAccountId === change.actorAccountId) return
         await this.guard('group_person_changed', async () => {
             const [members, personRows, gameRows, actor] = await Promise.all([
                 this.groupMembers(change.groupId),
@@ -183,35 +185,55 @@ export class ActivityNotifier {
             const [personRow] = personRows.rows
             const [gameRow] = gameRows.rows
 
-            if (!members?.accountIds.includes(change.enteredByAccountId) || !personRow) return
+            if (!members || !personRow) return
             const groupName = members.groupName
             const person = shortName(String(personRow[5]))
             const game = gameRow?.[1] ? String(gameRow[1]) : 'a game'
+            const personAccountId = personRow[2] === null ? null : Number(personRow[2])
             // Someone changing their own games (a member's group person) speaks of themselves, not of their name twice.
-            const own = personRow[2] !== null && Number(personRow[2]) === change.actorAccountId
+            const own = personAccountId === change.actorAccountId
+            const data = {
+                account: change.actorAccountId,
+                group: change.groupId,
+                person: change.groupPersonId,
+                game: change.gameId,
+                change: change.change,
+            }
+            const toThem = personAccountId !== null && !own && members.accountIds.includes(personAccountId) ? personAccountId : null
+
+            if (toThem !== null) {
+                const message = {
+                    owned: `${actor} says you have ${game}, in ${groupName}.`,
+                    not_owned: `${actor} says you don't have ${game}, in ${groupName}.`,
+                    unsure: `${actor} isn't sure you have ${game}, in ${groupName}.`,
+                    preference: `${actor} changed how much you like ${game}, in ${groupName}.`,
+                    preference_removed: `${actor} removed what you think of ${game}, in ${groupName}.`,
+                }[change.change]
+
+                await this.send([toThem], change.actorAccountId, NotificationTypeEnum.GROUP_PERSON_CHANGED, message, { ...data, you: 1 })
+            }
+
+            const enteredBy = change.enteredByAccountId
+
+            if (enteredBy === null || enteredBy === change.actorAccountId || enteredBy === toThem) return
+            if (!members.accountIds.includes(enteredBy)) return
             const message = own
                 ? {
-                      owned: `${actor} said they have ${game}, in ${groupName}.`,
+                      owned: `${actor} added ${game} to their games, in ${groupName}.`,
                       not_owned: `${actor} removed ${game} from their games in ${groupName}.`,
                       unsure: `${actor} isn't sure they have ${game}, in ${groupName}.`,
                       preference: `${actor} changed how much they like ${game}, in ${groupName}.`,
                       preference_removed: `${actor} removed what they think of ${game}, in ${groupName}.`,
                   }[change.change]
                 : {
-                      owned: `${actor} said ${person} has ${game}, in ${groupName}.`,
+                      owned: `${actor} added ${game} to ${person}'s games, in ${groupName}.`,
                       not_owned: `${actor} removed ${game} from ${person}'s games in ${groupName}.`,
                       unsure: `${actor} marked ${game} as unsure for ${person}, in ${groupName}.`,
                       preference: `${actor} changed how much ${person} likes ${game}, in ${groupName}.`,
                       preference_removed: `${actor} removed what ${person} thinks of ${game}, in ${groupName}.`,
                   }[change.change]
 
-            await this.send([change.enteredByAccountId], change.actorAccountId, NotificationTypeEnum.GROUP_PERSON_CHANGED, message, {
-                account: change.actorAccountId,
-                group: change.groupId,
-                person: change.groupPersonId,
-                game: change.gameId,
-                change: change.change,
-            })
+            await this.send([enteredBy], change.actorAccountId, NotificationTypeEnum.GROUP_PERSON_CHANGED, message, data)
         })
     }
 

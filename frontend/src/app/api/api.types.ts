@@ -242,6 +242,8 @@ export type GroupInsightsType = {
     standings: Array<GroupStandingType>
     mostPlayed: Array<{ gameData: GameCompleteType; sessions: number; lastPlayedAt: string }>
     neverPlayed: Array<GameCompleteType>
+    /** The same games with the group members' average rating (0–10, null when unrated), best first (#390). Older APIs leave it out. */
+    neverPlayedRated?: Array<{ gameData: GameCompleteType; rating: number | null; ratings: number }>
     neverPlayedCount: number
 }
 
@@ -290,7 +292,13 @@ export type PrivacySettingsStateType = PrivacySettingsType & { noticeAnswered: b
 /** Where someone named in the group history stands now (ADR-0018). */
 export type GroupActivityStanding = 'member' | 'left' | 'deleted'
 
-export type GroupActivityNameType = { id: number; name: string; standing: GroupActivityStanding }
+export type GroupActivityNameType = {
+    id: number
+    name: string
+    standing: GroupActivityStanding
+    /** Accounts only: their current picture (#390); null or missing without one. */
+    avatar?: PublicUserType['avatar'] | null
+}
 
 /** A group person in the history, with their account when they have one (null for someone without one). */
 export type GroupActivityPersonType = GroupActivityNameType & { accountId?: number | null }
@@ -302,6 +310,9 @@ export type GroupActivityType = {
     createdAt: string
     actor: GroupActivityNameType
     meetId: number | null
+    /** The game night's stored date and timezone, so the entry can name it (#390); missing from older APIs. */
+    meetDate?: string | null
+    meetTimezone?: string | null
     person: GroupActivityPersonType | null
     game: { id: number; title: string | null; titleLanguage?: string | null } | null
     subject: GroupActivityNameType | null

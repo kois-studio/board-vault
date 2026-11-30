@@ -11,10 +11,10 @@ import { IconComponent } from '../../../components/ui/icon/icon.component'
 import { PageHeaderComponent } from '../../../components/ui/page-header/page-header.component'
 import { isPending } from '../../../core/async/resource-state'
 import { formatDateTime, intlLocale } from '../../../core/i18n/format'
-import { CustomDatePipe } from '../../../core/pipes/customDate.pipe'
 import { DataService } from '../../../core/services/data.service'
 import { attendeeNames, formatAttendeeSummary } from '../../../core/utils/formatAttendeeSummary'
 import { gameTitle } from '../../../core/utils/gameTitle'
+import { toHistoryEntryView } from '../../../core/utils/historyEntryView'
 import { HistoryPager } from '../../../core/utils/historyPager'
 import {
     formatWinners,
@@ -122,7 +122,6 @@ export class HistoryPageComponent {
             : $localize`:most played sessions, other|After Most played on History; a game title, then in how many game nights it was played, more than one:${title}:title: · ${count}:count: sessions`
     })
 
-    private readonly customDate = new CustomDatePipe()
     private summaryRequest: Subscription | null = null
 
     constructor() {
@@ -142,42 +141,7 @@ export class HistoryPageComponent {
 
     /** The view of one recorded night for `<app-history-entry>`. */
     public toHistoryEntry(record: HistoryRecordType): HistoryEntryView {
-        const meet = record.meetData
-        const when = this.dateParts(meet)
-        const attendees = this.getAttendees(record)
-
-        return {
-            id: String(meet.id),
-            title: this.getGroupName(meet.groupId),
-            dateLabel: this.customDate.transform(meet.meetDate, true, meet.timezone),
-            weekday: when.weekday,
-            day: when.day,
-            link: ['/sessions', meet.id],
-            attendees: attendees.map((person) => ({
-                key: person.key,
-                name: person.displayName,
-                avatar: this.avatarFor(person),
-                standing: person.standing,
-            })),
-            attendeeSummary: this.getAttendeeSummary(attendees),
-            notes: meet.notes,
-            absent: this.wasAbsent(record, attendees),
-            games: record.gamesPlayed.map((gamePlayed) => {
-                const title = this.getGameTitle(gamePlayed.gameData)
-                const players = this.getPlayers(gamePlayed)
-                return {
-                    key: String(gamePlayed.gameData.id),
-                    title,
-                    initials: this.getGameInitials(title),
-                    imageUrl: gamePlayed.gameData.imageUrl || null,
-                    link: ['/games', gamePlayed.gameData.id],
-                    winners: (gamePlayed.playCount ?? 1) > 1 ? '' : this.getWinners(gamePlayed),
-                    playCount: gamePlayed.playCount,
-                    playedBy: players.length === 0 ? null : this.getPlayedBySummary(players),
-                    everyonePlayed: this.playedEveryone(players, attendees),
-                }
-            }),
-        }
+        return toHistoryEntryView(record, { groupName: this.getGroupName(record.meetData.groupId), currentUserId: this.currentUser$()?.id })
     }
 
     public getGroupName(groupId: number): string {

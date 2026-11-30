@@ -384,6 +384,7 @@ const groupActivityNameSchema = z.object({
     id: z.number(),
     name: displayNameSchema,
     standing: z.enum(['member', 'left', 'deleted']),
+    avatar: z.optional(z.nullable(avatarSchema)),
 })
 // The account behind a group person, so a line about someone's own games reads "Ana said they have Catan".
 const groupActivityPersonSchema = z.extend(groupActivityNameSchema, { accountId: z.optional(z.nullable(z.number())) })
@@ -401,6 +402,8 @@ export const groupActivityPageSchema: z.ZodMiniType<GroupActivityPageType> = z.o
             createdAt: z.string(),
             actor: groupActivityNameSchema,
             meetId: z.nullable(z.number()),
+            meetDate: z.optional(z.nullable(z.string())),
+            meetTimezone: z.optional(z.nullable(z.string())),
             person: z.nullable(groupActivityPersonSchema),
             game: z.nullable(groupActivityGameSchema),
             subject: z.nullable(groupActivityNameSchema),
@@ -430,6 +433,7 @@ export const groupInsightsSchema: z.ZodMiniType<GroupInsightsType> = z.object({
     ),
     mostPlayed: z.array(z.object({ gameData: gameCompleteSchema, sessions: z.number(), lastPlayedAt: z.string() })),
     neverPlayed: z.array(gameCompleteSchema),
+    neverPlayedRated: z.optional(z.array(z.object({ gameData: gameCompleteSchema, rating: z.nullable(z.number()), ratings: z.number() }))),
     neverPlayedCount: z.number(),
 })
 

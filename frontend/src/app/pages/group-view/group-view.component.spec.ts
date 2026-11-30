@@ -843,13 +843,13 @@ describe('GroupViewComponent while its parts load (#260)', () => {
 
     it('says nothing is planned only once your game nights have loaded, and says so when they could not be', async () => {
         const { element, text, settle, meetsStatus, refreshUserMeets } = await render({ meets: 'loading' })
-        expect(text()).not.toContain('Nothing planned yet')
+        expect(text()).not.toContain('No game night planned')
         // A new group whose game nights are unknown may have one planned: no first steps yet.
         expect(text()).not.toContain('First steps for this group')
 
         meetsStatus.set('error')
         await settle()
-        expect(text()).not.toContain('Nothing planned yet')
+        expect(text()).not.toContain('No game night planned')
         expect(text()).toContain('Your game nights could not be loaded, so the next one is unknown.')
         expect(text()).not.toContain('First steps for this group')
 
@@ -859,7 +859,7 @@ describe('GroupViewComponent while its parts load (#260)', () => {
 
         meetsStatus.set('ready')
         await settle()
-        expect(text()).toContain('Nothing planned yet')
+        expect(text()).toContain('No game night planned')
         expect(text()).toContain('First steps for this group')
     })
 

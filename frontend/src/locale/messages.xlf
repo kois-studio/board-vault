@@ -422,15 +422,6 @@
         <source>Deleted account</source>
       </segment>
     </unit>
-    <unit id="1221643742069715632">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Shown on the group page when no game night is planned</note>
-      </notes>
-      <segment>
-        <source>Nothing planned yet</source>
-      </segment>
-    </unit>
     <unit id="1225085275995545699">
       <notes>
         <note category="location">src/app/components/ui/image-background/image-background.component.ts</note>
@@ -551,15 +542,6 @@
         <source>Pending</source>
       </segment>
     </unit>
-    <unit id="1257763851250011113">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have an opinion on <ph id="1" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="1260099573097287890">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -576,15 +558,6 @@
       </notes>
       <segment>
         <source>Total Proposals</source>
-      </segment>
-    </unit>
-    <unit id="1274668146835758541">
-      <notes>
-        <note category="location">src/app/core/i18n/notification-text.ts</note>
-        <note category="description">Notification, someone changing their own games or preferences in a group; person is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="person" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
     <unit id="1286983255645370171">
@@ -843,6 +816,15 @@
         <source>Member view</source>
       </segment>
     </unit>
+    <unit id="1419679661416946052">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> gave an opinion for <ph id="1" equiv="person" disp="person"/> on <ph id="2" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="1419904787123994788">
       <notes>
         <note category="location">src/app/pages/group-person/group-person-page.component.html</note>
@@ -861,6 +843,15 @@
         <source>Your new name wasn’t saved. Try again.</source>
       </segment>
     </unit>
+    <unit id="1451725624424023568">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they like <ph id="1" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="1464671133091144057">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -868,6 +859,15 @@
       </notes>
       <segment>
         <source>Finish anyway</source>
+      </segment>
+    </unit>
+    <unit id="1469517502901011592">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone adding a game to another person&apos;s games; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to <ph id="2" equiv="person" disp="person"/>’s games</source>
       </segment>
     </unit>
     <unit id="1477020961894413786">
@@ -1018,6 +1018,15 @@
         <source><ph id="0" equiv="actor" disp="actor"/> removed what <ph id="1" equiv="person" disp="person"/> thinks of <ph id="2" equiv="game" disp="game"/></source>
       </segment>
     </unit>
+    <unit id="1539603776910724571">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they don’t mind <ph id="1" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="1540518919131947382">
       <notes>
         <note category="location">src/app/pages/privacy/privacy-page.component.html</note>
@@ -1154,15 +1163,6 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/><pc id="1" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposal waiting</pc>} other {<ph id="2" equiv="INTERPOLATION"/><pc id="3" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other"> proposals waiting</pc>}}</source>
-      </segment>
-    </unit>
-    <unit id="1621407558187096166">
-      <notes>
-        <note category="location">src/app/components/history-entry/history-entry.component.html</note>
-        <note category="description">Under a game in a recorded night: every person who came played it</note>
-      </notes>
-      <segment>
-        <source>Everyone played</source>
       </segment>
     </unit>
     <unit id="1622957540974937471">
@@ -1408,15 +1408,6 @@
         <source>Your game nights could not be loaded.</source>
       </segment>
     </unit>
-    <unit id="176989928276125552">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> doesn’t mind <ph id="2" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="1773516898174063069">
       <notes>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>
@@ -1496,15 +1487,6 @@
       </notes>
       <segment>
         <source>Change edition</source>
-      </segment>
-    </unit>
-    <unit id="1826151550199685921">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has <ph id="2" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="1830554030016307335">
@@ -1793,6 +1775,15 @@
       </notes>
       <segment>
         <source>Add to shortlist</source>
+      </segment>
+    </unit>
+    <unit id="1957783634065158073">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> says you have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
     <unit id="1958534205686817942">
@@ -2528,15 +2519,6 @@
         <source>Free to use. Works in any browser.</source>
       </segment>
     </unit>
-    <unit id="2361780304691868918">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> likes <ph id="2" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="2364510331496483714">
       <notes>
         <note category="location">src/app/pages/dashboard-page/dashboard-page.component.html</note>
@@ -2869,15 +2851,6 @@
       </notes>
       <segment>
         <source>That day has already passed. To add a night you already played, <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;underline&quot; routerLink=&quot;/play/log-session&quot;&gt;" dispEnd="&lt;/a&gt;">record a session</pc>.</source>
-      </segment>
-    </unit>
-    <unit id="2509141182388535183">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Link on a played game night on the group page that opens it</note>
-      </notes>
-      <segment>
-        <source>View</source>
       </segment>
     </unit>
     <unit id="2509949159956584567">
@@ -3334,6 +3307,15 @@
         <source>Game night at Mia’s</source>
       </segment>
     </unit>
+    <unit id="2761041712159782310">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> corrected the record of the game night of <ph id="1" equiv="date" disp="night"/></source>
+      </segment>
+    </unit>
     <unit id="2762080931810219937">
       <notes>
         <note category="location">src/app/core/utils/sessionCalendar.ts</note>
@@ -3368,6 +3350,15 @@
       </notes>
       <segment>
         <source>Game nights could not be loaded.</source>
+      </segment>
+    </unit>
+    <unit id="2775552473240038193">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone marking that another person does not own a game; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="person" disp="person"/> as not having <ph id="2" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="2792305829555200169">
@@ -3686,6 +3677,7 @@
       <notes>
         <note category="location">src/app/components/next-night-card/next-night-card.component.html</note>
         <note category="location">src/app/pages/dashboard-page/dashboard-page.component.ts</note>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="description">Status chip of a game night that is under way</note>
       </notes>
       <segment>
@@ -4191,20 +4183,11 @@
     </unit>
     <unit id="3192745557893367001">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/you-page/you-page.component.html</note>
-        <note category="description">Read by screen readers after the number of wins in a group&apos;s standings</note>
+        <note category="description">Under a group&apos;s name on your own page: games you won in that group</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> win} other {<ph id="1" equiv="INTERPOLATION"/> wins}}</source>
-      </segment>
-    </unit>
-    <unit id="3193445750573709207">
-      <notes>
-        <note category="location">src/app/core/i18n/notification-text.ts</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="person" disp="actor"/> said <ph id="1" equiv="groupPerson" disp="person"/> has <ph id="2" equiv="game" disp="game"/>, in <ph id="3" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
     <unit id="319600188148502918">
@@ -4588,6 +4571,15 @@
         <source>Group people could not be loaded.</source>
       </segment>
     </unit>
+    <unit id="3360423891598238869">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.ts</note>
+        <note category="description">On a game in a member&apos;s games on the group page that someone else added; it is not on their own shelf</note>
+      </notes>
+      <segment>
+        <source>Added by the group, not on their shelf</source>
+      </segment>
+    </unit>
     <unit id="3369109552231003200">
       <notes>
         <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
@@ -4749,6 +4741,15 @@
       </notes>
       <segment>
         <source>Already have an account? Sign in with it as usual.</source>
+      </segment>
+    </unit>
+    <unit id="3438272172231473608">
+      <notes>
+        <note category="location">src/app/components/people-faces/people-faces.component.ts</note>
+        <note category="description">After a row of faces, how many more people there are; read only as a hint, the names are read separately</note>
+      </notes>
+      <segment>
+        <source>+<ph id="0" equiv="count" disp="count"/></source>
       </segment>
     </unit>
     <unit id="3442074134540073346">
@@ -5386,15 +5387,6 @@
         <source>Friday</source>
       </segment>
     </unit>
-    <unit id="374534302404164936">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, for a preference this version of the app does not know; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has an opinion on <ph id="2" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="3754729295562748338">
       <notes>
         <note category="location">src/app/pages/group-person-choose/group-person-choose.component.html</note>
@@ -5429,6 +5421,15 @@
       </notes>
       <segment>
         <source>The preferences of the people coming favor this game</source>
+      </segment>
+    </unit>
+    <unit id="3760884739792831927">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> gave their opinion on <ph id="1" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="3763543734947983947">
@@ -5524,6 +5525,15 @@
         <source>Adding…</source>
       </segment>
     </unit>
+    <unit id="3801399022300043128">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, someone changing their own games or preferences in a group; person is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to their games, in <ph id="2" equiv="group" disp="group"/>.</source>
+      </segment>
+    </unit>
     <unit id="3802474981569028143">
       <notes>
         <note category="location">src/app/pages/groups/group-create/group-create.component.html</note>
@@ -5559,6 +5569,15 @@
       </notes>
       <segment>
         <source>With <ph id="0" equiv="names" disp="attendeeNames(attendees)"/></source>
+      </segment>
+    </unit>
+    <unit id="3823469855485870121">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> cancelled the game night of <ph id="1" equiv="date" disp="night"/></source>
       </segment>
     </unit>
     <unit id="3823634031420484062">
@@ -5605,15 +5624,6 @@
       </notes>
       <segment>
         <source>Delete this group</source>
-      </segment>
-    </unit>
-    <unit id="3837355392149877236">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they like <ph id="1" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="3841095492114279113">
@@ -5933,15 +5943,6 @@
       </notes>
       <segment>
         <source>Game removed from collection</source>
-      </segment>
-    </unit>
-    <unit id="3959937502464503632">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">How many people played a game on a played game night</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> played} other {<ph id="1" equiv="INTERPOLATION"/> played}}</source>
       </segment>
     </unit>
     <unit id="3965292610786650718">
@@ -6582,6 +6583,15 @@
         <source>Pick an emoji, an icon or your initials, and a colour.</source>
       </segment>
     </unit>
+    <unit id="4237613158795168549">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> says you don’t have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+      </segment>
+    </unit>
     <unit id="4237890068713752985">
       <notes>
         <note category="location">src/app/pages/you-page/you-page.component.html</note>
@@ -6609,15 +6619,6 @@
         <source>Who are you in this group?</source>
       </segment>
     </unit>
-    <unit id="4244995398387742877">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Text next to the group switcher at the top of the group page</note>
-      </notes>
-      <segment>
-        <source>All decisions, games, and sessions stay scoped to this private group.</source>
-      </segment>
-    </unit>
     <unit id="4246160445033682989">
       <notes>
         <note category="location">src/app/pages/groups/group-edit/group-edit.component.html</note>
@@ -6643,15 +6644,6 @@
       </notes>
       <segment>
         <source>Choose player colour <ph id="0" equiv="position" disp="position"/></source>
-      </segment>
-    </unit>
-    <unit id="425659463820154089">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Label of the group switcher at the top of the group page, read by screen readers</note>
-      </notes>
-      <segment>
-        <source>Switch current group</source>
       </segment>
     </unit>
     <unit id="425959220948419245">
@@ -6745,6 +6737,15 @@
         <source><ph id="0" equiv="actor" disp="actor"/> added <ph id="1" equiv="person" disp="person"/> to the group</source>
       </segment>
     </unit>
+    <unit id="4285506297159273302">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="description">On the group page when no game night is planned</note>
+      </notes>
+      <segment>
+        <source>No game night planned</source>
+      </segment>
+    </unit>
     <unit id="4287070028471913183">
       <notes>
         <note category="location">src/app/core/i18n/recommendation-text.ts</note>
@@ -6770,15 +6771,6 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="person" disp="actor"/> removed <ph id="1" equiv="game" disp="game"/> from their games in <ph id="2" equiv="group" disp="group"/>.</source>
-      </segment>
-    </unit>
-    <unit id="43221390339107806">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Button that opens the editor of a person&apos;s games on the group page</note>
-      </notes>
-      <segment>
-        <source>Edit games and preferences</source>
       </segment>
     </unit>
     <unit id="4332051178768718411">
@@ -7059,15 +7051,6 @@
       </notes>
       <segment>
         <source> This information comes from the group&apos;s members. Board Vault keeps it, and the game nights of people who deleted their account, for the legitimate interest of groups in organising their games and keeping a shared record (GDPR, Article 6(1)(f)). </source>
-      </segment>
-    </unit>
-    <unit id="4493418406674855888">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Name of the group switcher at the top of the group page</note>
-      </notes>
-      <segment>
-        <source>Current group context</source>
       </segment>
     </unit>
     <unit id="4494622777389770517">
@@ -7948,6 +7931,15 @@
         <source>Profile</source>
       </segment>
     </unit>
+    <unit id="4916022066022998428">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone recording a game night that already happened; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> recorded the game night of <ph id="1" equiv="date" disp="night"/></source>
+      </segment>
+    </unit>
     <unit id="4928942411756065619">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -7965,15 +7957,6 @@
       </notes>
       <segment>
         <source>Settings</source>
-      </segment>
-    </unit>
-    <unit id="4933144856966619908">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they don’t have <ph id="1" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="4934924354211996143">
@@ -8251,6 +8234,15 @@
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ bringer.name }}"/> brings it</source>
       </segment>
     </unit>
+    <unit id="5101870755936365886">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification to someone whose games another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> isn’t sure you have <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+      </segment>
+    </unit>
     <unit id="5108849304606297992">
       <notes>
         <note category="location">src/app/core/utils/rsvp.ts</note>
@@ -8526,6 +8518,15 @@
         <source>Sign in</source>
       </segment>
     </unit>
+    <unit id="5208072124742433104">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they don’t have <ph id="1" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="5209549995436379050">
       <notes>
         <note category="location">src/app/pages/help/help-page.component.html</note>
@@ -8601,15 +8602,6 @@
         <source>Username</source>
       </segment>
     </unit>
-    <unit id="5252594547865416175">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> would rather not play <ph id="2" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="5260833557519317589">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -8626,6 +8618,15 @@
       </notes>
       <segment>
         <source>Edit profile</source>
+      </segment>
+    </unit>
+    <unit id="5266332426248734622">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="game" disp="game"/> as a favourite of <ph id="2" equiv="person" disp="person"/></source>
       </segment>
     </unit>
     <unit id="5270883622503105591">
@@ -8847,6 +8848,15 @@
         <source>Nobody invited owns it</source>
       </segment>
     </unit>
+    <unit id="5403489540901187784">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> likes <ph id="2" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="541593160745590442">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
@@ -8909,15 +8919,6 @@
       </notes>
       <segment>
         <source>None of these is you?</source>
-      </segment>
-    </unit>
-    <unit id="5462476764405547286">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Label of the group switcher at the top of the group page</note>
-      </notes>
-      <segment>
-        <source>Current group</source>
       </segment>
     </unit>
     <unit id="5466462453448475339">
@@ -9084,6 +9085,15 @@
         <source>You weren’t there</source>
       </segment>
     </unit>
+    <unit id="5536766193715771665">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that they would rather not play <ph id="1" equiv="game" disp="game"/></source>
+      </segment>
+    </unit>
     <unit id="5556287223564037604">
       <notes>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>
@@ -9204,9 +9214,8 @@
     </unit>
     <unit id="5610292640913590235">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
-        <note category="description">Button next to the group switcher, to Home</note>
+        <note category="description">Option of the group filter on History</note>
       </notes>
       <segment>
         <source>All groups</source>
@@ -9629,15 +9638,6 @@
         <source>Your answer could not be saved. Try again.</source>
       </segment>
     </unit>
-    <unit id="5806773975851900783">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Button that opens the next game night on the group page</note>
-      </notes>
-      <segment>
-        <source>Open session</source>
-      </segment>
-    </unit>
     <unit id="5820112000586701818">
       <notes>
         <note category="location">src/app/pages/group-view/group-view.component.html</note>
@@ -9771,6 +9771,15 @@
       </notes>
       <segment>
         <source>Error removing invitation</source>
+      </segment>
+    </unit>
+    <unit id="59089498106898158">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> would rather not play <ph id="2" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="5911968732881816627">
@@ -10527,9 +10536,8 @@
     </unit>
     <unit id="6297950127540572260">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.ts</note>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.ts</note>
-        <note category="description">Badge on a person of the group page who has an account</note>
+        <note category="description">Stand-in name for a group member whose name is unknown</note>
       </notes>
       <segment>
         <source>Member</source>
@@ -10824,6 +10832,15 @@
       </notes>
       <segment>
         <source>Choose who is coming and how long you have. Suggestions update as you go and only use games the people coming own.</source>
+      </segment>
+    </unit>
+    <unit id="6396441101148990515">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="description">On a game the group owns and never played, when nobody in the group rated it</note>
+      </notes>
+      <segment>
+        <source>Not rated</source>
       </segment>
     </unit>
     <unit id="6400107603101936946">
@@ -11212,6 +11229,15 @@
         <source>Choose a date and let the group turn this space into a memory.</source>
       </segment>
     </unit>
+    <unit id="6640246127387615103">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to their games</source>
+      </segment>
+    </unit>
     <unit id="6647877672661218894">
       <notes>
         <note category="location">src/app/pages/play-page/play-page.component.html</note>
@@ -11478,15 +11504,6 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="title" disp="title"/> leads with <ph id="1" equiv="votes" disp="votes"/> votes</source>
-      </segment>
-    </unit>
-    <unit id="6762830186305693321">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they don’t mind <ph id="1" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="6763649338954617045">
@@ -11994,6 +12011,15 @@
         <source>Newest in the catalogue</source>
       </segment>
     </unit>
+    <unit id="7015196294925443531">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, someone adding a game to another person&apos;s games in a group; person and groupPerson are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> added <ph id="1" equiv="game" disp="game"/> to <ph id="2" equiv="groupPerson" disp="person"/>’s games, in <ph id="3" equiv="group" disp="group"/>.</source>
+      </segment>
+    </unit>
     <unit id="7017107942157732351">
       <notes>
         <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
@@ -12058,15 +12084,6 @@
       </notes>
       <segment>
         <source>Every game someone in the group owns, best rated first.</source>
-      </segment>
-    </unit>
-    <unit id="7051528060076760035">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they would rather not play <ph id="1" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="7058018508163407413">
@@ -12160,6 +12177,15 @@
         <source>Game title is required</source>
       </segment>
     </unit>
+    <unit id="7088395857262858448">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification to someone whose preferences another member changed in a group; person is that member&apos;s name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="person" disp="actor"/> changed how much you like <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
+      </segment>
+    </unit>
     <unit id="7089063259376505154">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -12176,15 +12202,6 @@
       </notes>
       <segment>
         <source>Who is invited</source>
-      </segment>
-    </unit>
-    <unit id="7091938172464642490">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> has <ph id="2" equiv="game" disp="game"/> as a favourite</source>
       </segment>
     </unit>
     <unit id="7096162610064912614">
@@ -12967,13 +12984,13 @@
         <source>Nobody</source>
       </segment>
     </unit>
-    <unit id="7498758319202138253">
+    <unit id="7498952737434261183">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Under the date of the next game night on the group page</note>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification to someone whose preferences another member changed in a group; person is that member&apos;s name, game is a game title</note>
       </notes>
       <segment>
-        <source>Your next planned session.</source>
+        <source><ph id="0" equiv="person" disp="actor"/> removed what you think of <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
     <unit id="7510300062473097008">
@@ -13079,9 +13096,10 @@
     </unit>
     <unit id="7585826646011739428">
       <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
         <note category="location">src/app/pages/settings/profile/settings-profile.component.html</note>
-        <note category="description">Button that opens an editor on a game night&apos;s page</note>
+        <note category="description">Button on a person of the group page that opens the editor of their games and preferences</note>
       </notes>
       <segment>
         <source>Edit</source>
@@ -13110,6 +13128,7 @@
         <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
         <note category="location">src/app/components/group-activity-feed/group-activity-feed.component.html</note>
         <note category="location">src/app/components/history-entry/history-entry.component.html</note>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.ts</note>
         <note category="description">Next to a catalogue game in the game proposal form, opens its page to add it</note>
       </notes>
@@ -13553,15 +13572,6 @@
         <source>Session in Board Vault: <ph id="0" equiv="url" disp="url"/></source>
       </segment>
     </unit>
-    <unit id="7780232441598492946">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line; actor and person are names, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said <ph id="1" equiv="person" disp="person"/> doesn’t have <ph id="2" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="7785494816001962051">
       <notes>
         <note category="location">src/app/pages/group-view/group-view.component.html</note>
@@ -13582,12 +13592,20 @@
     </unit>
     <unit id="7799987464743006164">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/you-page/you-page.component.html</note>
-        <note category="description">How many games a game night played</note>
+        <note category="description">Under a group&apos;s name on your own page: games you played in that group</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> game played} other {<ph id="1" equiv="INTERPOLATION"/> games played}}</source>
+      </segment>
+    </unit>
+    <unit id="7800051123787383199">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> planned the game night of <ph id="1" equiv="date" disp="night"/></source>
       </segment>
     </unit>
     <unit id="7804204067782273582">
@@ -13879,6 +13897,15 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ user.username }}"/> · Only you see this page</source>
+      </segment>
+    </unit>
+    <unit id="7901282855825723354">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked <ph id="1" equiv="game" disp="game"/> as a favourite of theirs</source>
       </segment>
     </unit>
     <unit id="79023103072360058">
@@ -14291,15 +14318,6 @@
         <source>Short keyboard patterns are easy to guess.</source>
       </segment>
     </unit>
-    <unit id="8084671515694152986">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Shown on the group page when no game night is planned</note>
-      </notes>
-      <segment>
-        <source>Give the group a date and let everyone know what you might play.</source>
-      </segment>
-    </unit>
     <unit id="8088034315613725937">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
@@ -14465,7 +14483,6 @@
     <unit id="8168067472567053049">
       <notes>
         <note category="location">src/app/components/history-entry/history-entry.component.html</note>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="description">Under a game played in a recorded night that saved nobody as playing it</note>
       </notes>
       <segment>
@@ -14953,6 +14970,15 @@
         <source>My submissions — Board Vault</source>
       </segment>
     </unit>
+    <unit id="8434869956563357505">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="description">Link on the group page when no game night is planned</note>
+      </notes>
+      <segment>
+        <source>Plan one</source>
+      </segment>
+    </unit>
     <unit id="8439160099000475740">
       <notes>
         <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
@@ -15368,15 +15394,6 @@
         <source>Group</source>
       </segment>
     </unit>
-    <unit id="8624101861978584839">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/> as a favourite</source>
-      </segment>
-    </unit>
     <unit id="8626011843982871371">
       <notes>
         <note category="location">src/app/pages/landing/landing.component.html</note>
@@ -15605,6 +15622,15 @@
       </notes>
       <segment>
         <source>If none of these is your game, carry on.</source>
+      </segment>
+    </unit>
+    <unit id="8705416076783351761">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor and person are names, game is a game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> marked that <ph id="1" equiv="person" disp="person"/> doesn’t mind <ph id="2" equiv="game" disp="game"/></source>
       </segment>
     </unit>
     <unit id="8711759548676227784">
@@ -15872,15 +15898,6 @@
         <source>Acquisition decision updated: <ph id="0" equiv="status" disp="this.getAcquisitionDecisionLabel(status)"/>.</source>
       </segment>
     </unit>
-    <unit id="8838456709946633598">
-      <notes>
-        <note category="location">src/app/core/utils/groupActivity.ts</note>
-        <note category="description">Group history line, someone changing their own games or preferences; actor is a name, game is a game title</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="actor" disp="actor"/> said they have <ph id="1" equiv="game" disp="game"/></source>
-      </segment>
-    </unit>
     <unit id="884821975591494973">
       <notes>
         <note category="location">src/app/core/utils/groupActivity.ts</note>
@@ -16053,6 +16070,15 @@
         <source><ph id="0" equiv="actor" disp="actor"/> said they aren’t <ph id="1" equiv="person" disp="person"/> and gave them back to the group</source>
       </segment>
     </unit>
+    <unit id="8945130257654770887">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> finished the game night of <ph id="1" equiv="date" disp="night"/></source>
+      </segment>
+    </unit>
     <unit id="8954448049813376034">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -16060,6 +16086,15 @@
       </notes>
       <segment>
         <source>Suggestions could not be loaded.</source>
+      </segment>
+    </unit>
+    <unit id="8955683006460178166">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.ts</note>
+        <note category="description">Accessible name of the Edit button on a person of the group page; the placeholder is their name</note>
+      </notes>
+      <segment>
+        <source>Edit <ph id="0" equiv="name" disp="name"/>’s games and preferences</source>
       </segment>
     </unit>
     <unit id="8957370839586560700">
@@ -16577,6 +16612,15 @@
         <source>Different games</source>
       </segment>
     </unit>
+    <unit id="925069949539422185">
+      <notes>
+        <note category="location">src/app/core/utils/groupActivity.ts</note>
+        <note category="description">Group history line; actor is a name, date is a day and month such as 28 Nov</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="actor" disp="actor"/> started the game night of <ph id="1" equiv="date" disp="night"/></source>
+      </segment>
+    </unit>
     <unit id="926163655842070473">
       <notes>
         <note category="location">src/app/pages/landing/landing.component.html</note>
@@ -16684,15 +16728,6 @@
       </notes>
       <segment>
         <source>Refreshing…</source>
-      </segment>
-    </unit>
-    <unit id="96017348812413257">
-      <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Under the date of the next game night on the group page, while it is under way</note>
-      </notes>
-      <segment>
-        <source>This session is happening now.</source>
       </segment>
     </unit>
     <unit id="972737146753537235">
