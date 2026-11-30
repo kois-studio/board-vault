@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, signal, untracked } fr
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import type { Subscription } from 'rxjs'
 import { Api } from '../../../api/api'
-import type { HistoryRecordType, HistorySummaryType } from '../../../api/api.types'
+import type { GameCompleteType, HistoryRecordType, HistorySummaryType } from '../../../api/api.types'
 import { HistoryEntryComponent, type HistoryEntryView } from '../../../components/history-entry/history-entry.component'
 import { SkeletonHistoryComponent } from '../../../components/skeletons/skeleton-history/skeleton-history.component'
 import { ButtonComponent } from '../../../components/ui/button/button.component'
@@ -59,6 +59,26 @@ export class HistoryPageComponent {
     public readonly summary = signal<HistorySummaryType | null>(null)
     public readonly isLoadingHistory = computed(() => !this.currentUser$() || this.history.loading())
     public readonly groupIdFilter = signal(this.readGroupIdFilter())
+    /** Only the nights that played this game (#392); the group page's library links here. */
+    public readonly gameIdFilter = signal(this.readIdFilter('gameId'))
+    /** The games you played, for the Game filter; empty until they load, and if they cannot. */
+    private readonly playedGames = signal<Array<GameCompleteType>>([])
+    /** The Game filter's choices by title, with the chosen game even when you never played it (a group's night without you). */
+    public readonly gameOptions = computed(() => {
+        const games = new Map(this.playedGames().map((game) => [game.id, game]))
+        const chosen = this.gameIdFilter()
+        if (chosen !== null && !games.has(chosen)) {
+            const found = this.history
+                .entries()
+                .flatMap((record) => record.gamesPlayed)
+                .find((played) => played.gameData.id === chosen)?.gameData
+            if (found) games.set(chosen, found as GameCompleteType)
+        }
+        const collator = new Intl.Collator(intlLocale())
+        return [...games.values()]
+            .map((game) => ({ id: game.id, title: gameTitle(game) }))
+            .sort((a, b) => collator.compare(a.title, b.title))
+    })
     /** Only the id, so editing your profile keeps the older sessions already shown. */
     private readonly userId = computed(() => this.currentUser$()?.id)
     public readonly historyGroupName = computed(() => {
@@ -130,8 +150,19 @@ export class HistoryPageComponent {
         effect(() => {
             const userId = this.userId()
             const groupId = this.groupIdFilter() ?? undefined
+            const gameId = this.gameIdFilter() ?? undefined
             this.dataService.userHistoryRevision()
-            untracked(() => this.load(userId, groupId))
+            untracked(() => this.load(userId, groupId, gameId))
+        })
+        // The Game filter's choices: once per user; without them the filter still works from a link.
+        effect((onCleanup) => {
+            const userId = this.userId()
+            if (!userId) return
+            const request = this.api.getUserPlayedGames(userId).subscribe({
+                next: (games) => this.playedGames.set(games),
+                error: () => this.playedGames.set([]),
+            })
+            onCleanup(() => request.unsubscribe())
         })
         inject(DestroyRef).onDestroy(() => {
             this.history.destroy()
@@ -208,7 +239,7 @@ export class HistoryPageComponent {
 
     /** Tries again what failed: the first page with its totals, or the older page. */
     public retryHistory(): void {
-        if (this.history.failed()) this.load(this.currentUser$()?.id, this.groupIdFilter() ?? undefined)
+        if (this.history.failed()) this.load(this.currentUser$()?.id, this.groupIdFilter() ?? undefined, this.gameIdFilter() ?? undefined)
         else this.history.retry()
     }
 
@@ -220,6 +251,17 @@ export class HistoryPageComponent {
         void this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { groupId: nextGroupId },
+            queryParamsHandling: 'merge',
+        })
+    }
+
+    public setGameFilter(event: Event): void {
+        const gameId = Number((event.target as HTMLSelectElement).value)
+        const nextGameId = Number.isInteger(gameId) && gameId > 0 ? gameId : null
+        this.gameIdFilter.set(nextGameId)
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { gameId: nextGameId },
             queryParamsHandling: 'merge',
         })
     }
@@ -240,19 +282,23 @@ export class HistoryPageComponent {
     }
 
     /** The first page and the totals of the filter. The totals only add numbers, so if they fail the list still shows. */
-    private load(userId: number | undefined, groupId: number | undefined): void {
+    private load(userId: number | undefined, groupId: number | undefined, gameId?: number): void {
         this.summaryRequest?.unsubscribe()
         this.summary.set(null)
         if (!userId) return
-        this.history.reset({ groupId })
-        this.summaryRequest = this.api.getUserHistorySummary(userId, { groupId }).subscribe({
+        this.history.reset({ groupId, gameId })
+        this.summaryRequest = this.api.getUserHistorySummary(userId, { groupId, gameId }).subscribe({
             next: (summary) => this.summary.set(summary),
             error: () => this.summary.set(null),
         })
     }
 
     private readGroupIdFilter(): number | null {
-        const groupId = Number(this.route.snapshot.queryParamMap.get('groupId'))
-        return Number.isInteger(groupId) && groupId > 0 ? groupId : null
+        return this.readIdFilter('groupId')
+    }
+
+    private readIdFilter(name: 'groupId' | 'gameId'): number | null {
+        const id = Number(this.route.snapshot.queryParamMap.get(name))
+        return Number.isInteger(id) && id > 0 ? id : null
     }
 }

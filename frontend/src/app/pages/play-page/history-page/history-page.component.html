@@ -26,6 +26,18 @@
                     <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat people|Number at the top of History: how many people came">People</dt><dd class="text-2xl font-bold">{{ summary.people }}</dd></div>
                 </dl>
             }
+            <div class="flex flex-col gap-3 sm:flex-row lg:w-auto">
+            @if (gameOptions().length > 1 || gameIdFilter()) {
+                <label class="grid gap-1 text-sm lg:w-64">
+                    <span class="font-medium" i18n="Label of the game filter on History">Game</span>
+                    <select id="history-game-filter" class="app-input" [value]="gameIdFilter() ?? ''" (change)="setGameFilter($event)">
+                        <option value="" [selected]="!gameIdFilter()" i18n="Option of the game filter on History">All games</option>
+                        @for (game of gameOptions(); track game.id) {
+                            <option [value]="game.id" [selected]="game.id === gameIdFilter()">{{ game.title }}</option>
+                        }
+                    </select>
+                </label>
+            }
             @if (userGroups$().length > 1 || groupIdFilter()) {
                 <label class="grid gap-1 text-sm lg:w-64">
                     <span class="font-medium" i18n="Label of the group filter on History">Group</span>
@@ -37,6 +49,7 @@
                     </select>
                 </label>
             }
+            </div>
         </section>
 
         @if (hasFilteredHistory() && (mostPlayedSummary() || groupIdFilter())) {

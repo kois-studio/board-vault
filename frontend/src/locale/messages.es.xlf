@@ -1870,7 +1870,7 @@
     </unit>
     <unit id="2017823433923732184">
       <notes>
-        <note category="description">Who owns a game in the landing example group; the placeholder is a list of names</note>
+        <note category="description">Who owns a game in the group&apos;s library; the placeholder is a list of names</note>
       </notes>
       <segment state="translated">
         <source>Owned by <ph id="0" equiv="names" disp="names"/></source>
@@ -2501,6 +2501,15 @@
       <segment state="translated">
         <source>This game night was cancelled. It stays here for reference.</source>
         <target>Esta noche de juegos se canceló. Se queda aquí como referencia.</target>
+      </segment>
+    </unit>
+    <unit id="2375793162536063961">
+      <notes>
+        <note category="description">Accessible name of the link on a game in the group&apos;s library that opens History filtered to that game; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
+        <target>Ver las noches en que se jugó a <ph id="0" equiv="title" disp="gameTitle(game)"/></target>
       </segment>
     </unit>
     <unit id="238649539848159335">
@@ -5759,6 +5768,15 @@
         <target>¡Gracias!</target>
       </segment>
     </unit>
+    <unit id="3929934383569326844">
+      <notes>
+        <note category="description">On a game in the group&apos;s library the group has never played</note>
+      </notes>
+      <segment state="translated">
+        <source>Never played</source>
+        <target>Nunca jugado</target>
+      </segment>
+    </unit>
     <unit id="3933514315493510143">
       <notes>
         <note category="description">Toast after joining a group as a new person instead of taking over one prepared for you</note>
@@ -8545,15 +8563,6 @@
         <target>Aún sin noches</target>
       </segment>
     </unit>
-    <unit id="530703302902404334">
-      <notes>
-        <note category="description">When the group last played a game in its library; the placeholder is a date</note>
-      </notes>
-      <segment state="translated">
-        <source>Last played <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></source>
-        <target>Última partida: <ph id="0" equiv="INTERPOLATION" disp="{{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}"/></target>
-      </segment>
-    </unit>
     <unit id="5307437515277159548">
       <notes>
         <note category="description">Button on the Help page that starts an email with a question or an idea</note>
@@ -10913,15 +10922,6 @@
       <segment state="translated">
         <source>Add my interest</source>
         <target>Me interesa</target>
-      </segment>
-    </unit>
-    <unit id="6530480685740650212">
-      <notes>
-        <note category="description">How many people in the group own a game in its library</note>
-      </notes>
-      <segment state="translated">
-        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> owner} other {<ph id="1" equiv="INTERPOLATION"/> owners}}</source>
-        <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> lo tiene} other {<ph id="1" equiv="INTERPOLATION"/> lo tienen}}</target>
       </segment>
     </unit>
     <unit id="6531239915585520376">
@@ -14617,6 +14617,15 @@
       <segment state="translated">
         <source>You are not in this night</source>
         <target>No estás en esta noche</target>
+      </segment>
+    </unit>
+    <unit id="8388963488273320019">
+      <notes>
+        <note category="description">Option of the game filter on History</note>
+      </notes>
+      <segment state="translated">
+        <source>All games</source>
+        <target>Todos los juegos</target>
       </segment>
     </unit>
     <unit id="8389293487680016063">

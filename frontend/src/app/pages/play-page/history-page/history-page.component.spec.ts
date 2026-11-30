@@ -25,13 +25,21 @@ async function setup({
     summary = (): Observable<unknown> => of(summaryOf(0)),
     groups = [{ id: 7, name: 'Friday Crew' }],
     groupId,
+    gameId,
+    playedGames = [],
 }: {
     history?: (userId: number, options: HistoryPageOptions) => Observable<Page>
-    summary?: (userId: number, filters: { groupId?: number }) => Observable<unknown>
+    summary?: (userId: number, filters: { groupId?: number; gameId?: number }) => Observable<unknown>
     groups?: Array<{ id: number; name: string }>
     groupId?: string
+    gameId?: string
+    playedGames?: Array<{ id: number; title: string; titleTranslations: Record<string, string> }>
 }) {
-    const api = { getUserGamesHistory: vi.fn(history), getUserHistorySummary: vi.fn(summary) }
+    const api = {
+        getUserGamesHistory: vi.fn(history),
+        getUserHistorySummary: vi.fn(summary),
+        getUserPlayedGames: vi.fn(() => of(playedGames)),
+    }
     const dataService = {
         currentUser: signal<{ id: number; displayName?: string }>({ id: 1 }),
         userGroups: signal(groups),
@@ -46,7 +54,9 @@ async function setup({
             // After the router, which provides a route of its own.
             {
                 provide: ActivatedRoute,
-                useValue: { snapshot: { queryParamMap: convertToParamMap(groupId ? { groupId } : {}) } },
+                useValue: {
+                    snapshot: { queryParamMap: convertToParamMap({ ...(groupId ? { groupId } : {}), ...(gameId ? { gameId } : {}) }) },
+                },
             },
         ],
     }).compileComponents()
@@ -252,6 +262,24 @@ describe('HistoryPageComponent sessions recorded with group people', () => {
         const avatars = [...element.querySelectorAll('app-image-profile')] as Array<HTMLElement>
         expect(avatars.length).toBe(6)
         expect(avatars[2]?.textContent).toContain('G')
+    })
+})
+
+describe('HistoryPageComponent game filter (#392)', () => {
+    it('reads only the nights with the game from the link, and offers the games you played by title', async () => {
+        const { api, element } = await setup({
+            groupId: '7',
+            gameId: '42',
+            playedGames: [
+                { id: 50, title: 'Root', titleTranslations: { en: 'Root' } },
+                { id: 42, title: 'Cascadia', titleTranslations: { en: 'Cascadia' } },
+            ],
+        })
+
+        expect(api.getUserGamesHistory).toHaveBeenCalledWith(1, { groupId: 7, gameId: 42, before: undefined, limit: 20 })
+        expect(api.getUserHistorySummary).toHaveBeenCalledWith(1, { groupId: 7, gameId: 42 })
+        const options = [...element.querySelectorAll('#history-game-filter option')].map((option) => option.textContent?.trim())
+        expect(options).toEqual(['All games', 'Cascadia', 'Root'])
     })
 })
 

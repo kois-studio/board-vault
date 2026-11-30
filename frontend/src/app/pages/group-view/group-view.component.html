@@ -395,19 +395,17 @@
                         }
                     </div>
                 } @else {
-                    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <!-- Compact cards: who owns it is a face, when it was last played lives in History (#392). -->
+                    <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                         @for (game of totalUniqueGamesComputed(); track game.id) {
-                            <article class="flex min-w-0 gap-4 rounded-2xl border p-3 transition-colors border-bv-border bg-bv-surface">
-                                <a
-                                    [routerLink]="['/games', game.id]"
-                                    class="block h-24 w-24 shrink-0"
-                                    [attr.aria-label]="viewGameLabel(game)"
-                                >
+                            @let libraryContext = groupLibraryContextComputed()[game.id];
+                            <article class="flex min-w-0 gap-3 rounded-2xl border border-bv-border bg-bv-surface p-2.5">
+                                <a [routerLink]="['/games', game.id]" class="block h-20 w-20 shrink-0" [attr.aria-label]="viewGameLabel(game)">
                                     <image-background [src]="game.imageUrl" [alt]="coverAlt(game)" class="block h-full w-full rounded-xl" />
                                 </a>
-                                <div class="min-w-0 flex-1">
+                                <div class="flex min-w-0 flex-1 flex-col">
                                     <div class="flex items-start justify-between gap-3">
-                                        <a [routerLink]="['/games', game.id]" class="font-semibold hover:underline">{{ game | gameTitle }}</a>
+                                        <a [routerLink]="['/games', game.id]" class="line-clamp-2 font-semibold wrap-anywhere hover:underline">{{ game | gameTitle }}</a>
                                         @if (avgReviewsIndexComputed()[game.id]; as review) {
                                             <span class="shrink-0 text-sm font-medium text-bv-warning">
                                                 <span aria-hidden="true">★ {{ outOfFive(review.average) }}</span>
@@ -415,26 +413,22 @@
                                             </span>
                                         }
                                     </div>
-                                    <p class="mt-2 text-sm text-secondary">@if (game.gameAvgDuration > 0) {<ng-container i18n="How long a game lasts, in minutes">{{ game.gameAvgDuration }} min</ng-container> · }{{ game | players }}</p>
-                                    <div class="mt-3 flex flex-wrap gap-2 text-xs text-secondary">
-                                        <span class="rounded-full bg-bv-surface-2 px-2 py-1" i18n="How many people in the group own a game in its library">{game.quantity, plural, one {{{ game.quantity }} owner} other {{{ game.quantity }} owners}}</span>
-                                        @if (avgReviewsIndexComputed()[game.id]; as review) {
-                                            <span class="rounded-full bg-bv-surface-2 px-2 py-1" i18n="How many people in the group rated a game in its library">{review.voters, plural, one {{{ review.voters }} rating} other {{{ review.voters }} ratings}}</span>
-                                        }
-                                        @if (groupLibraryContextComputed()[game.id]; as libraryContext) {
-                                            <span class="rounded-full bg-bv-surface-2 px-2 py-1" i18n="times played|How many times the group played a game in its library">{libraryContext.playCount, plural, one {{{ libraryContext.playCount }} played} other {{{ libraryContext.playCount }} played}}</span>
+                                    <p class="mt-1 text-sm text-secondary">@if (game.gameAvgDuration > 0) {<ng-container i18n="How long a game lasts, in minutes">{{ game.gameAvgDuration }} min</ng-container> · }{{ game | players }}</p>
+                                    <div class="mt-auto flex items-end justify-between gap-2 pt-2">
+                                        <div class="flex min-w-0 flex-wrap gap-1.5 text-xs text-secondary">
+                                            @if (avgReviewsIndexComputed()[game.id]; as review) {
+                                                <span class="rounded-full bg-bv-surface-2 px-2 py-1" i18n="How many people in the group rated a game in its library">{review.voters, plural, one {{{ review.voters }} rating} other {{{ review.voters }} ratings}}</span>
+                                            }
+                                            @if (libraryContext && libraryContext.playCount > 0) {
+                                                <a class="rounded-full bg-bv-surface-2 px-2 py-1 hover:text-bv-primary hover:underline" routerLink="/play/history" [queryParams]="{ groupId: group.id, gameId: game.id }" [attr.aria-label]="playedNightsLabel(game)" i18n="times played|How many times the group played a game in its library">{libraryContext.playCount, plural, one {{{ libraryContext.playCount }} played} other {{{ libraryContext.playCount }} played}}</a>
+                                            } @else {
+                                                <span class="rounded-full bg-bv-surface-2 px-2 py-1" i18n="On a game in the group's library the group has never played">Never played</span>
+                                            }
+                                        </div>
+                                        @if (libraryContext && libraryContext.owners.length > 0) {
+                                            <app-people-faces class="shrink-0" [people]="libraryContext.owners" [max]="3" [label]="ownedByLabel(libraryContext.ownerNames)" [title]="ownedByLabel(libraryContext.ownerNames)" />
                                         }
                                     </div>
-                                    @if (groupLibraryContextComputed()[game.id]; as libraryContext) {
-                                        <p class="mt-3 truncate text-xs text-secondary" i18n="Who owns a game in the group's library; the placeholder is a list of names">Owned by {{ formatList(libraryContext.ownerNames) }}</p>
-                                    }
-                                    @if (groupLibraryContextComputed()[game.id]; as libraryContext) {
-                                        @if (libraryContext.lastPlayedAt; as lastPlayedAt) {
-                                            <p class="mt-3 text-xs text-secondary" i18n="When the group last played a game in its library; the placeholder is a date">Last played {{ lastPlayedAt | customDate: false: libraryContext.lastPlayedTimezone ?? undefined }}</p>
-                                        } @else {
-                                            <p class="mt-3 text-xs text-secondary" i18n="On a game in the group's library the group has never played">Not played by this group yet</p>
-                                        }
-                                    }
                                 </div>
                             </article>
                         }

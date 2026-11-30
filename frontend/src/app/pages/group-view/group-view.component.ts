@@ -20,7 +20,7 @@ import type {
 import { GroupActivityFeedComponent } from '../../components/group-activity-feed/group-activity-feed.component'
 import { HistoryEntryComponent, type HistoryEntryView } from '../../components/history-entry/history-entry.component'
 import { ImageProfileComponent } from '../../components/image-profile/image-profile.component'
-import { PeopleFacesComponent } from '../../components/people-faces/people-faces.component'
+import { PeopleFacesComponent, type PersonFace } from '../../components/people-faces/people-faces.component'
 import { SkeletonGroupPageComponent } from '../../components/skeletons/skeleton-group-page/skeleton-group-page.component'
 import { SkeletonRecentSessionsComponent } from '../../components/skeletons/skeleton-recent-sessions/skeleton-recent-sessions.component'
 import { SkeletonStandingsComponent } from '../../components/skeletons/skeleton-standings/skeleton-standings.component'
@@ -55,9 +55,9 @@ import { GroupViewService } from './group-view.service'
 
 type GroupLibraryContext = {
     ownerNames: Array<string>
+    /** Who owns it, as faces on the card (#392). */
+    owners: Array<PersonFace>
     playCount: number
-    lastPlayedAt: string | null
-    lastPlayedTimezone: string | null
 }
 
 export function shouldShowFirstGroupSetup(input: {
@@ -383,22 +383,27 @@ export class GroupViewComponent {
         const context: Record<number, GroupLibraryContext> = {}
 
         const owners = [
-            ...(this.groupData$()?.members ?? []).map((member) => ({ name: member.displayName || member.username, games: member.games })),
-            ...(this.groupData$()?.placeholders ?? []).map((person) => ({ name: person.displayName, games: person.games })),
+            ...(this.groupData$()?.members ?? []).map((member) => ({
+                key: `account:${member.id}`,
+                name: member.displayName || member.username,
+                avatar: member.avatar,
+                games: member.games,
+            })),
+            ...(this.groupData$()?.placeholders ?? []).map((person) => ({
+                key: `person:${person.id}`,
+                name: person.displayName,
+                avatar: person.avatar,
+                games: person.games,
+            })),
         ]
+        const empty = (): GroupLibraryContext => ({ ownerNames: [], owners: [], playCount: 0 })
 
         for (const owner of owners) {
             for (const game of owner.games) {
-                const existing = context[game.id] ?? {
-                    ownerNames: [],
-                    playCount: 0,
-                    lastPlayedAt: null,
-                    lastPlayedTimezone: null,
-                }
-
-                const ownerName = owner.name
-                if (!existing.ownerNames.includes(ownerName)) {
-                    existing.ownerNames.push(ownerName)
+                const existing = context[game.id] ?? empty()
+                if (!existing.ownerNames.includes(owner.name)) {
+                    existing.ownerNames.push(owner.name)
+                    existing.owners.push({ key: owner.key, name: owner.name, avatar: owner.avatar })
                 }
                 context[game.id] = existing
             }
@@ -406,24 +411,26 @@ export class GroupViewComponent {
 
         for (const record of this.groupHistory$()) {
             for (const playedGame of record.gamesPlayed) {
-                const existing = context[playedGame.gameData.id] ?? {
-                    ownerNames: [],
-                    playCount: 0,
-                    lastPlayedAt: null,
-                    lastPlayedTimezone: null,
-                }
-
+                const existing = context[playedGame.gameData.id] ?? empty()
                 existing.playCount += 1
-                if (!existing.lastPlayedAt || new Date(record.meetData.meetDate).getTime() > new Date(existing.lastPlayedAt).getTime()) {
-                    existing.lastPlayedAt = record.meetData.meetDate
-                    existing.lastPlayedTimezone = record.meetData.timezone
-                }
                 context[playedGame.gameData.id] = existing
             }
         }
 
         return context
     })
+
+    /** Who owns a game in the library, for screen readers and the faces' tooltip. */
+    public ownedByLabel(ownerNames: Array<string>): string {
+        // Named `names`, as the landing's message: one message, one translation.
+        const names = formatList(ownerNames)
+        return $localize`:Who owns a game in the group's library; the placeholder is a list of names:Owned by ${names}:names:`
+    }
+
+    /** The name of the link from a library game's play count to its nights in History. */
+    public playedNightsLabel(game: GameCompleteType): string {
+        return $localize`:Accessible name of the link on a game in the group's library that opens History filtered to that game; the placeholder is the game title:See the nights ${gameTitle(game)}:title: was played`
+    }
 
     /** Never-played games with the group's rating, best first; an older API sends them unrated (#390). */
     public neverPlayedRated(insights: GroupInsightsType): NonNullable<GroupInsightsType['neverPlayedRated']> {
