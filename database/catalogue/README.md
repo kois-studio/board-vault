@@ -8,6 +8,7 @@ details, and nothing at runtime reads them.
 | --- | --- |
 | `wikidata-candidates.json` | Generated. The games to import, best known first. Do not edit by hand: a rerun overwrites it. |
 | `wikidata-review.json` | Hand-written. Review decisions the script applies on every run: `exclude` (item → why it is left out) and `override` (item → fields that replace Wikidata's: `title`, `titleLanguage`, `otherTitles`, `minPlayers`, `maxPlayers`, `durationMinutes`, and `matchTitles`: other names the import finds an existing game by, such as Clue for Cluedo, never written as titles). An empty override marks an item as checked. |
+| `local-titles.json` | Hand-written (#413). Published titles in other languages that the game lacks, such as *Pócimas y Brebajes* for The Quacks of Quedlinburg, each with the page it was read from (publisher, shop or Wikipedia; never BoardGameGeek). An entry names its game by `wikidataId`, or by `game`, a title it already has. Only titles that differ belong here: a Spanish box that says *Azul* needs no entry, because a game without a Spanish edition shows its primary title. Applied with `import-local-titles.mjs`, as in the how-to below. |
 
 ## Regenerate
 
