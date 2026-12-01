@@ -226,6 +226,12 @@ from screen readers unless it has a `label`.
   a `<fieldset class="min-w-0">` with a `<legend>`: without `min-w-0` a
   fieldset cannot shrink below its widest chip and a long name widens the
   page on phones.
+- **Text fields:** `class="app-input"` on inputs, selects and textareas. A
+  `<textarea class="app-input">` sizes itself (`styles.css`): it grows with
+  what is written from about three lines to about nine, then scrolls, and a
+  drag only makes it taller or shorter within those limits, never wider. Leave
+  out `rows` and height utilities (`min-h-*`, `h-*`, `resize-*`) so every
+  text box behaves the same; a utility would win over the shared rule.
 - **Who, at a glance:** `<app-people-faces [people]="faces" [label]="…" />`
   is a row of overlapping faces with "+N" for the rest: who came, who played,
   who did something. `highlight` marks a winner with an award, `muted` someone
