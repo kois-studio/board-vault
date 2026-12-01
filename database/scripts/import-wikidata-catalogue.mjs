@@ -20,7 +20,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-const SCHEMA_VERSION = '0037'
+const SCHEMA_VERSION = '0038'
 const WIKIDATA_ID = /^Q[1-9]\d*$/
 
 // Same as backend/src/modules/core/game-titles/normalize-title.ts; keep them in step.

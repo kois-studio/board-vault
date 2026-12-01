@@ -233,6 +233,13 @@ export class LogSessionWizardComponent {
     //        STEP 2: GAMES AND PLAYERS
     // --------------------------------------------------------------------------
     public games = signal<GameSelection[]>([])
+    /**
+     * The chosen games' ids in the order they were played (#379): the order they were ticked, then moved. The offer
+     * stays alphabetical; this order is what is saved. It may hold games no longer chosen, which are ignored.
+     */
+    public readonly playOrder = signal<number[]>([])
+    /** Said to screen readers after a game moves: its new place. */
+    public readonly orderAnnouncement = signal('')
     public matrix = signal<MatrixCell[]>([])
     /** Player choices the person made, kept when an attendee or game is removed and added back. */
     private readonly playerChoices = new Map<string, boolean>()
@@ -427,6 +434,7 @@ export class LogSessionWizardComponent {
             ])
         }
         this.games.set([])
+        this.playOrder.set([])
         this.matrix.set([])
         this.playerChoices.clear()
         this.groupPersonCatalog.set([])
@@ -693,7 +701,43 @@ export class LogSessionWizardComponent {
     //        GAMES AND PLAYERS
     // --------------------------------------------------------------------------
     public toggleGame(gameId: number): void {
+        const choosing = !this.games().some((game) => game.game.id === gameId && game.selected)
         this.games.update((games) => games.map((game) => (game.game.id === gameId ? { ...game, selected: !game.selected } : game)))
+        // A game ticked now was played after the ones already ticked.
+        this.playOrder.update((order) => [...order.filter((id) => id !== gameId), ...(choosing ? [gameId] : [])])
+    }
+
+    /** Moves a chosen game one place earlier (-1) or later (1) in the order played, keeping focus on the control. */
+    public moveGame(gameId: number, step: -1 | 1): void {
+        const order = this.getSelectedGames().map((selection) => selection.game.id)
+        const from = order.indexOf(gameId)
+        const to = from + step
+        if (from < 0 || to < 0 || to >= order.length) return
+        ;[order[from], order[to]] = [order[to] as number, gameId]
+        this.playOrder.set(order)
+        const title = this.playTitle(gameId)
+        const place = to + 1
+        const total = order.length
+        this.orderAnnouncement.set(
+            $localize`:Read by screen readers after a game moves in the order a game night's games were played; the game, its new place and how many games there are:${title}:title: is now number ${place}:place: of ${total}:total:`,
+        )
+        // The row moved: put focus back on the same control, or on the other one when this one has reached the end.
+        afterNextRender(
+            () => {
+                const row = this.host.nativeElement.querySelector(`[data-play-order="${gameId}"]`)
+                const same = row?.querySelector<HTMLButtonElement>(`[data-move="${step < 0 ? 'earlier' : 'later'}"]`)
+                const other = row?.querySelector<HTMLButtonElement>(`[data-move="${step < 0 ? 'later' : 'earlier'}"]`)
+                ;(same && !same.disabled ? same : other)?.focus()
+            },
+            { injector: this.injector },
+        )
+    }
+
+    /** "Move Catan earlier", for the buttons that reorder the games played. */
+    public moveLabel(direction: 'earlier' | 'later', title: string): string {
+        return direction === 'earlier'
+            ? $localize`:Accessible name of the button that moves a game one place earlier in the order a game night's games were played:Move ${title}:title: earlier`
+            : $localize`:Accessible name of the button that moves a game one place later in the order a game night's games were played:Move ${title}:title: later`
     }
 
     public toggleMatrixCell(attendeeId: number, gameId: number): void {
@@ -739,7 +783,7 @@ export class LogSessionWizardComponent {
         const group = this.selectedGroup()
         const sessionDate = this.sessionDate.value
         const selectedAttendees = this.attendees().filter((attendee) => attendee.selected)
-        const selectedGames = this.games().filter((game) => game.selected)
+        const selectedGames = this.getSelectedGames()
 
         if (!group || !sessionDate || selectedAttendees.length === 0 || selectedGames.length === 0) {
             this.toastService.error(
@@ -845,6 +889,8 @@ export class LogSessionWizardComponent {
 
     /** Adds a catalogue game nobody here owns, already ticked; recording a play never adds ownership. */
     public addCatalogGame(game: GameCompleteType): void {
+        if (!this.games().some((selection) => selection.game.id === game.id && selection.selected))
+            this.playOrder.update((order) => [...order.filter((id) => id !== game.id), game.id])
         this.extras.update((previous) => (previous.some((item) => item.id === game.id) ? previous : [...previous, game]))
         this.games.update((games) =>
             games.some((selection) => selection.game.id === game.id)
@@ -997,6 +1043,8 @@ export class LogSessionWizardComponent {
         this.attendees.update((people) => people.map((person) => ({ ...person, selected: ids.includes(person.user.id) })))
         const games = new Map(this.extras().map((game) => [game.id, game]))
         this.games.set([...games.values()].map((game) => ({ game, selected: recording.games.some((play) => play.gameId === game.id) })))
+        // The recording lists its games in the order they were played (#379).
+        this.playOrder.set([...new Set(recording.games.map((play) => play.gameId))])
         const primary = new Set<number>()
         const results: Record<number, PlayChoice['results']> = {}
         const extra: PlayChoice[] = []
@@ -1146,8 +1194,13 @@ export class LogSessionWizardComponent {
             .join(', ')
     }
 
+    /** The chosen games in the order they were played (#379); the plays are saved in this order. */
     public getSelectedGames(): GameSelection[] {
-        return this.games().filter((g) => g.selected)
+        const place = new Map(this.playOrder().map((id, index) => [id, index]))
+        const at = (selection: GameSelection) => place.get(selection.game.id) ?? Number.MAX_SAFE_INTEGER
+        return this.games()
+            .filter((g) => g.selected)
+            .sort((a, b) => at(a) - at(b))
     }
 
     public getGameTitle(game: GameCompleteType): string {

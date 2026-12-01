@@ -112,7 +112,7 @@
                 @if (isPending()) {
                     <div>
                         <label for="reviewNotes" class="mb-1 block text-sm font-medium">Note for your records <span class="font-normal text-bv-text-muted">(optional)</span></label>
-                        <textarea id="reviewNotes" rows="2" class="app-input" [formControl]="reviewNotes"></textarea>
+                        <textarea id="reviewNotes" class="app-input" [formControl]="reviewNotes"></textarea>
                     </div>
 
                     <div class="flex flex-col gap-3 border-t border-bv-border pt-4 sm:flex-row-reverse sm:flex-wrap sm:items-center">
@@ -141,7 +141,7 @@
                 </div>
             </fieldset>
             <label for="rejectReason" class="mb-1 mt-4 block text-sm font-medium">Reason</label>
-            <textarea id="rejectReason" rows="3" class="app-input" [formControl]="rejectReason"></textarea>
+            <textarea id="rejectReason" class="app-input" [formControl]="rejectReason"></textarea>
             @if (rejectReason.touched && !rejectReason.value.trim()) {
                 <p class="mt-1 text-sm text-bv-danger">Write a reason, or pick one above.</p>
             }
