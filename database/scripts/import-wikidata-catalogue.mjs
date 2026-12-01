@@ -13,6 +13,10 @@
 // lack. Titles, artwork, prices and tags an admin set are never touched. A title another game already uses is
 // skipped, so search keeps one game per title. Everything is written in one batch: all of it, or nothing.
 // Running it again after an import reports no changes. How to run it: docs/how-to/import-wikidata-catalogue.md.
+//
+// A hand entry (#389) has no wikidataId: a game Wikidata has no item for, with facts from the publisher. It is found
+// by its titles only. A game with one of them is that game (it only gains what is empty, and is never linked); else
+// it is inserted without a wikidataId, so a second run finds it by title and changes nothing.
 
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -36,6 +40,9 @@ export const normalizeTitle = title =>
 const isCount = value => Number.isInteger(value) && value >= 1 && value <= 100
 const isEmpty = value => value === null || value === undefined || Number(value) <= 0
 
+/** How a candidate is named in reports and told apart from the others: its Wikidata ID, or its title for a hand entry. */
+export const candidateKey = candidate => candidate.wikidataId ?? `hand:${normalizeTitle(candidate.title ?? '')}`
+
 /** The candidate's editions: its primary title, then one per other language. */
 function editionsOf(candidate) {
     return [
@@ -49,10 +56,10 @@ export function validateCandidates(file) {
     const problems = []
     const seen = new Set()
     for (const candidate of file.candidates ?? []) {
-        const name = `${candidate.wikidataId} (${candidate.title})`
-        if (!WIKIDATA_ID.test(candidate.wikidataId ?? '')) problems.push(`${name}: not a Wikidata ID`)
-        if (seen.has(candidate.wikidataId)) problems.push(`${name}: listed twice`)
-        seen.add(candidate.wikidataId)
+        const name = `${candidateKey(candidate)} (${candidate.title})`
+        if (candidate.wikidataId != null && !WIKIDATA_ID.test(candidate.wikidataId)) problems.push(`${name}: not a Wikidata ID`)
+        if (seen.has(candidateKey(candidate))) problems.push(`${name}: listed twice`)
+        seen.add(candidateKey(candidate))
         if (candidate.check?.length) problems.push(`${name}: not reviewed yet (${candidate.check.join('; ')})`)
         if (!candidate.title?.trim() || !candidate.titleLanguage) problems.push(`${name}: no title`)
         if (!isCount(candidate.minPlayers) || !isCount(candidate.maxPlayers) || candidate.minPlayers > candidate.maxPlayers) {
@@ -82,8 +89,8 @@ export function planImport(candidates, games, firstNewId) {
     const takenByOther = (normalized, gameId) => [...(owners.get(normalized) ?? [])].some(owner => owner !== gameId)
 
     // A candidate's other title never takes another candidate's own: Tribulation is "Trio" in French, and Trio is a game.
-    const primaries = new Map(candidates.map(candidate => [normalizeTitle(candidate.title), candidate.wikidataId]))
-    const otherCandidates = (edition, candidate) => !edition.isPrimary && primaries.has(edition.normalizedTitle) && primaries.get(edition.normalizedTitle) !== candidate.wikidataId
+    const primaries = new Map(candidates.map(candidate => [normalizeTitle(candidate.title), candidateKey(candidate)]))
+    const otherCandidates = (edition, candidate) => !edition.isPrimary && primaries.has(edition.normalizedTitle) && primaries.get(edition.normalizedTitle) !== candidateKey(candidate)
 
     const plan = { inserts: [], links: [], updates: [], unchanged: [], skipped: [] }
     // Games this run links, so a second candidate with one of their titles does not link the same game.
@@ -94,7 +101,8 @@ export function planImport(candidates, games, firstNewId) {
         const editions = editionsOf(candidate)
             .map(edition => ({ ...edition, normalizedTitle: normalizeTitle(edition.title) }))
             .filter(edition => !otherCandidates(edition, candidate))
-        let game = byWikidataId.get(candidate.wikidataId)
+        const hand = candidate.wikidataId == null
+        let game = hand ? undefined : byWikidataId.get(candidate.wikidataId)
         let linked = false
 
         if (!game) {
@@ -110,7 +118,10 @@ export function planImport(candidates, games, firstNewId) {
                 plan.skipped.push({ candidate, reason: `titles match ${matchedGames.length} games (${matchedGames.map(match => match.id).join(', ')})` })
                 continue
             }
-            if (matchedGames.length === 1) {
+            if (matchedGames.length === 1 && hand) {
+                // A hand entry is never linked: the game with its title is that game, and only gains what is empty.
+                game = matchedGames[0]
+            } else if (matchedGames.length === 1) {
                 const linkedTo = matchedGames[0].wikidataId ?? linkedNow.get(matchedGames[0].id)
                 if (linkedTo) {
                     plan.skipped.push({ candidate, reason: `title matches game ${matchedGames[0].id}, already linked to ${linkedTo}` })
@@ -134,7 +145,7 @@ export function planImport(candidates, games, firstNewId) {
                 candidate,
                 game: {
                     id,
-                    wikidataId: candidate.wikidataId,
+                    wikidataId: candidate.wikidataId ?? null,
                     gameAvgDuration: candidate.durationMinutes ?? 0,
                     minPlayers: candidate.minPlayers,
                     maxPlayers: candidate.maxPlayers,
@@ -274,11 +285,11 @@ async function main() {
 
         for (const { candidate, game, editions, droppedTitles } of plan.inserts) {
             const dropped = droppedTitles.length ? ` (left out, used by another game: ${droppedTitles.join(', ')})` : ''
-            console.log(`insert  ${candidate.wikidataId} "${candidate.title}" as game ${game.id}, ${editions.length} editions${dropped}`)
+            console.log(`insert  ${candidateKey(candidate)} "${candidate.title}" as game ${game.id}, ${editions.length} editions${dropped}`)
         }
-        for (const change of plan.links) console.log(`link    ${change.candidate.wikidataId} "${change.candidate.title}" to game ${change.gameId}: ${describe(change)}`)
-        for (const change of plan.updates) console.log(`fill    ${change.candidate.wikidataId} "${change.candidate.title}" in game ${change.gameId}: ${describe(change)}`)
-        for (const { candidate, reason } of plan.skipped) console.log(`skip    ${candidate.wikidataId} "${candidate.title}": ${reason}`)
+        for (const change of plan.links) console.log(`link    ${candidateKey(change.candidate)} "${change.candidate.title}" to game ${change.gameId}: ${describe(change)}`)
+        for (const change of plan.updates) console.log(`fill    ${candidateKey(change.candidate)} "${change.candidate.title}" in game ${change.gameId}: ${describe(change)}`)
+        for (const { candidate, reason } of plan.skipped) console.log(`skip    ${candidateKey(candidate)} "${candidate.title}": ${reason}`)
 
         const statements = planStatements(plan)
         console.log(

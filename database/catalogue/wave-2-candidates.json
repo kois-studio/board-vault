@@ -1,0 +1,2563 @@
+{
+  "source": "Wikidata (https://www.wikidata.org), CC0 1.0, for items picked by hand; hand entries from publisher pages. Written by database/scripts/wikidata-candidates.mjs --items, ADR-0030.",
+  "rule": "Items listed in wave-2.json, unranked, and its hand entries.",
+  "count": 170,
+  "candidates": [
+    {
+      "wikidataId": "Q108581082",
+      "title": "Coup",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 15,
+      "year": 2012,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q60761580",
+      "title": "Telestrations",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Interferencias"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Esquissé ?"
+        }
+      ],
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q17273",
+      "title": "Time's Up!",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 4,
+      "maxPlayers": 12,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q735544",
+      "title": "Taboo",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Tabú"
+        },
+        {
+          "languageCode": "de",
+          "title": "Tabu"
+        }
+      ],
+      "minPlayers": 4,
+      "maxPlayers": 10,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 9
+    },
+    {
+      "wikidataId": "Q85986014",
+      "title": "Sushi Go Party!",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 20,
+      "year": 2016,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q118343200",
+      "title": "Hitster",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 10,
+      "durationMinutes": 30,
+      "year": 2022,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q42391157",
+      "title": "Spyfall",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Agent Undercover"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q122640564",
+      "title": "Insider",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q11267137",
+      "title": "Cockroach Poker",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Le Poker des Cafards"
+        },
+        {
+          "languageCode": "de",
+          "title": "Kakerlakenpoker"
+        },
+        {
+          "languageCode": "it",
+          "title": "Il Poker degli Scarafacci"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q109299119",
+      "title": "BANG! The Dice Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "BANG! El juego de dados"
+        },
+        {
+          "languageCode": "fr",
+          "title": "BANG: Le Jeu de Dés"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": 2013,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q60744441",
+      "title": "Werewords",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Werwörter"
+        }
+      ],
+      "minPlayers": 4,
+      "maxPlayers": 10,
+      "durationMinutes": 10,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 4
+    },
+    {
+      "wikidataId": "Q123532556",
+      "title": "Anomia",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q53768192",
+      "title": "Captain Sonar",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 60,
+      "year": 2016,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q611991",
+      "title": "Twister",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 21
+    },
+    {
+      "wikidataId": "Q869870",
+      "title": "Jenga",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": 1983,
+      "awards": 0,
+      "sitelinks": 40
+    },
+    {
+      "wikidataId": "Q1396749",
+      "title": "Skip-Bo",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Skip-Bo"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Skip-Bo"
+        },
+        {
+          "languageCode": "de",
+          "title": "Skip-Bo"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "year": 1967,
+      "awards": 0,
+      "sitelinks": 8
+    },
+    {
+      "wikidataId": "Q2859612",
+      "title": "Pictureka!",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": 2006,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q3033529",
+      "title": "Operation",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Docteur Maboul"
+        },
+        {
+          "languageCode": "de",
+          "title": "Doktor Bibber"
+        },
+        {
+          "languageCode": "it",
+          "title": "L'allegro chirurgo"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q6926039",
+      "title": "Mouse Trap",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Trampa para ratones"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Attrap'Souris"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q5943523",
+      "title": "Hungry Hungry Hippos",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Tragabolas"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 10,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 5
+    },
+    {
+      "wikidataId": "Q696920",
+      "title": "Yahtzee",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Kniffel"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 10,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 29
+    },
+    {
+      "wikidataId": "Q241538",
+      "title": "Stratego",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 27
+    },
+    {
+      "wikidataId": "Q1319521",
+      "title": "The Game of Life",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "El Juego de la Vida"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Destins"
+        },
+        {
+          "languageCode": "de",
+          "title": "Spiel des Lebens"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 60,
+      "year": 1960,
+      "awards": 0,
+      "sitelinks": 15
+    },
+    {
+      "wikidataId": "Q748139",
+      "title": "Othello",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Reversi"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 34
+    },
+    {
+      "wikidataId": "Q32907",
+      "title": "Dominoes",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Dominó"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Dominos"
+        },
+        {
+          "languageCode": "de",
+          "title": "Domino"
+        },
+        {
+          "languageCode": "it",
+          "title": "Domino"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 83
+    },
+    {
+      "wikidataId": "Q1030283",
+      "title": "Ludo",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Parchís"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": 1896,
+      "awards": 0,
+      "sitelinks": 32
+    },
+    {
+      "wikidataId": "Q1293",
+      "title": "Checkers",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Damas"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Dames"
+        },
+        {
+          "languageCode": "de",
+          "title": "Dame"
+        },
+        {
+          "languageCode": "it",
+          "title": "Dama"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 98
+    },
+    {
+      "wikidataId": "Q11413",
+      "title": "Go",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 147
+    },
+    {
+      "wikidataId": "Q12263",
+      "title": "Mahjong",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Mah-jong"
+        },
+        {
+          "languageCode": "de",
+          "title": "Mah-Jongg"
+        }
+      ],
+      "minPlayers": 4,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 64
+    },
+    {
+      "wikidataId": "Q1045090",
+      "title": "Chinese Checkers",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Damas chinas"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Dames chinoises"
+        },
+        {
+          "languageCode": "de",
+          "title": "Sternhalma"
+        },
+        {
+          "languageCode": "it",
+          "title": "Dama cinese"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 30
+    },
+    {
+      "wikidataId": "Q1548611",
+      "title": "Game of the Goose",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Juego de la Oca"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Jeu de l'oie"
+        },
+        {
+          "languageCode": "de",
+          "title": "Gänsespiel"
+        },
+        {
+          "languageCode": "it",
+          "title": "Gioco dell'oca"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 25
+    },
+    {
+      "wikidataId": "Q697302",
+      "title": "Snakes and Ladders",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Serpientes y escaleras"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Serpents et échelles"
+        },
+        {
+          "languageCode": "de",
+          "title": "Leiterspiel"
+        },
+        {
+          "languageCode": "it",
+          "title": "Scale e serpenti"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": 1893,
+      "awards": 0,
+      "sitelinks": 41
+    },
+    {
+      "wikidataId": "Q17259",
+      "title": "Labyrinth",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Labyrinthe"
+        },
+        {
+          "languageCode": "de",
+          "title": "Das verrückte Labyrinth"
+        },
+        {
+          "languageCode": "it",
+          "title": "Labirinto magico"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 11
+    },
+    {
+      "wikidataId": "Q959189",
+      "title": "Quoridor",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 19
+    },
+    {
+      "wikidataId": "Q142114977",
+      "title": "Santorini",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q30898809",
+      "title": "7 Wonders Duel",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "7 Wonders: Duel"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 2,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q6680185",
+      "title": "Lords of Waterdeep",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "year": 2013,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q44906199",
+      "title": "King of New York",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 40,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q58409118",
+      "title": "Spirit Island",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 105,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 5
+    },
+    {
+      "wikidataId": "Q3542535",
+      "title": "Twilight Imperium",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 360,
+      "year": 1997,
+      "awards": 0,
+      "sitelinks": 8
+    },
+    {
+      "wikidataId": "Q2697993",
+      "title": "Twilight Struggle",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Gleichgewicht des Schreckens"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 180,
+      "year": null,
+      "awards": 2,
+      "sitelinks": 15
+    },
+    {
+      "wikidataId": "Q28836078",
+      "title": "Viticulture",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 70,
+      "year": 2013,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q58764201",
+      "title": "Sagrada",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 40,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q30765998",
+      "title": "Tokaido",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q99295337",
+      "title": "Cartographers: A Roll Player Tale",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Cartógrafos"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Cartographers"
+        },
+        {
+          "languageCode": "de",
+          "title": "Der Kartograph: Ein Spiel im Roll Player Universum"
+        },
+        {
+          "languageCode": "it",
+          "title": "Cartographers"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 20,
+      "durationMinutes": 30,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q634477",
+      "title": "Cosmic Encounter",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Rencontre cosmique"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "year": 1977,
+      "awards": 0,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q1464572",
+      "title": "HeroQuest",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 12
+    },
+    {
+      "wikidataId": "Q1809927",
+      "title": "Le Havre",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 120,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 8
+    },
+    {
+      "wikidataId": "Q36899396",
+      "title": "A Feast for Odin",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "À la gloire d'Odin"
+        },
+        {
+          "languageCode": "de",
+          "title": "Ein Fest für Odin"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 75,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q120798110",
+      "title": "Tapestry",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 105,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q114823683",
+      "title": "Barrage",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Wasserkraft"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q16639053",
+      "title": "Ghost Stories",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q5457533",
+      "title": "Flash Point: Fire Rescue",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Rescate"
+        },
+        {
+          "languageCode": "fr",
+          "title": "18 Soldats du feu"
+        },
+        {
+          "languageCode": "de",
+          "title": "Flash Point: Flammendes Inferno"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 45,
+      "year": 2011,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q1034057",
+      "title": "Can't Stop",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Can’t Stop"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q21233447",
+      "title": "Dead of Winter: A Cross Roads Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Dead of Winter : A la croisée des chemins"
+        },
+        {
+          "languageCode": "de",
+          "title": "Winter der Toten"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 125,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q122655789",
+      "title": "Star Wars: Imperial Assault",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 90,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q130741878",
+      "title": "Kemet",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 105,
+      "year": 2012,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q124814896",
+      "title": "Inis",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2016,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q66439215",
+      "title": "Cyclades",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Kyklades"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 90,
+      "year": 2009,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q142066554",
+      "title": "Lorenzo il Magnifico",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Lorenzo le Magnifique"
+        },
+        {
+          "languageCode": "de",
+          "title": "Lorenzo der Prächtige"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 120,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q114847588",
+      "title": "Grand Austria Hotel",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2015,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q1628689",
+      "title": "Modern Art",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Art moderne"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 8
+    },
+    {
+      "wikidataId": "Q42274637",
+      "title": "Hanamikoji",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q114823380",
+      "title": "Paladins of the West Kingdom",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Paladine des Westfrankenreichs"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 80,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q46804761",
+      "title": "Fog of Love",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 90,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q140619898",
+      "title": "Codenames Duet",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Código secreto: Dúo"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Codenames Duo"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q1669396",
+      "title": "Targi",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q19818483",
+      "title": "Star Realms",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 20,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q30643169",
+      "title": "Hero Realms",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 25,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q109315948",
+      "title": "Res Arcana",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q138303624",
+      "title": "Splendor Duel",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 30,
+      "year": 2022,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q111943790",
+      "title": "Watergate",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q60768464",
+      "title": "Charterstone",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q65232759",
+      "title": "Chronicles of Crime",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 75,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q38218793",
+      "title": "T.I.M.E Stories",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "it",
+          "title": "T.I.M.E. Stories"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2015,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q113331477",
+      "title": "Nemesis",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 135,
+      "year": 2018,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q112078414",
+      "title": "Frosthaven",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Frosthaven: Sale Temps à Havreblanc"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 105,
+      "year": 2022,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q133296712",
+      "title": "Too Many Bones",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q114823583",
+      "title": "Aeon’s End",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q7451353",
+      "title": "Sentinels of the Multiverse",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q111167847",
+      "title": "Legendary: A Marvel Deck Building Game",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q48814043",
+      "title": "Star Wars: Rebellion",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Star Wars : Rebellion"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 210,
+      "year": 2016,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q7601112",
+      "title": "Star Wars: X-Wing Miniatures Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Star Wars : X-Wing - Le Jeu de figurines"
+        },
+        {
+          "languageCode": "de",
+          "title": "Star Wars: X-Wing Miniaturenspiel"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 4
+    },
+    {
+      "wikidataId": "Q811019",
+      "title": "Battlestar Galactica: The Board Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Battlestar Galactica : El juego de tablero"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Battlestar Galactica : Le Jeu de Plateau"
+        },
+        {
+          "languageCode": "de",
+          "title": "Battlestar Galactica"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 180,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q753747",
+      "title": "Memoir '44",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Mémoire 44"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 10
+    },
+    {
+      "wikidataId": "Q3228056",
+      "title": "Orchard",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Le Verger"
+        },
+        {
+          "languageCode": "de",
+          "title": "Obstgarten"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": 1986,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q122640535",
+      "title": "Rhino Hero",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 10,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q130307899",
+      "title": "Animal Upon Animal",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Animal sobre Animal"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Pyramide d'Animaux"
+        },
+        {
+          "languageCode": "de",
+          "title": "Tier auf Tier"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q56325381",
+      "title": "Port Royal",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 30,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q105086916",
+      "title": "Parks",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q97273826",
+      "title": "Flamme Rouge",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "it",
+          "title": "Flamme rouge"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q142002545",
+      "title": "Downforce",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q17634924",
+      "title": "Kingsburg",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q5571263",
+      "title": "Gloom",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 60,
+      "year": 2005,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q7850251",
+      "title": "Tsuro",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 5
+    },
+    {
+      "wikidataId": "Q42417172",
+      "title": "Forbidden Desert",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "El Desierto Prohibido"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Le Désert Interdit"
+        },
+        {
+          "languageCode": "de",
+          "title": "Die vergessene Stadt"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": 2013,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q3514630",
+      "title": "Cabo",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Tamalou"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Tamalou"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q137614810",
+      "title": "The Fox in the Forest",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "El Zorro en el Bosque"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Le Renard des Bois"
+        },
+        {
+          "languageCode": "de",
+          "title": "Der Fuchs im Wald"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q124833018",
+      "title": "Arboretum",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": 2015,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q31346552",
+      "title": "The Quest for El Dorado",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "La Course vers El Dorado"
+        },
+        {
+          "languageCode": "de",
+          "title": "Wettlauf nach El Dorado"
+        },
+        {
+          "languageCode": "it",
+          "title": "The Legendary El Dorado"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 50,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q93480302",
+      "title": "Dice Forge",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q134652367",
+      "title": "Dice Throne",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 25,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q130537917",
+      "title": "Railroad Ink",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 20,
+      "year": 2018,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q54460889",
+      "title": "That's Pretty Clever!",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Très futé!"
+        },
+        {
+          "languageCode": "de",
+          "title": "Ganz schön clever"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": 2018,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q124709335",
+      "title": "Ascension: Deckbuilding Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Ascension : Deckbuilding Game"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q128929722",
+      "title": "Tiny Towns",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 45,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q33203638",
+      "title": "Bärenpark",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q94652981",
+      "title": "Castles of Mad King Ludwig",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Die Schlösser des König Ludwig"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q39405529",
+      "title": "Suburbia",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 75,
+      "year": 2012,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q22662590",
+      "title": "Trajan",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2011,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q142122742",
+      "title": "Teotihuacan: City of Gods",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Teotihuacan: La Cité Des Dieux"
+        },
+        {
+          "languageCode": "de",
+          "title": "Teotihuacan: Die Stadt der Götter"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q141979771",
+      "title": "Anachrony",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 120,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q60221488",
+      "title": "Clans of Caledonia",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 75,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q142066808",
+      "title": "Maracaibo",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q99769109",
+      "title": "On Mars",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 150,
+      "year": 2020,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q130299248",
+      "title": "Glen More",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q43369997",
+      "title": "Food Chain Magnate",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 180,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q4994200",
+      "title": "Samurai",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 4
+    },
+    {
+      "wikidataId": "Q107102278",
+      "title": "Fort",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "year": 2020,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q114000671",
+      "title": "Oath: Chronicles of Empire and Exile",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Oath: Crónicas del Imperio y el Exilio"
+        },
+        {
+          "languageCode": "de",
+          "title": "Oath - Reich & Exil: Die Chroniken"
+        },
+        {
+          "languageCode": "it",
+          "title": "Oath: Cronache di Esuli e Sovrani"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 100,
+      "year": 2021,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q109973566",
+      "title": "Pax Pamir",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 85,
+      "year": 2015,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q122238495",
+      "title": "John Company",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 6,
+      "durationMinutes": 165,
+      "year": 2017,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q124639487",
+      "title": "Earth",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "de",
+          "title": "Erde"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 70,
+      "year": 2023,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q179649",
+      "title": "Galaxy Trucker",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 7
+    },
+    {
+      "wikidataId": "Q120467672",
+      "title": "Roll for the Galaxy",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": 2014,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q1929001",
+      "title": "San Juan",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 10
+    },
+    {
+      "wikidataId": "Q32064828",
+      "title": "Imperial Settlers",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Settlers: Naissance d'un Empire"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 3
+    },
+    {
+      "wikidataId": "Q94653204",
+      "title": "Sheriff of Nottingham",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "El Sheriff de Nottingham"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q142140126",
+      "title": "Dead Men Tell No Tales",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Le Trésor de Davy Jones"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q137785419",
+      "title": "Above and Below",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q48988124",
+      "title": "Near and Far",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q113130845",
+      "title": "Tainted Grail: The Fall of Avalon",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Tainted Grail: La caída de Avalon"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Tainted Grail: La Chute d'Avalon"
+        },
+        {
+          "languageCode": "de",
+          "title": "Tainted Grail: Der Niedergang Avalons"
+        },
+        {
+          "languageCode": "it",
+          "title": "Tainted Grail: La Caduta di Avalon"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "year": 2019,
+      "awards": 0,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q28134115",
+      "title": "Kingdom Death: Monster",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": null,
+      "year": 2015,
+      "awards": 0,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q8028522",
+      "title": "Wits & Wagers",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 7,
+      "durationMinutes": 25,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 2
+    },
+    {
+      "wikidataId": "Q72053488",
+      "title": "Imagine",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 8,
+      "durationMinutes": 30,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q54444774",
+      "title": "Pictomania",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Pictomanía"
+        }
+      ],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 40,
+      "year": 2011,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q900489",
+      "title": "Carrom",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 45,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 39
+    },
+    {
+      "wikidataId": "Q3890237",
+      "title": "Crokinole",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Croquignole"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 20,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 12
+    },
+    {
+      "wikidataId": "Q40737347",
+      "title": "Klask",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "fr",
+          "title": "Klask"
+        },
+        {
+          "languageCode": "de",
+          "title": "Klask"
+        },
+        {
+          "languageCode": "it",
+          "title": "Klask"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": null,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 6
+    },
+    {
+      "wikidataId": "Q125153703",
+      "title": "Catacombs",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 5,
+      "durationMinutes": 75,
+      "year": null,
+      "awards": 1,
+      "sitelinks": 0
+    },
+    {
+      "wikidataId": "Q104640539",
+      "title": "Bandido",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 15,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 1
+    },
+    {
+      "wikidataId": "Q6825995",
+      "title": "Mexican Train",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Tren mexicano"
+        },
+        {
+          "languageCode": "fr",
+          "title": "Train mexicain"
+        }
+      ],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 60,
+      "year": null,
+      "awards": 0,
+      "sitelinks": 7
+    },
+    {
+      "title": "Mage Knight Board Game",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 150,
+      "sources": []
+    },
+    {
+      "title": "Skull",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "sources": [
+        "https://zacatrus.es/skull-coloca-apuesta-miente.html"
+      ]
+    },
+    {
+      "title": "One Night Ultimate Werewolf",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 10,
+      "durationMinutes": 10,
+      "sources": [
+        "https://zacatrus.es/one-night-ultimate-werewolf.html"
+      ]
+    },
+    {
+      "title": "Party & Co",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 4,
+      "maxPlayers": 20,
+      "durationMinutes": null,
+      "sources": [
+        "https://zacatrus.es/party-co-extreme-2-0.html"
+      ]
+    },
+    {
+      "title": "Monikers",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 4,
+      "maxPlayers": 12,
+      "durationMinutes": 60,
+      "sources": []
+    },
+    {
+      "title": "Ito",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 14,
+      "durationMinutes": 10,
+      "sources": [
+        "https://zacatrus.es/ito.html"
+      ]
+    },
+    {
+      "title": "So Clover!",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 6,
+      "durationMinutes": 30,
+      "sources": [
+        "https://zacatrus.es/so-clover.html"
+      ]
+    },
+    {
+      "title": "Hedbanz",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "durationMinutes": 15,
+      "sources": []
+    },
+    {
+      "title": "Pie Face",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 15,
+      "sources": []
+    },
+    {
+      "title": "Rush Hour",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 1,
+      "durationMinutes": 15,
+      "sources": [
+        "https://zacatrus.es/rush-hour.html"
+      ]
+    },
+    {
+      "title": "Marvel Champions: The Card Game",
+      "titleLanguage": "en",
+      "otherTitles": [
+        {
+          "languageCode": "es",
+          "title": "Marvel Champions: El juego de cartas"
+        }
+      ],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 70,
+      "sources": [
+        "https://zacatrus.es/marvel-champions-el-juego-de-cartas.html",
+        "https://zacatrus.es/luke-cage-hero-pack.html"
+      ]
+    },
+    {
+      "title": "Rising Sun",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 5,
+      "durationMinutes": 120,
+      "sources": [
+        "https://zacatrus.es/rising-sun.html"
+      ]
+    },
+    {
+      "title": "Air, Land & Sea",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 20,
+      "sources": []
+    },
+    {
+      "title": "Clank! Legacy: Acquisitions Incorporated",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "sources": [
+        "https://zacatrus.es/clank-legacy-acquisitions-incorporated.html"
+      ]
+    },
+    {
+      "title": "Betrayal Legacy",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "sources": []
+    },
+    {
+      "title": "Escape Room: The Game",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 3,
+      "maxPlayers": 8,
+      "durationMinutes": 60,
+      "sources": [
+        "https://zacatrus.es/escape-room-the-game.html"
+      ]
+    },
+    {
+      "title": "MicroMacro: Crime City",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 30,
+      "sources": [
+        "https://zacatrus.es/micromacro.html"
+      ]
+    },
+    {
+      "title": "Undaunted: Normandy",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 55,
+      "sources": [
+        "https://zacatrus.es/undaunted-normandy.html"
+      ]
+    },
+    {
+      "title": "My First Orchard",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "durationMinutes": 15,
+      "sources": []
+    },
+    {
+      "title": "Gobblet Gobblers",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "durationMinutes": 5,
+      "sources": [
+        "https://zacatrus.es/gobblet-gobblers-plastic.html"
+      ]
+    },
+    {
+      "title": "Lords of Hellas",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "durationMinutes": 90,
+      "sources": [
+        "https://zacatrus.es/lords-of-hellas.html"
+      ]
+    },
+    {
+      "title": "Nusfjord",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 60,
+      "sources": [
+        "https://zacatrus.es/nusjford.html"
+      ]
+    },
+    {
+      "title": "Champions of Midgard",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "durationMinutes": 75,
+      "sources": []
+    },
+    {
+      "title": "Twilight Inscription",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "durationMinutes": 105,
+      "sources": [
+        "https://zacatrus.es/twilight-inscription.html"
+      ]
+    },
+    {
+      "title": "Tiny Epic Galaxies",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "durationMinutes": 30,
+      "sources": []
+    },
+    {
+      "title": "PitchCar",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "durationMinutes": 30,
+      "sources": [
+        "https://zacatrus.es/pitchcar.html"
+      ]
+    },
+    {
+      "title": "Flick 'em Up!",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 10,
+      "durationMinutes": 30,
+      "sources": []
+    },
+    {
+      "title": "Wavelength",
+      "titleLanguage": "en",
+      "otherTitles": [],
+      "minPlayers": 2,
+      "maxPlayers": 12,
+      "durationMinutes": 40,
+      "sources": [
+        "https://zacatrus.es/wavelength.html"
+      ]
+    }
+  ]
+}
