@@ -19,6 +19,12 @@ import type {
 } from '../../../common/types/game-proposal.type.js'
 import type { UserProposalStatsDto } from '../../../common/types/stats.type.js'
 
+/**
+ * How many proposals one account may have waiting for review. A proposal with `addTo` is on its proposer's shelf or
+ * wishlist at once (#385); this bounds what one account can put there unreviewed, and the review queue.
+ */
+export const MAX_PENDING_PROPOSALS = 20
+
 /** The `otherTitles` JSON column; anything unreadable counts as none. */
 function parseOtherTitles(value: unknown): Array<ProposalOtherTitleDto> {
     if (!value) return []
@@ -145,6 +151,7 @@ export class GameProposalService {
             proposedTags: proposalData.proposedTags,
             notes: proposalData.notes,
             addTo: proposalData.addTo ?? null,
+            pendingLimit: MAX_PENDING_PROPOSALS,
             adminNotification: {
                 type: NotificationTypeEnum.GAME_PROPOSAL_SUBMITTED,
                 message: `New game proposal: "${proposalData.title}"`,

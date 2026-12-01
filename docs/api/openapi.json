@@ -5265,10 +5265,10 @@
             }
           },
           "400": {
-            "description": "Invalid proposal data"
+            "description": "Invalid proposal data, or a title with characters a name cannot have (#350, #385)"
           },
           "409": {
-            "description": "The catalogue already has a game with this title (any edition, normalized): `code` GAME_ALREADY_IN_CATALOGUE, with `context.gameId` and `context.gameTitle` (#345)"
+            "description": "The catalogue already has a game with this title (any edition, normalized): `code` GAME_ALREADY_IN_CATALOGUE, with `context.gameId` and `context.gameTitle` (#345). Or 20 proposals of yours already wait for review: `code` TOO_MANY_PENDING_PROPOSALS, with `context.pendingLimit` (#385)"
           }
         },
         "security": [
@@ -10207,7 +10207,7 @@
               "wishlist"
             ],
             "nullable": true,
-            "description": "Where the approved game goes for the proposer: their shelf, their wishlist, or neither."
+            "description": "Where the game goes for the proposer: their shelf, their wishlist, or neither. While pending, the proposal itself is the entry there, seen only by the proposer; approval keeps it there (#385)."
           },
           "submitterId": {
             "type": "number",
@@ -12193,7 +12193,7 @@
               "wishlist"
             ],
             "nullable": true,
-            "description": "Where the approved game goes for the proposer: their shelf, their wishlist, or neither."
+            "description": "Where the game goes for the proposer: their shelf, their wishlist, or neither. While pending, the proposal itself is the entry there, seen only by the proposer; approval keeps it there (#385)."
           }
         },
         "required": [
@@ -12322,7 +12322,7 @@
               "shelf",
               "wishlist"
             ],
-            "description": "On approval, add the game to your shelf (you own it) or your wishlist. Leave out for neither."
+            "description": "Put the game on your shelf (you own it) or your wishlist at once, waiting for review; approval keeps it there and a duplicate moves it to the existing game (#385). Leave out for neither."
           }
         },
         "required": [

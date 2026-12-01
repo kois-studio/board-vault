@@ -1,0 +1,29 @@
+<section class="py-6" aria-labelledby="pending-proposals-heading">
+    <h2 id="pending-proposals-heading" class="text-lg font-semibold" i18n="Heading above the games you proposed that are waiting for review, on My Games and the Wishlist">Waiting for review</h2>
+    <p class="mt-1 text-sm text-secondary">
+        @if (place() === 'shelf') {
+            <ng-container i18n="Under the Waiting for review heading on My Games">Games you proposed for your shelf. They stay here once approved; only you see them until then.</ng-container>
+        } @else {
+            <ng-container i18n="Under the Waiting for review heading on the Wishlist">Games you proposed for your wishlist. They stay here once approved; only you see them until then.</ng-container>
+        }
+    </p>
+    <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        @for (proposal of proposals(); track proposal.id) {
+            <li class="relative">
+                <a routerLink="/submissions" class="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bv-primary">
+                    <app-card-game
+                        [title]="proposal.title"
+                        imageUrl=""
+                        [gameAvgDuration]="proposal.gameAvgDuration ?? 0"
+                        [minPlayers]="proposal.minPlayers ?? 0"
+                        [maxPlayers]="proposal.maxPlayers ?? 0"
+                    />
+                    <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border border-bv-warning/30 bg-bv-surface px-2 py-1 text-xs font-medium text-bv-warning shadow-sm">
+                        <app-icon name="clock" [size]="12" aria-hidden="true" />
+                        <ng-container i18n="Chip on a game you proposed that is not reviewed yet">Waiting for review</ng-container>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>

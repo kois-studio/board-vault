@@ -54,6 +54,10 @@
         @if (title.errors?.['maxlength']) {
           <div i18n="Error under the title field of the game proposal form">Title must be less than 100 characters</div>
         }
+        @if (title.errors?.['plainName']) {
+          <!-- The title goes on your shelf at once, so it follows the rules for names (#350, #385). -->
+          <div i18n="Error under a name field with characters a name can't have, such as long lines or invisible characters">Use letters, numbers, emoji and ordinary punctuation; lines and invisible characters aren’t allowed.</div>
+        }
       </div>
     }
   </div>
@@ -71,9 +75,9 @@
     <p class="mt-1 text-sm text-bv-text-muted" i18n="Counter under the notes field of the game proposal form: characters typed out of 500">{{ notes.value?.length || 0 }}/500 characters</p>
   </div>
 
-  <!-- Where the approved game goes -->
+  <!-- Where the game goes for you: on your shelf or wishlist at once, waiting for review (#385) -->
   <fieldset>
-    <legend class="mb-2 block text-sm font-medium text-bv-text" i18n="Legend of the choice of where a proposed game goes for you once an admin approves it">When it is approved</legend>
+    <legend class="mb-2 block text-sm font-medium text-bv-text" i18n="Legend of the choice of where a proposed game goes for you: your shelf, your wishlist, or neither">Where it goes for you</legend>
     <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
       @for (option of addToOptions; track option.value) {
         <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-bv-border p-3 has-checked:border-bv-primary has-checked:bg-bv-primary-soft">
@@ -86,6 +90,18 @@
       }
     </div>
   </fieldset>
+
+  @if (pendingLimitReached() !== null) {
+    <!-- The API refused one more: too many proposals wait for review (#385). -->
+    <p class="rounded-lg border border-bv-warning/30 bg-bv-warning/10 p-3 text-sm" role="alert">
+      @if (pendingLimitReached()) {
+        <ng-container i18n="Above Submit in the game proposal form when you already have the most proposals waiting for review; the placeholder is that number">You have {{ pendingLimitReached() }} games waiting for review. You can propose more once some are reviewed.</ng-container>
+      } @else {
+        <ng-container i18n="Above Submit in the game proposal form when you already have the most proposals waiting for review, without the number">You have too many games waiting for review. You can propose more once some are reviewed.</ng-container>
+      }
+      <a class="ml-1 font-medium text-bv-primary underline" routerLink="/submissions" i18n="Link above Submit in the game proposal form to the page that lists your proposals">See your proposals</a>
+    </p>
+  }
 
   <!-- Cancel and Submit side by side, on phones too (#345). -->
   <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-end">

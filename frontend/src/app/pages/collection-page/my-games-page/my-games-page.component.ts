@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { CardGameComponent } from '../../../components/card-game/card-game.component'
+import { PendingProposalsComponent, pendingProposalsFor } from '../../../components/pending-proposals/pending-proposals.component'
 import { SkeletonCardGameComponent } from '../../../components/skeletons/skeleton-card-game/skeleton-card-game.component'
 import { ButtonComponent } from '../../../components/ui/button/button.component'
 import { ContainerWrapperComponent } from '../../../components/ui/container-wrapper/container-wrapper.component'
@@ -16,6 +17,7 @@ import { gameTitle } from '../../../core/utils/gameTitle'
         GameTitlePipe,
         ButtonComponent,
         CardGameComponent,
+        PendingProposalsComponent,
         ContainerWrapperComponent,
         RouterLink,
         PageHeaderComponent,
@@ -28,7 +30,7 @@ export class MyGamesPageComponent {
     private readonly dataService = inject(DataService)
 
     constructor() {
-        this.dataService.use(['games'])
+        this.dataService.use(['games', 'proposals'])
     }
     // --------------------------------------------------------------------------
     //        Services signals
@@ -38,6 +40,8 @@ export class MyGamesPageComponent {
     public readonly currentUser$ = this.dataService.currentUser
     public readonly userGames$ = this.dataService.userGames
     public readonly userGamesError = computed(() => this.dataService.userGamesState().status === 'error')
+    /** Games you proposed for your shelf, waiting for review (#385). */
+    public readonly pendingOnShelf = computed(() => pendingProposalsFor(this.dataService.userProposals(), 'shelf'))
 
     // Filter and sort, all client-side: a shelf is small. A short shelf is
     // easier to scan than to filter, so the toolbar appears from TOOLBAR_FROM games.

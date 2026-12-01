@@ -10,6 +10,7 @@ import { pageLocale } from '../../../core/i18n/format'
 import { canonicalLanguageCode } from '../../../core/i18n/language-names'
 import { GameTitlePipe } from '../../../core/pipes/game-title.pipe'
 import { DataService } from '../../../core/services/data.service'
+import { plainNameValidator } from '../../../core/utils/plainName'
 import { ToastService } from '../../toast/toast.service'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { IconComponent } from '../../ui/icon/icon.component'
@@ -24,11 +25,14 @@ type CatalogueGame = { gameId: number; gameTitle: string }
 /** How many catalogue games the "Already in Board Vault?" hint shows. */
 const MATCHES_SHOWN = 3
 
-/** Where a proposed game goes for its proposer once an admin approves it. */
+/**
+ * Where a proposed game goes for its proposer: on their shelf or wishlist at once, marked waiting for review,
+ * and kept there once approved (#385); or only into the catalogue, once approved.
+ */
 export type ProposalAddTo = 'shelf' | 'wishlist' | 'none'
 
 /**
- * Proposes a game: its title, notes that help find the exact game, and where it goes once approved.
+ * Proposes a game: its title, notes that help find the exact game, and where it goes for you.
  * Everything else (editions, artwork, players, length, tags) is the admin's job at review (#325).
  */
 @Component({
@@ -46,7 +50,7 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
     readonly initialTitle = input<string>()
     /** Whether a toast confirms the send. Off where the page itself says thank you. */
     readonly confirmWithToast = input(true)
-    /** Emits where the approved game goes, so the page can say so. */
+    /** Emits where the proposed game went, so the page can say so. */
     readonly proposalSubmitted = output<ProposalAddTo>()
     /** Cancel, next to Submit (#345). */
     readonly cancelLink = input<ProposalCancelLink | null>(null)
@@ -57,12 +61,14 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
     private readonly ownedGameIds = computed(() => new Set(this.dataService.userGames().map((game) => game.id)))
     /** The catalogue game the API named when it refused the proposal as already there. */
     public readonly alreadyInCatalogue = signal<CatalogueGame | null>(null)
+    /** How many proposals may wait for review at once, when the API refused one more (`409 TOO_MANY_PENDING_PROPOSALS`, #385). */
+    public readonly pendingLimitReached = signal<number | null>(null)
 
     public readonly isSubmitting = signal(false)
     public readonly notesMaxLength = 500
 
     public gameSubmissionForm = new FormGroup({
-        title: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]),
+        title: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(100), plainNameValidator]),
         notes: new FormControl('', [Validators.maxLength(this.notesMaxLength)]),
         addTo: new FormControl<ProposalAddTo>('shelf', { nonNullable: true }),
     })
@@ -71,12 +77,12 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
         {
             value: 'shelf',
             label: $localize`:Option of the game proposal form, you own the game:I own it`,
-            hint: $localize`:proposal goes to your shelf|Hint of the I own it option; once approved, the game is added to your shelf:Added to your shelf`,
+            hint: $localize`:proposal goes to your shelf|Hint of the I own it option; the game is on your shelf at once, marked as waiting for review:On your shelf now, waiting for review`,
         },
         {
             value: 'wishlist',
             label: $localize`:Option of the game proposal form, you want the game:I want it`,
-            hint: $localize`:proposal goes to your wishlist|Hint of the I want it option; once approved, the game is added to your wishlist:Added to your wishlist`,
+            hint: $localize`:proposal goes to your wishlist|Hint of the I want it option; the game is on your wishlist at once, marked as waiting for review:On your wishlist now, waiting for review`,
         },
         {
             value: 'none',
@@ -141,6 +147,7 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
         }
 
         this.isSubmitting.set(true)
+        this.pendingLimitReached.set(null)
 
         try {
             const { title, notes, addTo } = this.gameSubmissionForm.getRawValue()
@@ -173,6 +180,12 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
                 this.alreadyInCatalogue.set(refused)
                 return
             }
+            const pendingLimit = this.pendingLimitIn(error)
+            if (pendingLimit !== null) {
+                // Said above Submit, with a link to the proposals waiting, instead of a toast.
+                this.pendingLimitReached.set(pendingLimit)
+                return
+            }
             console.error('Error submitting game proposal:', error)
             this.toastService.error($localize`:Toast when sending a game proposal failed:Failed to submit game proposal. Please try again.`)
         } finally {
@@ -195,6 +208,14 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
 
     public isOwned(gameId: number): boolean {
         return this.ownedGameIds().has(gameId)
+    }
+
+    /** The most proposals that may wait for review, when the API refused one more for that (#385); 0 when it gave no number. */
+    private pendingLimitIn(error: unknown): number | null {
+        if (!(error instanceof HttpErrorResponse) || error.status !== 409) return null
+        const body = error.error as { code?: unknown; context?: { pendingLimit?: unknown } } | null
+        if (body?.code !== 'TOO_MANY_PENDING_PROPOSALS') return null
+        return typeof body.context?.pendingLimit === 'number' ? body.context.pendingLimit : 0
     }
 
     private catalogueGameIn(error: unknown): CatalogueGame | null {

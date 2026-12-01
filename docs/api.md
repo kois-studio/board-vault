@@ -91,6 +91,10 @@ the title's language and one per language. A title that is already some
 game's edition title, compared as the catalogue normalizes titles (case,
 accents and spacing ignored), is refused with `409 GAME_ALREADY_IN_CATALOGUE`
 and `context: { gameId, gameTitle }`, the game's primary title (#345).
+Every title follows the rules for names (`IsPlainName`, #350). An account with
+20 proposals waiting for review is refused with `409 TOO_MANY_PENDING_PROPOSALS`
+and `context: { pendingLimit }` until one is reviewed; while pending, a proposal
+with `addTo` is the proposer's shelf or wishlist entry (ADR-0031).
 Proposals read back `titleLanguage`
 (`en` for proposals made before it was recorded) and `otherTitles` (`[]`).
 Approving a proposal takes the same `editions` as a game update; left out, the

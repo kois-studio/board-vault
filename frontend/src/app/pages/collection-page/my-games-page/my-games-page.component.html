@@ -17,6 +17,8 @@
             <p class="text-secondary mt-2" i18n="Under the error on My Games">Try again without losing your saved games.</p>
             <button appButton type="button" class="mt-4" (click)="retryGames()" i18n="Button under an error">Retry</button>
         </div>
+    } @else if (userGames$().length === 0 && pendingOnShelf().length > 0) {
+        <app-pending-proposals [proposals]="pendingOnShelf()" place="shelf" />
     } @else if (userGames$().length === 0) {
         <section class="rounded-2xl border border-dashed border-bv-border p-8 text-center" aria-labelledby="empty-collection-heading">
             <app-icon name="library" [size]="40" className="text-bv-primary" aria-hidden="true" />
@@ -28,6 +30,9 @@
             </div>
         </section>
     } @else {
+        @if (pendingOnShelf().length > 0) {
+            <app-pending-proposals [proposals]="pendingOnShelf()" place="shelf" />
+        }
         <section class="flex flex-col gap-3 py-6 lg:flex-row lg:items-center lg:justify-between" i18n-aria-label="Accessible name of the count and filters above your games on My Games" aria-label="Filter your games">
             <p class="font-semibold">
                 @if (visibleGames().length === userGames$().length) {

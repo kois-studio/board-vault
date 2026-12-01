@@ -104,7 +104,7 @@ describe('AdminProposalReviewComponent', () => {
         expect(fixture.componentInstance.step()).toBe('check')
         expect(element.textContent).toContain('Step 1 of 2')
         expect(element.textContent).toContain('Ana')
-        expect(element.textContent).toContain('Owns it: goes on their shelf')
+        expect(element.textContent).toContain('Owns it: on their shelf, waiting for review')
         expect(element.textContent).toContain('Tile drafting')
         expect(element.textContent).toContain("It's this one")
         expect(element.textContent).not.toContain('Approve and add')

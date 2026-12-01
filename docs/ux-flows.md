@@ -259,11 +259,35 @@ under it as "Already in Board Vault?", each linking to its page; Submit stays
 available. A title the catalogue already has exactly is refused next to the
 field, with a link to that game. The form asks only what the
 proposer knows: the title as on the box, optional notes that help find the
-exact game, and whether it goes to their shelf, their wishlist, or neither
-once approved. The title's language is the page's. Editions, artwork,
+exact game, and whether it goes to their shelf, their wishlist, or neither.
+The title follows the rules for names (#350): no lines, block characters or
+invisible characters. The title's language is the page's. Editions, artwork,
 players, length, and tags are the admin's at review (#325). The page then
 says what happens next instead of a toast, and My submissions counts the new
 proposal at once (#326).
+
+A game proposed for the shelf or the wishlist is there at once (#385,
+ADR-0031): My Games or the Wishlist shows it under "Waiting for review",
+newest first, with its title, the placeholder cover (an image is never shown
+before review) and a "Waiting for review" chip; each card opens My
+submissions. It is the proposal itself, so only the proposer sees it: it is
+not in the catalogue, Browse, search or any group, it doesn't count among
+your games, and it has no "I bought it". With nothing else on the list it
+replaces the empty state. Review decides what becomes of it, and the
+notification says so:
+
+- **Approved:** the new game takes its place on the shelf or wishlist.
+- **Duplicate:** the existing game takes its place ("It's on your shelf
+  now."). A game on the shelf leaves the wishlist; a game already owned is
+  not wished for as well, and the notification then names no place.
+- **Rejected:** it leaves, and the notification gives the reason and says it
+  is no longer on the shelf or wishlist.
+
+When the inbox brings a review, your proposals, shelf and wishlist are read
+again together, so the entry and the game never show at once. An account has
+at most 20 proposals waiting for review; the 21st is refused above Submit,
+with a link to My submissions, until one is reviewed (besides the 30
+proposals an hour any account may send).
 
 ## Help and feedback
 

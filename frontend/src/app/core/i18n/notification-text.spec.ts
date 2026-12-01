@@ -102,4 +102,34 @@ describe('notificationText', () => {
             ),
         ).toBe('Your game proposal "Azul 2" was rejected: Too close to Azul')
     })
+
+    // #385: the proposal waited on your shelf or wishlist; the notification says where it is now.
+    it('says where a reviewed proposal is now', () => {
+        const rejected = (data: Record<string, unknown>) =>
+            notificationText(notification('game_proposal_rejected', { gameTitle: 'Azul 2', proposalId: 1, ...data }))
+        const duplicate = (data: Record<string, unknown>) =>
+            notificationText(
+                notification('game_proposal_duplicate', {
+                    gameTitle: 'Catan 2',
+                    proposalId: 2,
+                    duplicateOfGameId: 9,
+                    duplicateOfTitle: 'Catan',
+                    ...data,
+                }),
+            )
+
+        expect(rejected({ reviewNotes: 'Too close to Azul', addTo: 'shelf' })).toBe(
+            'Your game proposal "Azul 2" was rejected: Too close to Azul. It’s no longer on your shelf.',
+        )
+        expect(rejected({ reviewNotes: 'Not a board game!', addTo: 'wishlist' })).toBe(
+            'Your game proposal "Azul 2" was rejected: Not a board game! It’s no longer on your wishlist.',
+        )
+        expect(duplicate({ placedOn: 'shelf', reviewNotes: 'Same box.' })).toBe(
+            'Your game proposal "Catan 2" is already in Board Vault as "Catan". It’s on your shelf now. Same box.',
+        )
+        expect(duplicate({ placedOn: 'wishlist' })).toBe(
+            'Your game proposal "Catan 2" is already in Board Vault as "Catan". It’s on your wishlist now.',
+        )
+        expect(duplicate({})).toBe('Your game proposal "Catan 2" is already in Board Vault as "Catan".')
+    })
 })
