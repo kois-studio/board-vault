@@ -1,7 +1,8 @@
 <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-bv-border bg-bv-surface transition hover:border-bv-primary/30 hover:shadow-md motion-reduce:transition-none">
-    <!-- min-h-0: an aspect-ratio box otherwise grows to fit a tall cover, and the cards in a row stop lining up. -->
-    <div class="aspect-square min-h-0 bg-bv-bg p-2">
-        <image-background class="block h-full w-full" [src]="imageUrl()" [title]="title()" [seed]="gameId()" [alt]="title() | coverAlt" />
+    <!-- min-h-0: an aspect-ratio box otherwise grows to fit a tall cover, and the cards in a row stop lining up.
+         Positioned, not h-full: Safari doesn't give a percentage height inside an aspect-ratio box (as on the game page). -->
+    <div class="relative aspect-square min-h-0 bg-bv-bg">
+        <image-background class="absolute inset-2" [src]="imageUrl()" [title]="title()" [seed]="gameId()" [alt]="title() | coverAlt" />
     </div>
 
     <div class="flex flex-1 flex-col gap-1 px-3 py-3">
