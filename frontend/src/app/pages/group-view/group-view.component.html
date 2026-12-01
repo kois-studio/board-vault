@@ -315,8 +315,11 @@
                                                 <li class="flex min-w-0 items-center gap-3">
                                                     <span class="w-5 shrink-0 text-sm text-secondary">{{ $index + 1 }}</span>
                                                     <image-background [src]="item.gameData.imageUrl" [title]="item.gameData | gameTitle" [seed]="item.gameData.id" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
-                                                    <a class="min-w-0 flex-1 truncate text-sm font-medium hover:underline" [routerLink]="['/games', item.gameData.id]">{{ item.gameData | gameTitle }}</a>
-                                                    <span class="shrink-0 text-right text-xs text-secondary"><ng-container i18n="On a group's most played game, how many game nights played it">{item.sessions, plural, one {{{ item.sessions }} night} other {{{ item.sessions }} nights}}</ng-container><br /><ng-container i18n="On a group's most played game; the placeholder is a date">last {{ item.lastPlayedAt | customDate }}</ng-container></span>
+                                                    <!-- The nights and date under the title, so the title keeps the whole row on a phone (#410). -->
+                                                    <div class="min-w-0 flex-1">
+                                                        <a class="block truncate text-sm font-medium hover:underline" [routerLink]="['/games', item.gameData.id]">{{ item.gameData | gameTitle }}</a>
+                                                        <p class="text-xs text-secondary"><ng-container i18n="On a group's most played game, how many game nights played it">{item.sessions, plural, one {{{ item.sessions }} night} other {{{ item.sessions }} nights}}</ng-container> · <ng-container i18n="On a group's most played game; the placeholder is a date">last {{ item.lastPlayedAt | customDate }}</ng-container></p>
+                                                    </div>
                                                 </li>
                                             }
                                         </ol>
@@ -332,12 +335,15 @@
                                                 <li>
                                                     <a class="flex min-w-0 items-center gap-3 rounded-lg hover:bg-bv-surface-2" [routerLink]="['/games', item.gameData.id]">
                                                         <image-background [src]="item.gameData.imageUrl" [title]="item.gameData | gameTitle" [seed]="item.gameData.id" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
-                                                        <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.gameData | gameTitle }}</span>
-                                                        @if (item.rating !== null) {
-                                                            <review-display class="shrink-0" [review]="item.rating" />
-                                                        } @else {
-                                                            <span class="shrink-0 text-xs text-secondary" i18n="On a game the group owns and never played, when nobody in the group rated it">Not rated</span>
-                                                        }
+                                                        <!-- The rating under the title, so the stars never squeeze the title to a letter on a phone (#410). -->
+                                                        <div class="min-w-0 flex-1">
+                                                            <span class="block truncate text-sm font-medium" [title]="item.gameData | gameTitle">{{ item.gameData | gameTitle }}</span>
+                                                            @if (item.rating !== null) {
+                                                                <review-display class="mt-0.5 block text-sm" [review]="item.rating" />
+                                                            } @else {
+                                                                <span class="block text-xs text-secondary" i18n="On a game the group owns and never played, when nobody in the group rated it">Not rated</span>
+                                                            }
+                                                        </div>
                                                     </a>
                                                 </li>
                                             }

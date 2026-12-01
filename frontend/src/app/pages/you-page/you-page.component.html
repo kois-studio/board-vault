@@ -84,7 +84,7 @@
                                 <a [routerLink]="['/games', line.game.id]" class="flex items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface p-2 pr-4 transition hover:border-bv-primary/40">
                                     <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><image-background class="h-full" [src]="line.game.imageUrl" [title]="title(line.game)" [seed]="line.game.id" [titleLang]="titleLanguage(line.game)" [alt]="''" /></span>
                                     <span class="min-w-0 flex-1 truncate font-medium" [attr.lang]="titleLanguage(line.game)">{{ title(line.game) }}</span>
-                                    <span class="shrink-0 text-right text-xs text-secondary">
+                                    <span class="max-w-[40%] min-w-0 text-right text-xs text-secondary">
                                         <span class="block font-semibold text-bv-text" i18n="On your own page, next to a game you play most: how many times you played it">{line.plays, plural, one {{{ line.plays }} play} other {{{ line.plays }} plays}}</span>
                                         &ngsp;<ng-container i18n="On your own page, next to a game you play most: how many times you won it">{line.wins, plural, one {{{ line.wins }} win} other {{{ line.wins }} wins}}</ng-container>
                                     </span>
