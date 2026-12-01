@@ -61,6 +61,7 @@ import {
     sessionGameBringersUpdatedSchema,
     sessionGameProposedSchema,
     sessionGameVotesUpdatedSchema,
+    sessionNotOwnedGamesUpdatedSchema,
     sessionPlayedGamesUpdatedSchema,
     sessionRecordingSchema,
     sessionRsvpUpdatedSchema,
@@ -142,6 +143,7 @@ import type {
     SessionGameBringersUpdatedType,
     SessionGameProposedType,
     SessionGameVotesUpdatedType,
+    SessionNotOwnedGamesUpdatedType,
     SessionPlayedGamesUpdatedType,
     SessionRecording,
     SessionRsvpUpdatedType,
@@ -402,6 +404,14 @@ export class Api {
                 ? this.http.delete<SessionGameBringersUpdatedType>(url)
                 : this.http.put<SessionGameBringersUpdatedType>(url, bringer)
         ).pipe(map((response) => sessionGameBringersUpdatedSchema.parse(response)))
+    }
+
+    /** Says a game played on a finished night is nobody's in the group (`true`), or takes that back (#382). */
+    setSessionGameNotOwned(sessionId: number, gameId: number, notOwned: boolean) {
+        const url = `${this.url}/sessions/${sessionId}/games/${gameId}/not-owned`
+        return (
+            notOwned ? this.http.put<SessionNotOwnedGamesUpdatedType>(url, {}) : this.http.delete<SessionNotOwnedGamesUpdatedType>(url)
+        ).pipe(map((response) => sessionNotOwnedGamesUpdatedSchema.parse(response)))
     }
 
     setSessionGameVote(sessionId: number, gameId: number, voted: boolean) {

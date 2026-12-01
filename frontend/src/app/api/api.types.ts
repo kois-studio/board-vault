@@ -464,6 +464,8 @@ export type MeetWithAttendeesAndGamesType = MeetType & {
     gameVotes: Array<MeetGameVotesType>
     /** Who brings each shortlisted game; games nobody has claimed are left out. */
     gameBringers: Array<MeetGameBringerType>
+    /** Played games someone who was there said nobody in the group owns: the night stops asking who owns them (#382). Read as [] when missing. */
+    notOwnedGameIds?: Array<number>
 }
 
 /** One participant's result in a played game: an account or a group person, never both. */
@@ -564,6 +566,8 @@ export type MeetGameBringerType = {
 }
 
 export type SessionGameBringersUpdatedType = { sessionId: number; gameBringers: Array<MeetGameBringerType> }
+
+export type SessionNotOwnedGamesUpdatedType = { sessionId: number; notOwnedGameIds: Array<number> }
 
 export type SessionGameProposedType = { sessionId: number; plannedGameIds: Array<number>; gameVotes: Array<MeetGameVotesType> }
 
