@@ -38,6 +38,7 @@ export function mapMeetDetailsResult(resultSet: ResultSet): MeetWithAttendeesAnd
         // Filled by the sessions service, which reads votes separately.
         gameVotes: [],
         gameBringers: [],
+        notOwnedGameIds: [],
     }
 }
 

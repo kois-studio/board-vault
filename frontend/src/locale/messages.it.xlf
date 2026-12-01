@@ -199,6 +199,15 @@
         <target>Impossibile caricare classifica e statistiche.</target>
       </segment>
     </unit>
+    <unit id="1082890778092666111">
+      <notes>
+        <note category="description">Toast when a game played on a game night could not be added to your shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>Could not add it to your shelf. Try again.</source>
+        <target>Impossibile aggiungerlo al tuo scaffale. Riprova.</target>
+      </segment>
+    </unit>
     <unit id="1083488372659387798">
       <notes>
         <note category="description">Shown while the group&apos;s settings page loads</note>
@@ -1115,6 +1124,15 @@
         <target>Sfrutta lo scaffale condiviso del gruppo</target>
       </segment>
     </unit>
+    <unit id="1609405585203817622">
+      <notes>
+        <note category="description">Toast when the answer about who owns a game played on a game night could not be saved</note>
+      </notes>
+      <segment state="translated">
+        <source>Could not save your answer. Try again.</source>
+        <target>Impossibile salvare la tua risposta. Riprova.</target>
+      </segment>
+    </unit>
     <unit id="1611204955714241765">
       <notes>
         <note category="description">Stands for the name of a group you are no longer in; the placeholder is its number</note>
@@ -1335,6 +1353,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="actor" disp="actor"/> undid your takeover of <ph id="1" equiv="person" disp="person"/> in <ph id="2" equiv="group" disp="group"/>. You’re in the group as yourself.</source>
         <target><ph id="0" equiv="actor" disp="actor"/> ha annullato l’associazione con <ph id="1" equiv="person" disp="person"/> in <ph id="2" equiv="group" disp="group"/>. Sei nel gruppo con la tua identità.</target>
+      </segment>
+    </unit>
+    <unit id="1718902166445648913">
+      <notes>
+        <note category="description">Toast after adding a game played on a game night to your shelf from the question about who owns it; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="title" disp="gameTitle(game)"/> is on your shelf now.</source>
+        <target><ph id="0" equiv="title" disp="gameTitle(game)"/> ora è nel tuo scaffale.</target>
       </segment>
     </unit>
     <unit id="1722403458135931707">
@@ -2275,6 +2302,15 @@
       <segment state="translated">
         <source>Loading plays…</source>
         <target>Caricamento delle partite…</target>
+      </segment>
+    </unit>
+    <unit id="2251002926769380464">
+      <notes>
+        <note category="description">Button that says a game played on a game night is nobody&apos;s in the group, such as a café&apos;s or a borrowed one; the night stops asking who owns it</note>
+      </notes>
+      <segment state="translated">
+        <source>Not ours</source>
+        <target>Non è nostro</target>
       </segment>
     </unit>
     <unit id="2251647579667259226">
@@ -8248,6 +8284,15 @@
         <target>Già giocato da questo gruppo</target>
       </segment>
     </unit>
+    <unit id="5153756578167872830">
+      <notes>
+        <note category="description">Toast after saying nobody in the group owns a game played on a game night; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source>This game night won’t ask who owns <ph id="0" equiv="title" disp="gameTitle(game)"/> again.</source>
+        <target>Questa serata di gioco non chiederà più di chi è <ph id="0" equiv="title" disp="gameTitle(game)"/>.</target>
+      </segment>
+    </unit>
     <unit id="5159913659351412884">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -10760,6 +10805,15 @@
       <segment state="translated">
         <source>Invite friends</source>
         <target>Invita le persone</target>
+      </segment>
+    </unit>
+    <unit id="6432424850183931512">
+      <notes>
+        <note category="description">Button that adds a game played on a game night, which nobody in the group has, to your shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s mine</source>
+        <target>È mio</target>
       </segment>
     </unit>
     <unit id="6434338276809295262">
@@ -15671,6 +15725,15 @@
         <target>Spunta i giochi a cui avete giocato. Tutte le persone venute risultano aver giocato; togli la spunta a chi ha saltato un gioco.</target>
       </segment>
     </unit>
+    <unit id="8855501952487765979">
+      <notes>
+        <note category="description">Accessible name of the question under a played game that nobody in the group owns; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source>Who owns <ph id="0" equiv="title" disp="title"/>?</source>
+        <target>Di chi è <ph id="0" equiv="title" disp="title"/>?</target>
+      </segment>
+    </unit>
     <unit id="8867105318039392701">
       <notes>
         <note category="description">Under the first step once done; the group name, then how many people came</note>
@@ -15996,6 +16059,15 @@
       <segment state="translated">
         <source>Recent sessions could not be loaded.</source>
         <target>Impossibile caricare le ultime serate.</target>
+      </segment>
+    </unit>
+    <unit id="9040593699390893094">
+      <notes>
+        <note category="description">Under a game played on a finished game night that nobody in the group has on their shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>Nobody here has this. Is it yours?</source>
+        <target>Nessuno del gruppo ce l’ha. È tuo?</target>
       </segment>
     </unit>
     <unit id="904286373243403849">

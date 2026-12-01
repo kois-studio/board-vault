@@ -588,6 +588,39 @@ export class SessionQueries {
         })
     }
 
+    /**
+     * The played games someone who was there said nobody in the group owns (#382). Only games still marked played:
+     * an answer for a game taken off the night stays stored and counts again if the game comes back.
+     */
+    async getMeetNotOwnedGameIds(meetId: number): Promise<Array<number>> {
+        const result = await this.database.execute({
+            sql: `
+                SELECT n.gameId FROM MeetGameNotOwned n
+                INNER JOIN MeetGame mg ON mg.meetId = n.meetId AND mg.gameId = n.gameId AND mg.gameStatus = 'played'
+                WHERE n.meetId = ?
+                ORDER BY n.gameId
+            `,
+            args: [meetId],
+        })
+
+        return result.rows.map(row => Number(row[0]))
+    }
+
+    /** One answer per night and game: a second "not ours" keeps the first, with who gave it. */
+    addMeetNotOwnedGame(meetId: number, gameId: number, accountId: number) {
+        return this.database.execute({
+            sql: 'INSERT OR IGNORE INTO MeetGameNotOwned (meetId, gameId, accountId) VALUES (?, ?, ?)',
+            args: [meetId, gameId, accountId],
+        })
+    }
+
+    removeMeetNotOwnedGame(meetId: number, gameId: number) {
+        return this.database.execute({
+            sql: 'DELETE FROM MeetGameNotOwned WHERE meetId = ? AND gameId = ?',
+            args: [meetId, gameId],
+        })
+    }
+
     /** Votes follow the shortlist: a game taken off it loses its votes. */
     deleteMeetGameVotesOffShortlist(meetId: number) {
         return this.database.execute({

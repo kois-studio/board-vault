@@ -37,6 +37,7 @@ caller's own answer. Nothing new is stored.
 | Start and finish the night | Player |
 | Mark games played and who played them | Player |
 | Record who came | Player |
+| Say a game played on a finished night is nobody's in the group, or take that back (#382) | Player |
 | Record who won and scores | Any group member (unchanged) |
 | Answer "Can you make it?" | The invitee (unchanged) |
 

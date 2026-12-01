@@ -424,6 +424,112 @@ export class MeetViewComponent {
             this.changeDetector.markForCheck()
         }
     }
+
+    // #region who owns a played game nobody in the group has (#382)
+
+    /**
+     * Games you have just put on your shelf from the question, until the group's shelves are read again. It belongs to
+     * this night: the page is created again for another night (PR 307), so it never carries over.
+     */
+    readonly #claimedGameIds = new Set<number>()
+    /** The answer being saved, if any: its button shows it, and every question's buttons wait. */
+    public readonly ownerAnswer = signal<{ gameId: number; answer: 'mine' | 'not-ours' } | null>(null)
+
+    /** Someone in the group has the game: a member's shelf, or ownership recorded for an active group person. */
+    groupOwnsGame(gameId: number): boolean {
+        if (this.groupData?.members.some((member) => member.games.some((game) => game.id === gameId))) return true
+        return this.groupPeople.some(
+            (entry) =>
+                entry.person.status === 'active' &&
+                entry.ownership.some((ownership) => ownership.gameId === gameId && ownership.status === 'asserted'),
+        )
+    }
+
+    /**
+     * Whether a finished night asks you who owns a played game: you were there (the people who can correct what was
+     * played: players, ADR-0019), nobody in the group has it, and nobody has said it is nobody's in the group. Only you can
+     * say it is yours, so everyone who was there is asked; one answer settles it for all of them.
+     */
+    asksWhoOwns(gameId: number): boolean {
+        if (this.meetData?.status !== 'completed' || !this.groupData || !this.userData || !this.hasPlayerRole) return false
+        if (this.meetData.notOwnedGameIds?.includes(gameId) || this.#claimedGameIds.has(gameId)) return false
+        return !this.groupOwnsGame(gameId)
+    }
+
+    /** "It's mine": the game goes on your shelf (asking which edition when it has several), and the question goes. */
+    async claimPlayedGame(game: GameCompleteType): Promise<void> {
+        if (!this.userData || this.ownerAnswer() !== null) return
+        this.ownerAnswer.set({ gameId: game.id, answer: 'mine' })
+        try {
+            if (!(await this.shelfEditions.addToShelf(this.userData.id, { id: game.id }, gameTitle(game)))) return
+            this.#claimedGameIds.add(game.id)
+            this.dataService.refreshUserGames()
+            this.dataService.refreshUserGroups()
+            this.#focusPlayedGame(game.id)
+            this.toastService.success(
+                $localize`:Toast after adding a game played on a game night to your shelf from the question about who owns it; the placeholder is the game title:${gameTitle(game)}:title: is on your shelf now.`,
+            )
+        } catch {
+            this.toastService.error(
+                $localize`:Toast when a game played on a game night could not be added to your shelf:Could not add it to your shelf. Try again.`,
+            )
+        } finally {
+            this.ownerAnswer.set(null)
+            this.changeDetector.markForCheck()
+        }
+    }
+
+    /**
+     * "Not ours" (a café's game, a borrowed one): the night stops asking about the game, for everyone, with Undo.
+     * `meetId` is the night asked about: Undo can come after the page has moved to another night. Undo (`notOwned` false)
+     * has no button on the page, so it never waits for, nor holds up, an answer being saved.
+     */
+    async answerNotOwned(game: GameCompleteType, notOwned: boolean, meetId = this.meetData?.id): Promise<void> {
+        if (meetId === undefined || (notOwned && this.ownerAnswer() !== null)) return
+        if (notOwned) this.ownerAnswer.set({ gameId: game.id, answer: 'not-ours' })
+        try {
+            const result = await firstValueFrom(this.api.setSessionGameNotOwned(meetId, game.id, notOwned))
+            if (this.meetData?.id === meetId) this.meetData.notOwnedGameIds = result.notOwnedGameIds
+            if (notOwned) {
+                this.#focusPlayedGame(game.id)
+                this.toastService.success(
+                    $localize`:Toast after saying nobody in the group owns a game played on a game night; the placeholder is the game title:This game night won’t ask who owns ${gameTitle(game)}:title: again.`,
+                    {
+                        label: $localize`:Button on a toast that reverts what you just did:Undo`,
+                        run: () => void this.answerNotOwned(game, false, meetId),
+                    },
+                )
+            }
+        } catch {
+            this.toastService.error(
+                $localize`:Toast when the answer about who owns a game played on a game night could not be saved:Could not save your answer. Try again.`,
+            )
+        } finally {
+            if (notOwned) this.ownerAnswer.set(null)
+            this.changeDetector.markForCheck()
+        }
+    }
+
+    /** Names the question's buttons for screen readers: which game they answer for. */
+    whoOwnsLabel(title: string): string {
+        return $localize`:Accessible name of the question under a played game that nobody in the group owns; the placeholder is the game title:Who owns ${title}:title:?`
+    }
+
+    /** The question's buttons go once it is answered: focus moves to the game it was about, unless it has moved on. */
+    #focusPlayedGame(gameId: number): void {
+        if (this.destroyRef.destroyed) return
+        afterNextRender(
+            () => {
+                const active = document.activeElement
+                if (active !== null && active !== document.body && active.isConnected) return
+                document.getElementById(`played-game-link-${gameId}`)?.focus()
+            },
+            { injector: this.injector },
+        )
+    }
+
+    // #endregion
+
     get myPlayedGames() {
         return this.playedGameDetails.filter((game) => this.playersOf(game.id).some((person) => person.accountId === this.userData?.id))
     }
