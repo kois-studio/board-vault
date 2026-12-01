@@ -12,9 +12,10 @@ describe('ClerkTokenVerifier with CLERK_JWT_KEY', () => {
     const other = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
     const base64url = (value: string | Buffer) => Buffer.from(value).toString('base64url')
 
+    // @clerk/backend 3.29+ only accepts a session token whose header says it is one (cat); Clerk sets it.
     function sessionToken(claims: Record<string, unknown>, key = privateKey): string {
         const now = Math.floor(Date.now() / 1000)
-        const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: 'ins_test' }))
+        const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: 'ins_test', cat: 'cl_B7d4PD111AAA' }))
         const payload = base64url(
             JSON.stringify({
                 iss: 'https://clerk.example.test',
