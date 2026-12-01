@@ -18,7 +18,7 @@
         <div class="relative mx-auto aspect-square w-full max-w-xs rounded-2xl border border-bv-border bg-bv-surface p-3 shadow-sm md:max-w-none">
           <!-- Positioned, not h-full: Safari doesn't give a percentage height inside an aspect-ratio box, and the cover spilled out. -->
           <div class="absolute inset-3 overflow-hidden rounded-xl">
-            <image-background class="h-full" [src]="game.gameData.imageUrl" [alt]="game.gameData | gameTitle | coverAlt" loading="eager" />
+            <image-background class="h-full" [src]="game.gameData.imageUrl" [title]="game.gameData | gameTitle" [seed]="game.gameData.id" [alt]="game.gameData | gameTitle | coverAlt" loading="eager" />
           </div>
           @if (!game.ownedGameData) {
             <app-wishlist-toggle class="absolute right-5 top-5" [game]="game.gameData" (changed)="onWishlistChanged($event)" />
@@ -258,6 +258,7 @@
                 <app-card-game
                   [title]="similarGame | gameTitle"
                   [imageUrl]="similarGame.imageUrl"
+                  [gameId]="similarGame.id"
                   [gameAvgDuration]="similarGame.gameAvgDuration"
                   [minPlayers]="similarGame.minPlayers"
                   [maxPlayers]="similarGame.maxPlayers"

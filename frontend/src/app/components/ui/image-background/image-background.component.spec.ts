@@ -1,14 +1,16 @@
 import { Component, input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { ImageBackgroundComponent } from './image-background.component'
+import { ImageBackgroundComponent, titleInitials } from './image-background.component'
 
 @Component({
     imports: [ImageBackgroundComponent],
-    template: '<image-background [src]="src()" [alt]="alt()" />',
+    template: '<image-background [src]="src()" [alt]="alt()" [title]="title()" [seed]="seed()" />',
 })
 class ImageHostComponent {
     readonly src = input('')
     readonly alt = input('Example game cover')
+    readonly title = input('')
+    readonly seed = input(0)
 }
 
 describe('ImageBackgroundComponent', () => {
@@ -40,5 +42,50 @@ describe('ImageBackgroundComponent', () => {
         expect(fixture.nativeElement.querySelector('img')).toBeNull()
         expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Example game cover unavailable')
         expect(fixture.nativeElement.textContent).toContain('Artwork unavailable')
+    })
+
+    it('draws the title on a tile when a game has no artwork (#387)', () => {
+        fixture.componentRef.setInput('title', 'Ticket to Ride')
+        fixture.componentRef.setInput('seed', 4)
+        fixture.detectChanges()
+
+        const fallback = fixture.nativeElement.querySelector('[role="img"]') as HTMLElement
+        expect(fallback.getAttribute('aria-label')).toBe('Example game cover unavailable')
+        expect(fallback.querySelector('.artwork-tile')?.getAttribute('aria-hidden')).toBe('true')
+        expect(fallback.querySelector('.artwork-tile-title')?.textContent).toBe('Ticket to Ride')
+        expect(fallback.querySelector('.artwork-tile-initials')?.textContent).toBe('TT')
+        expect(fallback.querySelector('app-icon')).toBeNull()
+    })
+
+    it('gives a game the same tile colour every time, from its id', () => {
+        fixture.componentRef.setInput('title', 'Azul')
+        const colourOf = (seed: number) => {
+            fixture.componentRef.setInput('seed', seed)
+            fixture.detectChanges()
+            return (fixture.nativeElement.querySelector('[role="img"]') as HTMLElement).className
+        }
+
+        expect(colourOf(7)).toBe(colourOf(7))
+        expect(colourOf(7)).not.toBe(colourOf(8))
+    })
+
+    it('keeps a decorative picture out of the accessibility tree', () => {
+        fixture.componentRef.setInput('alt', '')
+        fixture.componentRef.setInput('title', 'Azul')
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelector('[role="img"]')).toBeNull()
+        expect(fixture.nativeElement.querySelector('image-background > div')?.getAttribute('aria-hidden')).toBe('true')
+    })
+})
+
+describe('titleInitials', () => {
+    it('takes the first letters of the first two words, or two letters of one word', () => {
+        expect(titleInitials('Ticket to Ride')).toBe('TT')
+        expect(titleInitials('Azul')).toBe('AZ')
+        expect(titleInitials('7 Wonders Duel')).toBe('7W')
+        expect(titleInitials('¡Toma 6!')).toBe('T6')
+        expect(titleInitials('Élan')).toBe('ÉL')
+        expect(titleInitials('!!!')).toBe('')
     })
 })
