@@ -326,6 +326,44 @@ describe('MeetViewComponent participant safeguards', () => {
         expect(toastService.error).toHaveBeenCalledWith('Keep at least one participant for each played game.')
     })
 
+    it('lists the played games in the order they were marked, a game marked again going last (#379)', async () => {
+        const { component, api } = await setup()
+        const meetData = component.meetData
+        if (!meetData) throw new Error('no night')
+        const game = (id: number, title: string) => ({ id, title, titleTranslations: {} }) as never
+        const groupData = component.groupData
+        if (!groupData) throw new Error('no group')
+        groupData.members[0] = { ...groupData.members[0], games: [game(10, 'Azul'), game(20, 'Brass'), game(30, 'Cascadia')] } as never
+        // As the server keeps them: Cascadia first, then Azul, whatever their catalogue order.
+        meetData.playedGames = [30, 10]
+        meetData.playedGameParticipants = [
+            { gameId: 30, participantIds: [1, 2] },
+            { gameId: 10, participantIds: [1, 2] },
+        ]
+        component.meetDataCopyOriginal = structuredClone(meetData)
+        expect(component.playedGameDetails.map((played) => played.id)).toEqual([30, 10])
+
+        // The server answers with the order it stored, which the page then shows.
+        api.updateSessionPlayedGames.mockImplementation((_id: number, body: { playedGameIds: Array<number> }) =>
+            of({ sessionId: 99, playedGameIds: [...body.playedGameIds], skippedGameIds: [], playedGameParticipants: [] }),
+        )
+        await component.onClickGame(20)
+        expect(api.updateSessionPlayedGames).toHaveBeenLastCalledWith(99, expect.objectContaining({ playedGameIds: [30, 10, 20] }))
+        expect(component.playedGameDetails.map((played) => played.id)).toEqual([30, 10, 20])
+
+        await component.onClickGame(10)
+        await component.onClickGame(10)
+        expect(api.updateSessionPlayedGames).toHaveBeenLastCalledWith(99, expect.objectContaining({ playedGameIds: [30, 20, 10] }))
+        expect(component.playedGameDetails.map((played) => played.title)).toEqual(['Cascadia', 'Brass', 'Azul'])
+
+        // Whatever the page sent, it shows the order the server answers with.
+        api.updateSessionPlayedGames.mockReturnValueOnce(
+            of({ sessionId: 99, playedGameIds: [20, 30, 10, 40], skippedGameIds: [], playedGameParticipants: [] }),
+        )
+        await component.onClickGame(40)
+        expect(component.meetData?.playedGames).toEqual([20, 30, 10, 40])
+    })
+
     it('keeps skipped games distinct from the played count', async () => {
         const { component } = await setup()
         const meetData = component.meetData
@@ -1279,6 +1317,47 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
         expect(header()?.textContent).toContain('Invited')
         expect(header()?.querySelector('[data-testid="stat-placeholder"]')).toBeNull()
         expect(text()).toContain('Thursday group')
+    })
+
+    it('shows the games played in the order kept, and says how to change it while the night goes on (#379)', async () => {
+        const game = (id: number, title: string) => ({ id, title, titleTranslations: {}, image: null }) as never
+        const shelf = { ...group(7, 'Thursday group') }
+        shelf.members = [{ ...shelf.members[0], games: [game(10, 'Azul'), game(20, 'Brass'), game(30, 'Cascadia')] }] as never
+        const live = (playedGames: Array<number>): MeetWithAttendeesAndGamesType => ({
+            ...night(),
+            status: 'active',
+            attendeeStatuses: [{ accountId: 1, rsvpStatus: 'accepted', attendanceStatus: 'attended' }],
+            playedGames,
+            playedGameParticipants: playedGames.map((gameId) => ({ gameId, participantIds: [1] })),
+        })
+        const { fixture, settle } = await setup({ list: [shelf] }, { details: of(live([30, 10, 20])) })
+        await settle()
+        const element = fixture.nativeElement as HTMLElement
+        const titles = () =>
+            [...element.querySelectorAll('ol[data-testid="played-games"] > li')].map((row) =>
+                ['Azul', 'Brass', 'Cascadia'].find((title) => row.textContent?.includes(title)),
+            )
+
+        expect(titles()).toEqual(['Cascadia', 'Azul', 'Brass'])
+        expect(element.querySelector('[data-testid="played-order-hint"]')?.textContent).toContain('use Edit games and players')
+
+        const component = fixture.componentInstance
+        // The page draws on its own changes only (OnPush): ask it to, as its own handlers do.
+        const redraw = () => (component as unknown as { changeDetector: { markForCheck(): void } }).changeDetector.markForCheck()
+        // One game played: nothing to order, so no hint.
+        if (!component.meetData) throw new Error('no night')
+        component.meetData.playedGames = [30]
+        redraw()
+        await settle()
+        expect(element.querySelector('[data-testid="played-order-hint"]')).toBeNull()
+
+        // Once the night is over, the list keeps its order and the hint goes.
+        component.meetData.playedGames = [30, 10, 20]
+        component.meetData.status = 'completed'
+        redraw()
+        await settle()
+        expect(titles()).toEqual(['Cascadia', 'Azul', 'Brass'])
+        expect(element.querySelector('[data-testid="played-order-hint"]')).toBeNull()
     })
 
     it('holds the place of the games and people in the shape of the night while its group loads (#260)', async () => {

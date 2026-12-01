@@ -236,6 +236,10 @@
                                         <span class="text-sm text-bv-text-muted" role="status" i18n="While a change on a game night's page saves">Saving…</span>
                                     }
                                 </div>
+                                @if (canRunNight && canCorrectRecording && playedGamesCount > 1) {
+                                    <!-- A game marked later goes last (#379); the order is changed in the recording form. -->
+                                    <p class="-mt-1 mb-3 text-sm text-bv-text-muted" data-testid="played-order-hint" i18n="Under Played tonight on a game night going on now, with two or more games marked">In the order you marked them. To change it, use Edit games and players.</p>
+                                }
 
                                 <app-async holdSpace [state]="recordingState()" loadingLabel="Loading what was played" i18n-loadingLabel="Read by screen readers while the played games of a game night load">
                                     <ng-template appAsyncLoading><app-skeleton-played-games [count]="meet.playedGames.length" [markable]="canRunNight && !requiresRecordingEditor" /></ng-template>
@@ -251,7 +255,7 @@
                                                 }
                                             </p>
                                         } @else {
-                                            <ul class="space-y-3">
+                                            <ol class="space-y-3" data-testid="played-games">
                                                 @for (game of playedGameDetails; track game.id) {
                                                     @let players = playersOf(game.id);
                                                     @let winners = winnersOf(game.id);
@@ -372,7 +376,7 @@
                                                         </article>
                                                     </li>
                                                 }
-                                            </ul>
+                                            </ol>
                                         }
 
                                         @if (canRunNight && !requiresRecordingEditor) {

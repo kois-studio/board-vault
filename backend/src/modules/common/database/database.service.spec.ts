@@ -1173,7 +1173,8 @@ describe('DatabaseService logging', () => {
             expect.arrayContaining([
                 expect.objectContaining({ args: [42, 1] }),
                 expect.objectContaining({ args: [42, 2] }),
-                expect.objectContaining({ args: [42, 42] }),
+                // The game's place in the night: the first game played is 0 (#379).
+                expect.objectContaining({ sql: expect.stringContaining('playOrder'), args: [42, 42, 0] }),
                 expect.objectContaining({ args: [42, 1, 42] }),
             ]),
         )
@@ -1404,11 +1405,7 @@ describe('DatabaseService logging', () => {
     it('keeps legacy play links and canonical played games synchronized', async () => {
         const service = new DatabaseService({} as ConfigService)
         const transaction = {
-            execute: vi
-                .fn()
-                .mockResolvedValueOnce({ rowsAffected: 1 })
-                .mockResolvedValueOnce({ rowsAffected: 1 })
-                .mockResolvedValueOnce({ rowsAffected: 1 }),
+            execute: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
             commit: vi.fn().mockResolvedValue(undefined),
             rollback: vi.fn().mockResolvedValue(undefined),
             close: vi.fn(),
@@ -1419,15 +1416,18 @@ describe('DatabaseService logging', () => {
         }
 
         await expect(service.sessions.createMeetAccountGame(1, 12, 42)).resolves.toEqual({ rowsAffected: 1 })
-        expect(transaction.execute).toHaveBeenNthCalledWith(1, {
+        // The games already played keep their place, and this one goes after them (#379).
+        expect(transaction.execute).toHaveBeenNthCalledWith(1, { sql: expect.stringContaining('ROW_NUMBER()'), args: [12, 12] })
+        expect(transaction.execute).toHaveBeenNthCalledWith(2, {
             sql: expect.stringContaining('INSERT OR IGNORE INTO MeetGame'),
             args: [12, 42],
         })
-        expect(transaction.execute).toHaveBeenNthCalledWith(2, {
+        expect(transaction.execute).toHaveBeenNthCalledWith(3, {
             sql: expect.stringContaining("SET gameStatus = 'played'"),
             args: [12, 42],
         })
-        expect(transaction.execute).toHaveBeenNthCalledWith(3, {
+        expect(transaction.execute).toHaveBeenNthCalledWith(4, { sql: expect.stringContaining('MAX(other.playOrder)'), args: [12, 42] })
+        expect(transaction.execute).toHaveBeenNthCalledWith(5, {
             sql: 'INSERT OR IGNORE INTO MeetAccountGame (accountId, meetId, gameId) VALUES (?, ?, ?)',
             args: [1, 12, 42],
         })

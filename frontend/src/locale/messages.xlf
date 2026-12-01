@@ -1408,6 +1408,15 @@
         <source>Your game nights could not be loaded.</source>
       </segment>
     </unit>
+    <unit id="1749195934242050523">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
+        <note category="description">Heading of the order a game night&apos;s games were played in, in the games step of the form that records a game night</note>
+      </notes>
+      <segment>
+        <source>Order played</source>
+      </segment>
+    </unit>
     <unit id="1773516898174063069">
       <notes>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>
@@ -4179,6 +4188,15 @@
       </notes>
       <segment>
         <source>Add a game for <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="3187067494364541671">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Accessible name of the button that moves a game one place earlier in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="title" disp="title"/> earlier</source>
       </segment>
     </unit>
     <unit id="318898779291119217">
@@ -10390,6 +10408,15 @@
         <source>Access Denied: You do not have permission to view this page.</source>
       </segment>
     </unit>
+    <unit id="6170814317996700669">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Under Played tonight on a game night going on now, with two or more games marked</note>
+      </notes>
+      <segment>
+        <source>In the order you marked them. To change it, use Edit games and players.</source>
+      </segment>
+    </unit>
     <unit id="6174219018857528884">
       <notes>
         <note category="location">src/app/core/i18n/clerk-localization.ts</note>
@@ -10487,6 +10514,15 @@
       </notes>
       <segment>
         <source>Go back home</source>
+      </segment>
+    </unit>
+    <unit id="6268199726202314420">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
+        <note category="description">Under Order played in the games step of the form that records a game night</note>
+      </notes>
+      <segment>
+        <source>Games go in the order you tick them. Move one up or down if you played it earlier or later.</source>
       </segment>
     </unit>
     <unit id="627299534093480631">
@@ -11126,6 +11162,15 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {Played <ph id="0" equiv="INTERPOLATION"/> time} other {Played <ph id="1" equiv="INTERPOLATION"/> times}}</source>
+      </segment>
+    </unit>
+    <unit id="6548583418232498055">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Accessible name of the button that moves a game one place later in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="title" disp="title"/> later</source>
       </segment>
     </unit>
     <unit id="6558378588786598467">
@@ -12430,6 +12475,15 @@
       </notes>
       <segment>
         <source>Who and when</source>
+      </segment>
+    </unit>
+    <unit id="7175236593171714690">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Read by screen readers after a game moves in the order a game night&apos;s games were played; the game, its new place and how many games there are</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="title" disp="title"/> is now number <ph id="1" equiv="place" disp="place"/> of <ph id="2" equiv="total" disp="total"/></source>
       </segment>
     </unit>
     <unit id="7176013234817080413">
