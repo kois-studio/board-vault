@@ -5,6 +5,11 @@
 // Reads only the public Wikidata Query Service; never a Board Vault database.
 //
 //   node database/scripts/wikidata-candidates.mjs [--limit 400] [--out path] [--review path]
+//   node database/scripts/wikidata-candidates.mjs --items database/catalogue/wave-2.json --out database/catalogue/wave-2-candidates.json
+//
+// With --items, it skips the ranking: it reads the items a person picked (`items`, Wikidata IDs) and writes one
+// candidate per item, then appends the file's `hand` entries, games Wikidata has no item for (#389). Those have no
+// wikidataId; the import finds them by title.
 //
 // Review decisions live in database/catalogue/wikidata-review.json, so a rerun
 // keeps them: `exclude` maps an item to why it is left out, `override` maps an
@@ -69,6 +74,9 @@ WHERE {
 }
 GROUP BY ?g ?links ?year ?min ?max ?amount ?unit
 `
+
+// The same facts as QUERY, for items a person picked: no BoardGameGeek ID needed.
+const itemsQuery = ids => QUERY.replace('?g wdt:P2339 [] ; wdt:P31 ?cls ;', `VALUES ?g { ${ids.map(id => `wd:${id}`).join(' ')} }\n  ?g wdt:P31 ?cls ;`)
 
 const labelsQuery = ids => `
 SELECT ?g ?lang ?label WHERE {
@@ -135,21 +143,7 @@ const isCount = value => Number.isInteger(value) && value >= 1 && value <= 100
 
 /** Keeps modern published games with usable player counts, and ranks them. */
 export function rank(items) {
-    return items
-        .map(item => {
-            const year = item.years.size ? Math.min(...item.years) : null
-            const minPlayers = item.mins.size ? Math.min(...item.mins) : null
-            const maxPlayers = item.maxes.size ? Math.max(...item.maxes) : minPlayers
-            const minutes = [...item.minutes].filter(value => value >= 5 && value <= 1440)
-            return {
-                ...item,
-                year,
-                minPlayers,
-                maxPlayers,
-                durationMinutes: minutes.length ? Math.max(...minutes) : null,
-                score: item.links + 10 * item.awards.size,
-            }
-        })
+    return withFacts(items)
         .filter(
             item =>
                 item.score >= (item.year !== null && item.year < MODERN_YEAR ? MIN_CLASSIC_SCORE : MIN_SCORE) &&
@@ -161,6 +155,24 @@ export function rank(items) {
                 ![...item.classes].some(value => EXCLUDED_CLASSES.has(value)),
         )
         .sort((left, right) => right.score - left.score || Number(left.id.slice(1)) - Number(right.id.slice(1)))
+}
+
+/** Year, player counts, length and score of each item, unfiltered. */
+export function withFacts(items) {
+    return items.map(item => {
+        const year = item.years.size ? Math.min(...item.years) : null
+        const minPlayers = item.mins.size ? Math.min(...item.mins) : null
+        const maxPlayers = item.maxes.size ? Math.max(...item.maxes) : minPlayers
+        const minutes = [...item.minutes].filter(value => value >= 5 && value <= 1440)
+        return {
+            ...item,
+            year,
+            minPlayers,
+            maxPlayers,
+            durationMinutes: minutes.length ? Math.max(...minutes) : null,
+            score: item.links + 10 * item.awards.size,
+        }
+    })
 }
 
 /** The record written to the file: the primary title, then only titles that differ from it. */
@@ -212,11 +224,55 @@ export function review(candidates, decisions) {
         const check = []
         if (byTitle.get(normalizeTitle(candidate.title)) > 1) check.push('another candidate has the same title')
         if (candidate.titleLanguage !== 'en') check.push('no English title')
+        if (!isCount(candidate.minPlayers) || !isCount(candidate.maxPlayers)) check.push('no player counts')
         if (candidate.maxPlayers > 20) check.push('more than 20 players')
         if (candidate.minPlayers === candidate.maxPlayers && candidate.minPlayers > 2) check.push('one exact player count')
         if (/\(|edition\b/i.test(candidate.title)) check.push('title may name an edition or a disambiguation')
         return check.length ? { ...candidate, check } : candidate
     })
+}
+
+async function labelsOf(ids) {
+    const labels = new Map()
+    for (let index = 0; index < ids.length; index += 200) {
+        for (const row of await sparql(labelsQuery(ids.slice(index, index + 200)))) {
+            const id = entityId(row.g.value)
+            // "Mombasa (gioco)": Wikipedia's disambiguation, not part of the title.
+            // A lowercase label ("phase 10") is Wikidata's style for concepts; a box title starts with a capital.
+            const label = row.label.value.replace(/\s*\([^)]*\)\s*$/, '').trim()
+            labels.set(id, { ...labels.get(id), [row.lang.value]: label.charAt(0).toUpperCase() + label.slice(1) })
+        }
+        await new Promise(resolveWait => setTimeout(resolveWait, 1000))
+    }
+    return labels
+}
+
+/** --items: one candidate per picked item, in the file's order, then the hand entries. */
+async function writeItems(values) {
+    const picked = JSON.parse(await readFile(values.items, 'utf8'))
+    const ids = [...new Set(picked.items ?? [])]
+    const rows = []
+    for (let index = 0; index < ids.length; index += 100) rows.push(...(await sparql(itemsQuery(ids.slice(index, index + 100)))))
+    const facts = new Map(withFacts(collectItems(rows)).map(item => [item.id, item]))
+    const labels = await labelsOf(ids)
+    const decisions = JSON.parse(await readFile(values.review, 'utf8'))
+    // An item with no title in our languages takes the reviewed one.
+    for (const id of ids) {
+        const override = decisions.override?.[id]
+        if (!labels.has(id) && override?.title && override.titleLanguage) labels.set(id, { [override.titleLanguage]: override.title })
+    }
+    const missing = ids.filter(id => !facts.has(id) || !labels.has(id))
+    if (missing.length) throw new Error(`No facts or no title on Wikidata for: ${missing.join(', ')}. Give a title in wikidata-review.json.`)
+
+    const candidates = [...review(ids.map(id => toCandidate(facts.get(id), labels)), decisions), ...(picked.hand ?? [])]
+    const file = {
+        source: 'Wikidata (https://www.wikidata.org), CC0 1.0, for items picked by hand; hand entries from publisher pages. Written by database/scripts/wikidata-candidates.mjs --items, ADR-0030.',
+        rule: `Items listed in ${values.items.split('/').pop()}, unranked, and its hand entries.`,
+        count: candidates.length,
+        candidates,
+    }
+    await writeFile(values.out, `${JSON.stringify(file, null, 2)}\n`)
+    console.log(`Wrote ${candidates.length} candidates to ${values.out}.`)
 }
 
 async function main() {
@@ -225,8 +281,13 @@ async function main() {
             limit: { type: 'string', default: '400' },
             out: { type: 'string', default: resolve(dirname(fileURLToPath(import.meta.url)), '../catalogue/wikidata-candidates.json') },
             review: { type: 'string', default: resolve(dirname(fileURLToPath(import.meta.url)), '../catalogue/wikidata-review.json') },
+            items: { type: 'string' },
         },
     })
+    if (values.items) {
+        await writeItems(values)
+        return
+    }
     const limit = Number(values.limit)
     if (!Number.isInteger(limit) || limit < 1) throw new Error('--limit must be a positive integer.')
 
