@@ -1,9 +1,11 @@
 <div
-    class="flex h-full w-full items-center justify-center overflow-hidden rounded bg-bv-surface-2"
-    [attr.role]="src() && !hasError() ? null : 'img'"
-    [attr.aria-label]="src() && !hasError() ? null : unavailableLabel()"
+    class="flex h-full w-full items-center justify-center overflow-hidden rounded"
+    [class]="tileColours()"
+    [attr.role]="showsImage() || !alt() ? null : 'img'"
+    [attr.aria-label]="showsImage() || !alt() ? null : unavailableLabel()"
+    [attr.aria-hidden]="!showsImage() && !alt() ? 'true' : null"
 >
-    @if (src() && !hasError()) {
+    @if (showsImage()) {
         <img
             class="h-full w-full object-contain"
             [src]="src()"
@@ -14,8 +16,14 @@
         />
     } @else if (src()) {
         <span class="px-2 text-center text-xs text-bv-text-muted" i18n="Shown in place of a game's picture that does not load">Artwork unavailable</span>
+    } @else if (title()) {
+        <!-- No artwork yet (#387): the title on a colour of the theme, so a game without a picture still looks deliberate. -->
+        <span class="artwork-tile @container flex h-full w-full items-center justify-center p-[8%] text-center" aria-hidden="true">
+            <span class="artwork-tile-initials font-bold tracking-wide">{{ initials() }}</span>
+            <span class="artwork-tile-title line-clamp-4 font-semibold leading-tight text-balance break-words" [attr.lang]="titleLang()">{{ title() }}</span>
+        </span>
     } @else {
-        <!-- No artwork yet, as for most imported games (ADR-0030): a quiet mark, so a grid of them reads as deliberate. -->
+        <!-- No artwork and no title to show: a quiet mark, so a grid of them reads as deliberate. -->
         <span class="block aspect-square w-2/5 max-w-16 text-bv-text-muted opacity-50"><app-icon class="block h-full w-full" name="dices" size="100%" [strokeWidth]="1.25" /></span>
     }
 </div>

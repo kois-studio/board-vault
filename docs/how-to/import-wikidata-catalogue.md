@@ -22,7 +22,16 @@ Filling only touches empty data:
 - missing player counts;
 - editions in languages the game lacks.
 
-It never changes titles, artwork, prices or tags. A title another game
+It never changes titles, artwork, prices or tags.
+
+A **hand entry** (no `wikidataId`; wave 2's games Wikidata has no item for) is
+found by its titles alone. A game with one of them is that game: it is never
+linked, and only gains what is empty. Otherwise the entry is inserted without a
+`wikidataId`, and the next run finds it by title.
+
+A later wave has its own file. Pass it with `--file`, for example
+`--file database/catalogue/wave-2-candidates.json`. Run the first file again
+afterwards too: it must still report no changes. A title another game
 already has is left out, so a title search finds one game. A candidate whose
 titles match two games is skipped and reported.
 
@@ -63,6 +72,21 @@ on either.
    A game's cached details expire within an hour.
 5. **Production:** repeat with `board-vault` instead of
    `board-vault-development`.
+
+## Add local titles
+
+`database/scripts/import-local-titles.mjs` adds the titles in
+`database/catalogue/local-titles.json` (#413) as editions of games that are
+already in the catalogue. Run it the same way as the import above: back up,
+dry run on dev, `--apply`, run again, then production. Use
+`-before-local-titles.sql` backups.
+
+- It only adds an edition in a language the game lacks. It never changes
+  or removes a title, and never makes one primary.
+- A title that another game already has is skipped and reported. That
+  usually means the catalogue has the game twice (Spot it! and Dobble were
+  two games). Merge the duplicate first, then run it again.
+- The second run must say `0 to add`.
 
 ## Undo it
 

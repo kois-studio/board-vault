@@ -75,14 +75,19 @@ class Reads {
     }
 }
 
-/** The signed-in account's id, from the account check the app makes at boot. */
+/**
+ * The signed-in account's id, from the sign-in check the app makes at boot. Since #343 its answer brings the
+ * account, so the app no longer reads `/profile/users/:id` and the id is taken from the answer itself.
+ */
 async function accountId(page: Page): Promise<string> {
     const port = new URL(apiOrigin).port
     const response = await page.waitForResponse((answer) => {
         const url = new URL(answer.url())
-        return url.port === port && /^\/profile\/users\/\d+$/.test(url.pathname)
+        return url.port === port && url.pathname === '/auth/clerk/status' && answer.ok()
     })
-    return new URL(response.url()).pathname.split('/').at(-1) ?? ''
+    const { userId } = (await response.json()) as { userId?: unknown }
+    if (typeof userId !== 'number') throw new Error(`/auth/clerk/status answered without a userId: ${JSON.stringify(userId)}`)
+    return String(userId)
 }
 
 test.describe('requests per page (#263)', () => {

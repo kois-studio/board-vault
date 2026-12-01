@@ -95,6 +95,22 @@ missed; proposals cover them.
 matched to: unique, `Q` and digits, NULL for games that only came through
 proposals.
 
+### Later waves and hand entries (2026-12-01, #389)
+
+The first ranking missed about half of the games people look for first. Many
+popular games are described poorly on Wikidata. A later wave starts from a
+coverage check against a hand-written list of popular games
+(`database/catalogue/coverage-list.json`). It picks Wikidata items by hand
+(`wikidata-candidates.mjs --items`) and corrects their facts in the review
+file.
+
+A game with no Wikidata item at all becomes a **hand entry**:
+
+- its title, player counts and length come from the publisher's own pages,
+  never BoardGameGeek;
+- it is inserted with `wikidataId` NULL;
+- the import finds it again by title, so a re-run changes nothing.
+
 ### Credit
 
 CC0 asks for none. We credit Wikidata anyway in the docs and wherever we

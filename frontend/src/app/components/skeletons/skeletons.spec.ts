@@ -1,10 +1,13 @@
 import type { Type } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { SkeletonGroupPageComponent } from './skeleton-group-page/skeleton-group-page.component'
+import { SkeletonLibraryComponent } from './skeleton-library/skeleton-library.component'
 import { SkeletonPlayedGamesComponent } from './skeleton-played-games/skeleton-played-games.component'
+import { SkeletonRecentSessionsComponent } from './skeleton-recent-sessions/skeleton-recent-sessions.component'
 import { SkeletonSessionActionsComponent } from './skeleton-session-actions/skeleton-session-actions.component'
 import { SkeletonSessionBodyComponent } from './skeleton-session-body/skeleton-session-body.component'
 import { SkeletonSessionPageComponent } from './skeleton-session-page/skeleton-session-page.component'
+import { SkeletonStandingsComponent } from './skeleton-standings/skeleton-standings.component'
 
 const PULSE = 'motion-safe:animate-pulse'
 
@@ -59,5 +62,46 @@ describe('page skeletons (#260)', () => {
         for (const page of [create(SkeletonSessionPageComponent), create(SkeletonGroupPageComponent)]) {
             expect(pulsing(page)).toEqual([page])
         }
+        const sections: Array<Type<unknown>> = [SkeletonRecentSessionsComponent, SkeletonStandingsComponent, SkeletonLibraryComponent]
+        for (const section of sections) {
+            expect(create(section).classList.contains(PULSE)).toBe(true)
+            expect(create(section, { nested: true }).classList.contains(PULSE)).toBe(false)
+        }
+    })
+
+    it('draws the group page in the layout of #390, top to bottom (#394)', () => {
+        const page = create(SkeletonGroupPageComponent)
+        const blocks = ['next-night-skeleton', 'pulse-skeleton', 'recent-sessions-skeleton', 'standings-skeleton', 'library-skeleton']
+        // In the order the page shows them (querySelectorAll lists in document order).
+        const shown = [...page.querySelectorAll('[data-testid]')].map((element) => element.getAttribute('data-testid'))
+
+        expect(shown.filter((id) => id !== null && blocks.includes(id))).toEqual(blocks)
+        // Next to its own screen-reader label, on the group page.
+        expect(page.getAttribute('aria-hidden')).toBe('true')
+        // One line for the next night, and the band's three numbers: no switcher card, no big coloured card.
+        expect(page.querySelectorAll('[data-testid="pulse-count-skeleton"]')).toHaveLength(3)
+        expect(page.querySelector('.bg-bv-primary, .rounded-2xl.p-6')).toBeNull()
+        expect(page.querySelector('[data-testid="next-night-skeleton"]')?.classList).toContain('min-h-14')
+    })
+
+    it('draws recent game nights as History cards, one under another, with the link to all of them', () => {
+        const sessions = create(SkeletonRecentSessionsComponent)
+        const cards = sessions.querySelectorAll(':scope > ul > li')
+
+        expect(cards).toHaveLength(3)
+        expect(sessions.querySelector(':scope > ul')?.classList).toContain('space-y-4')
+        expect(sessions.querySelector('.lg\\:grid-cols-3')).toBeNull()
+        // The calendar tile of `app-history-entry`.
+        expect(cards[0]?.querySelector('.h-14.w-14')).not.toBeNull()
+        expect(sessions.querySelector(':scope > .mt-5')).not.toBeNull()
+    })
+
+    it('draws the library as the compact cards, three across on wide screens', () => {
+        const library = create(SkeletonLibraryComponent)
+        const grid = library.querySelector(':scope > .grid')
+
+        expect(grid?.classList).toContain('xl:grid-cols-3')
+        expect(grid?.children).toHaveLength(6)
+        expect(grid?.querySelector('.h-20.w-20')).not.toBeNull()
     })
 })

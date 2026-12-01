@@ -85,7 +85,8 @@
                 <div class="flex min-h-14 items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface px-4 py-3 shadow-sm" data-testid="next-night">
                     <app-async class="block min-w-0 flex-1" holdSpace [state]="nextMeetingState()" loadingLabel="Loading the next game night" i18n-loadingLabel="Read by screen readers on the group page while the game nights load" (retry)="retryMeets()">
                         <ng-template appAsyncLoading>
-                            <div class="flex h-8 items-center motion-safe:animate-pulse"><div class="h-4 w-64 max-w-full rounded bg-bv-border"></div></div>
+                            <!-- As tall as "No game night planned", so the row keeps its height when that comes. -->
+                            <div class="flex h-6 items-center motion-safe:animate-pulse"><div class="h-4 w-64 max-w-full rounded bg-bv-border"></div></div>
                         </ng-template>
                         <ng-template appAsyncError>
                             <p class="text-sm" role="alert">
@@ -144,7 +145,7 @@
                                 <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page, how many game nights it has played">Sessions</dt>
                                 @switch (historyState().status) {
                                     @case ('loading') {
-                                        <dd class="flex h-8 items-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
+                                        <dd class="flex h-[30px] items-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
                                     }
                                     @case ('error') {
                                         <!-- Never "0" for game nights that could not be counted (#260). -->
@@ -189,7 +190,8 @@
                                         </p>
                                     }
                                     @if (collection.people.length > 0) {
-                                        <div class="mt-3">
+                                        <!-- Space from the worth line only when there is one, so the band is as tall as its skeleton (#394). -->
+                                        <div [class.mt-3]="collection.pricedCopies > 0">
                                             <p class="text-xs text-secondary" i18n="Label of the faces on the group page that open each person's games">Who brings what</p>
                                             <ul class="mt-2 flex flex-wrap gap-2">
                                                 @for (person of collection.people; track person.accountId ?? 'person-' + person.groupPersonId) {
@@ -312,7 +314,7 @@
                                             @for (item of insights.mostPlayed; track item.gameData.id) {
                                                 <li class="flex min-w-0 items-center gap-3">
                                                     <span class="w-5 shrink-0 text-sm text-secondary">{{ $index + 1 }}</span>
-                                                    <image-background [src]="item.gameData.imageUrl" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
+                                                    <image-background [src]="item.gameData.imageUrl" [title]="item.gameData | gameTitle" [seed]="item.gameData.id" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
                                                     <a class="min-w-0 flex-1 truncate text-sm font-medium hover:underline" [routerLink]="['/games', item.gameData.id]">{{ item.gameData | gameTitle }}</a>
                                                     <span class="shrink-0 text-right text-xs text-secondary"><ng-container i18n="On a group's most played game, how many game nights played it">{item.sessions, plural, one {{{ item.sessions }} night} other {{{ item.sessions }} nights}}</ng-container><br /><ng-container i18n="On a group's most played game; the placeholder is a date">last {{ item.lastPlayedAt | customDate }}</ng-container></span>
                                                 </li>
@@ -329,7 +331,7 @@
                                             @for (item of neverPlayedRated(insights).slice(0, 6); track item.gameData.id) {
                                                 <li>
                                                     <a class="flex min-w-0 items-center gap-3 rounded-lg hover:bg-bv-surface-2" [routerLink]="['/games', item.gameData.id]">
-                                                        <image-background [src]="item.gameData.imageUrl" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
+                                                        <image-background [src]="item.gameData.imageUrl" [title]="item.gameData | gameTitle" [seed]="item.gameData.id" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
                                                         <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.gameData | gameTitle }}</span>
                                                         @if (item.rating !== null) {
                                                             <review-display class="shrink-0" [review]="item.rating" />
@@ -352,7 +354,7 @@
                                         <ul class="mt-4 space-y-3">
                                             @for (item of revisitGamesComputed(); track item.gameData.id) {
                                                 <li class="flex min-w-0 items-center gap-3">
-                                                    <image-background [src]="item.gameData.imageUrl" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
+                                                    <image-background [src]="item.gameData.imageUrl" [title]="item.gameData | gameTitle" [seed]="item.gameData.id" [alt]="coverAlt(item.gameData)" class="h-10 w-10 shrink-0 rounded-lg" />
                                                     <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.gameData | gameTitle }}</span>
                                                     <span class="shrink-0 text-right text-xs text-secondary" i18n="On a game worth revisiting, how many game nights played it">{item.sessionCount, plural, one {{{ item.sessionCount }} night} other {{{ item.sessionCount }} nights}}</span>
                                                 </li>
@@ -401,7 +403,7 @@
                             @let libraryContext = groupLibraryContextComputed()[game.id];
                             <article class="flex min-w-0 gap-3 rounded-2xl border border-bv-border bg-bv-surface p-2.5">
                                 <a [routerLink]="['/games', game.id]" class="block h-20 w-20 shrink-0" [attr.aria-label]="viewGameLabel(game)">
-                                    <image-background [src]="game.imageUrl" [alt]="coverAlt(game)" class="block h-full w-full rounded-xl" />
+                                    <image-background [src]="game.imageUrl" [title]="game | gameTitle" [seed]="game.id" [alt]="coverAlt(game)" class="block h-full w-full rounded-xl" />
                                 </a>
                                 <div class="flex min-w-0 flex-1 flex-col">
                                     <div class="flex items-start justify-between gap-3">
@@ -485,7 +487,7 @@
                                     class="block h-20 w-20 shrink-0"
                                     [attr.aria-label]="viewGameLabel(entry.gameData)"
                                 >
-                                    <image-background [src]="entry.gameData.imageUrl" [alt]="coverAlt(entry.gameData)" class="block h-full w-full rounded-xl" />
+                                    <image-background [src]="entry.gameData.imageUrl" [title]="entry.gameData | gameTitle" [seed]="entry.gameData.id" [alt]="coverAlt(entry.gameData)" class="block h-full w-full rounded-xl" />
                                 </a>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-start justify-between gap-3">

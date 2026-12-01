@@ -22,7 +22,7 @@ describe('LayoutFooterComponent', () => {
         fixture.detectChanges()
     })
 
-    it('shows signed-out visitors the landing sections, sign-in, privacy, help, and the theme switch', () => {
+    it('shows signed-out visitors the landing sections, sign-in, privacy, game images, help, and the theme switch', () => {
         expect(linkTexts()).toEqual([
             'Features',
             'How it works',
@@ -31,8 +31,11 @@ describe('LayoutFooterComponent', () => {
             'Sign in',
             'Create an account',
             'Privacy',
+            'Game images',
             'Help and feedback',
         ])
+        // Rights holders reach the takedown contact from the public pages, before signing in (#386, ADR-0015).
+        expect(element().querySelector('a[href="/help#game-images"]')).not.toBeNull()
         // Help is a page now (#377); the address stays in the text for anyone who wants it.
         expect(element().querySelector('a[href="/help"]')).not.toBeNull()
         expect(element().textContent).toContain('contact@kois.app')

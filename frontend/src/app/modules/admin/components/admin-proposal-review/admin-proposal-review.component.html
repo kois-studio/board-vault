@@ -63,7 +63,7 @@
                     @for (game of candidates(); track game.id) {
                         <li class="flex items-center gap-3 rounded-lg border border-bv-border p-2">
                             @if (game.imageUrl) {
-                                <image-background class="block h-12 w-12 shrink-0 rounded-md" [src]="game.imageUrl" [alt]="''" />
+                                <image-background class="block h-12 w-12 shrink-0 rounded-md" [src]="game.imageUrl" [title]="gameTitle(game)" [seed]="game.id" [alt]="''" />
                             } @else {
                                 <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-bv-surface-2"><app-icon name="image" [size]="16" className="text-bv-text-muted" /></div>
                             }

@@ -644,6 +644,15 @@
         <target>Enregistrement…</target>
       </segment>
     </unit>
+    <unit id="1315260067632735920">
+      <notes>
+        <note category="description">On the Help page, under Game images: how a rights holder has an image removed; the placeholder is the contact email address</note>
+      </notes>
+      <segment state="translated">
+        <source> If you hold the rights to an image and want it changed or removed, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; [href]=&quot;&apos;mailto:&apos; + contactEmail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> with the game’s name. We remove it within two working days, no questions asked. </source>
+        <target> Si tu détiens les droits d’une image et souhaites la faire modifier ou retirer, écris à <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; [href]=&quot;&apos;mailto:&apos; + contactEmail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> en indiquant le nom du jeu. Nous la retirons sous deux jours ouvrés, sans poser de questions. </target>
+      </segment>
+    </unit>
     <unit id="1316194950149848003">
       <notes>
         <note category="description">Search and link preview description of the Session page</note>
@@ -2582,6 +2591,15 @@
       <segment state="translated">
         <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
         <target>Voir les soirées où <ph id="0" equiv="title" disp="gameTitle(game)"/> a été joué</target>
+      </segment>
+    </unit>
+    <unit id="2383952584815361150">
+      <notes>
+        <note category="description">Footer link to the part of the Help page about the box art of games and who owns it</note>
+      </notes>
+      <segment state="translated">
+        <source>Game images</source>
+        <target>Images des jeux</target>
       </segment>
     </unit>
     <unit id="238649539848159335">
@@ -8166,6 +8184,15 @@
         <target>Dernière : <ph id="0" equiv="date" disp="date"/></target>
       </segment>
     </unit>
+    <unit id="5079177210719281446">
+      <notes>
+        <note category="description">On the Help page, under Game images: where the box art comes from</note>
+      </notes>
+      <segment state="translated">
+        <source> Box art belongs to each game’s publisher. Board Vault shows a copy only to help you recognise your games. We copy it from the publisher’s own pages or from shops that sell the game, and never make our own versions. </source>
+        <target> Les illustrations des boîtes appartiennent à l’éditeur de chaque jeu. Board Vault n’en affiche une copie que pour t’aider à reconnaître tes jeux. Nous la copions depuis les pages de l’éditeur ou de boutiques qui vendent le jeu, et nous n’en faisons jamais nos propres versions. </target>
+      </segment>
+    </unit>
     <unit id="5080087328793619996">
       <notes>
         <note category="description">Browser tab title of the Settings page</note>
@@ -12426,6 +12453,15 @@
       <segment state="translated">
         <source>Games</source>
         <target>Parties</target>
+      </segment>
+    </unit>
+    <unit id="7198704265253162643">
+      <notes>
+        <note category="description">On the Help page, under Game images: credit for the catalogue data; Wikidata is a proper name and CC0 a licence name</note>
+      </notes>
+      <segment state="translated">
+        <source> Game details such as titles, player counts and playing times come partly from <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, free to use under CC0. </source>
+        <target> Les informations sur les jeux, comme les titres, le nombre de personnes et la durée, viennent en partie de <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, libre d’utilisation sous CC0. </target>
       </segment>
     </unit>
     <unit id="7207149888715584322">

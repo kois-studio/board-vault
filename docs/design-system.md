@@ -212,6 +212,16 @@ from screen readers unless it has a `label`.
 
 ### Shared controls
 
+- **Game artwork:** `<image-background [src]="game.imageUrl" [title]="title"
+  [seed]="game.id" [alt]="…" />` shows a game's picture everywhere. A game
+  without artwork gets a title tile instead (#387). The tile shows the title,
+  or its initials on a thumbnail narrower than 7rem, on one of three
+  contrast-checked pairs: primary-soft, primary, or surface-2. The game's id
+  picks the pair, so a game looks the same everywhere. Never Sunglow or a
+  player colour, which carry meaning. The tile is generated, not stored, and
+  is never AI art (ADR-0015). Always pass `title` and `seed`; without a title
+  it falls back to a faint dice mark. An empty `alt` marks the picture as
+  decorative and hides it from screen readers.
 - **Explaining a feature:** `<app-info-popover label="About …">` renders a
   (?) button; put the explanation in its content. A mouse opens it on hover,
   and a click or tap pins it open (touch screens have no hover). Escape or a

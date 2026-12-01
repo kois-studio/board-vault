@@ -1,0 +1,443 @@
+{
+    "about": "Wave 2 of the catalogue (#389): popular base games the coverage check found missing. items: Wikidata IDs picked by hand (wikidata-candidates.mjs --items). hand: games with no Wikidata item, facts from publisher pages.",
+    "items": [
+        "Q108581082",
+        "Q60761580",
+        "Q17273",
+        "Q735544",
+        "Q85986014",
+        "Q118343200",
+        "Q42391157",
+        "Q122640564",
+        "Q11267137",
+        "Q109299119",
+        "Q60744441",
+        "Q123532556",
+        "Q53768192",
+        "Q611991",
+        "Q869870",
+        "Q1396749",
+        "Q2859612",
+        "Q3033529",
+        "Q6926039",
+        "Q5943523",
+        "Q696920",
+        "Q241538",
+        "Q1319521",
+        "Q748139",
+        "Q32907",
+        "Q1030283",
+        "Q1293",
+        "Q11413",
+        "Q12263",
+        "Q1045090",
+        "Q1548611",
+        "Q697302",
+        "Q17259",
+        "Q959189",
+        "Q142114977",
+        "Q30898809",
+        "Q6680185",
+        "Q44906199",
+        "Q58409118",
+        "Q3542535",
+        "Q2697993",
+        "Q28836078",
+        "Q58764201",
+        "Q30765998",
+        "Q99295337",
+        "Q634477",
+        "Q1464572",
+        "Q1809927",
+        "Q36899396",
+        "Q120798110",
+        "Q114823683",
+        "Q16639053",
+        "Q5457533",
+        "Q1034057",
+        "Q21233447",
+        "Q122655789",
+        "Q130741878",
+        "Q124814896",
+        "Q66439215",
+        "Q142066554",
+        "Q114847588",
+        "Q1628689",
+        "Q42274637",
+        "Q114823380",
+        "Q46804761",
+        "Q140619898",
+        "Q1669396",
+        "Q19818483",
+        "Q30643169",
+        "Q109315948",
+        "Q138303624",
+        "Q111943790",
+        "Q60768464",
+        "Q65232759",
+        "Q38218793",
+        "Q113331477",
+        "Q112078414",
+        "Q133296712",
+        "Q114823583",
+        "Q7451353",
+        "Q111167847",
+        "Q48814043",
+        "Q7601112",
+        "Q811019",
+        "Q753747",
+        "Q3228056",
+        "Q122640535",
+        "Q130307899",
+        "Q56325381",
+        "Q105086916",
+        "Q97273826",
+        "Q142002545",
+        "Q17634924",
+        "Q5571263",
+        "Q7850251",
+        "Q42417172",
+        "Q3514630",
+        "Q137614810",
+        "Q124833018",
+        "Q31346552",
+        "Q93480302",
+        "Q134652367",
+        "Q130537917",
+        "Q54460889",
+        "Q124709335",
+        "Q128929722",
+        "Q33203638",
+        "Q94652981",
+        "Q39405529",
+        "Q22662590",
+        "Q142122742",
+        "Q141979771",
+        "Q60221488",
+        "Q142066808",
+        "Q99769109",
+        "Q130299248",
+        "Q43369997",
+        "Q4994200",
+        "Q107102278",
+        "Q114000671",
+        "Q109973566",
+        "Q122238495",
+        "Q124639487",
+        "Q179649",
+        "Q120467672",
+        "Q1929001",
+        "Q32064828",
+        "Q94653204",
+        "Q142140126",
+        "Q137785419",
+        "Q48988124",
+        "Q113130845",
+        "Q28134115",
+        "Q8028522",
+        "Q72053488",
+        "Q54444774",
+        "Q900489",
+        "Q3890237",
+        "Q40737347",
+        "Q125153703",
+        "Q104640539",
+        "Q6825995"
+    ],
+    "hand": [
+        {
+            "title": "Mage Knight Board Game",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 4,
+            "durationMinutes": 150,
+            "sources": []
+        },
+        {
+            "title": "Skull",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 6,
+            "durationMinutes": 30,
+            "sources": [
+                "https://zacatrus.es/skull-coloca-apuesta-miente.html"
+            ]
+        },
+        {
+            "title": "One Night Ultimate Werewolf",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 10,
+            "durationMinutes": 10,
+            "sources": [
+                "https://zacatrus.es/one-night-ultimate-werewolf.html"
+            ]
+        },
+        {
+            "title": "Party & Co",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 4,
+            "maxPlayers": 20,
+            "durationMinutes": null,
+            "sources": [
+                "https://zacatrus.es/party-co-extreme-2-0.html"
+            ]
+        },
+        {
+            "title": "Monikers",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 4,
+            "maxPlayers": 12,
+            "durationMinutes": 60,
+            "sources": []
+        },
+        {
+            "title": "Ito",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 14,
+            "durationMinutes": 10,
+            "sources": [
+                "https://zacatrus.es/ito.html"
+            ]
+        },
+        {
+            "title": "So Clover!",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 6,
+            "durationMinutes": 30,
+            "sources": [
+                "https://zacatrus.es/so-clover.html"
+            ]
+        },
+        {
+            "title": "Hedbanz",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 6,
+            "durationMinutes": 15,
+            "sources": []
+        },
+        {
+            "title": "Pie Face",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 4,
+            "durationMinutes": 15,
+            "sources": []
+        },
+        {
+            "title": "Rush Hour",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 1,
+            "durationMinutes": 15,
+            "sources": [
+                "https://zacatrus.es/rush-hour.html"
+            ]
+        },
+        {
+            "title": "Marvel Champions: The Card Game",
+            "titleLanguage": "en",
+            "otherTitles": [
+                {
+                    "languageCode": "es",
+                    "title": "Marvel Champions: El juego de cartas"
+                }
+            ],
+            "minPlayers": 1,
+            "maxPlayers": 4,
+            "durationMinutes": 70,
+            "sources": [
+                "https://zacatrus.es/marvel-champions-el-juego-de-cartas.html",
+                "https://zacatrus.es/luke-cage-hero-pack.html"
+            ]
+        },
+        {
+            "title": "Rising Sun",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 5,
+            "durationMinutes": 120,
+            "sources": [
+                "https://zacatrus.es/rising-sun.html"
+            ]
+        },
+        {
+            "title": "Air, Land & Sea",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 2,
+            "durationMinutes": 20,
+            "sources": []
+        },
+        {
+            "title": "Clank! Legacy: Acquisitions Incorporated",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 4,
+            "durationMinutes": 90,
+            "sources": [
+                "https://zacatrus.es/clank-legacy-acquisitions-incorporated.html"
+            ]
+        },
+        {
+            "title": "Betrayal Legacy",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 5,
+            "durationMinutes": 60,
+            "sources": []
+        },
+        {
+            "title": "Escape Room: The Game",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 3,
+            "maxPlayers": 8,
+            "durationMinutes": 60,
+            "sources": [
+                "https://zacatrus.es/escape-room-the-game.html"
+            ]
+        },
+        {
+            "title": "MicroMacro: Crime City",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 4,
+            "durationMinutes": 30,
+            "sources": [
+                "https://zacatrus.es/micromacro.html"
+            ]
+        },
+        {
+            "title": "Undaunted: Normandy",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 2,
+            "durationMinutes": 55,
+            "sources": [
+                "https://zacatrus.es/undaunted-normandy.html"
+            ]
+        },
+        {
+            "title": "My First Orchard",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 8,
+            "durationMinutes": 15,
+            "sources": []
+        },
+        {
+            "title": "Gobblet Gobblers",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 2,
+            "durationMinutes": 5,
+            "sources": [
+                "https://zacatrus.es/gobblet-gobblers-plastic.html"
+            ]
+        },
+        {
+            "title": "Lords of Hellas",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 4,
+            "durationMinutes": 90,
+            "sources": [
+                "https://zacatrus.es/lords-of-hellas.html"
+            ]
+        },
+        {
+            "title": "Nusfjord",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 5,
+            "durationMinutes": 60,
+            "sources": [
+                "https://zacatrus.es/nusjford.html"
+            ]
+        },
+        {
+            "title": "Champions of Midgard",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 4,
+            "durationMinutes": 75,
+            "sources": []
+        },
+        {
+            "title": "Twilight Inscription",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 8,
+            "durationMinutes": 105,
+            "sources": [
+                "https://zacatrus.es/twilight-inscription.html"
+            ]
+        },
+        {
+            "title": "Tiny Epic Galaxies",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 1,
+            "maxPlayers": 5,
+            "durationMinutes": 30,
+            "sources": []
+        },
+        {
+            "title": "PitchCar",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 8,
+            "durationMinutes": 30,
+            "sources": [
+                "https://zacatrus.es/pitchcar.html"
+            ]
+        },
+        {
+            "title": "Flick 'em Up!",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 10,
+            "durationMinutes": 30,
+            "sources": []
+        },
+        {
+            "title": "Wavelength",
+            "titleLanguage": "en",
+            "otherTitles": [],
+            "minPlayers": 2,
+            "maxPlayers": 12,
+            "durationMinutes": 40,
+            "sources": [
+                "https://zacatrus.es/wavelength.html"
+            ]
+        }
+    ]
+}

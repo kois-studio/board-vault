@@ -31,6 +31,20 @@
         <button appButton type="button" variant="secondary" size="small" (click)="copyAddress()" i18n="Button on the Help page that copies the contact email address">Copy address</button>
     </div>
 
+    <!-- ADR-0015: a rights holder can have a game's image removed; the contact is public before launch (#386). Linked from the footer as /help#game-images. -->
+    <section id="game-images" class="mt-10 scroll-mt-24" aria-labelledby="game-images-heading">
+        <h2 id="game-images-heading" class="text-lg font-semibold" i18n="Heading of the section of the Help page about the box art of games and who owns it">Game images</h2>
+        <p class="mt-2 text-sm leading-6 text-bv-text-muted" i18n="On the Help page, under Game images: where the box art comes from">
+            Box art belongs to each game’s publisher. Board Vault shows a copy only to help you recognise your games. We copy it from the publisher’s own pages or from shops that sell the game, and never make our own versions.
+        </p>
+        <p class="mt-2 text-sm leading-6 text-bv-text-muted" i18n="On the Help page, under Game images: how a rights holder has an image removed; the placeholder is the contact email address">
+            If you hold the rights to an image and want it changed or removed, write to <a class="font-medium text-bv-primary underline" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a> with the game’s name. We remove it within two working days, no questions asked.
+        </p>
+        <p class="mt-2 text-sm leading-6 text-bv-text-muted" i18n="On the Help page, under Game images: credit for the catalogue data; Wikidata is a proper name and CC0 a licence name">
+            Game details such as titles, player counts and playing times come partly from <a class="font-medium text-bv-primary underline" href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, free to use under CC0.
+        </p>
+    </section>
+
     <p class="mt-8 text-sm leading-6 text-bv-text-muted" i18n="At the end of the Help page: where privacy requests and developers go">
         A copy of your data, a correction, or removing it? <a class="font-medium text-bv-primary underline" routerLink="/privacy" fragment="privacy-rights">See Privacy</a>. Developers can also open an issue on <a class="font-medium text-bv-primary underline" href="https://github.com/kois-studio/board-vault/issues" target="_blank" rel="noopener">GitHub</a>.
     </p>

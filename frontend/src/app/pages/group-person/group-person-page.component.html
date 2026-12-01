@@ -112,8 +112,9 @@
                         @for (game of person.games; track game.id) {
                             <li>
                                 <a [routerLink]="['/games', game.id]" class="group block rounded-2xl border border-bv-border bg-bv-surface p-2 shadow-sm transition hover:border-bv-primary">
-                                    <div class="aspect-square overflow-hidden rounded-xl">
-                                        <image-background class="h-full" [src]="game.imageUrl" [alt]="''" />
+                                    <!-- Positioned, not h-full: Safari doesn't give a percentage height inside an aspect-ratio box. -->
+                                    <div class="relative aspect-square overflow-hidden rounded-xl">
+                                        <image-background class="absolute inset-0" [src]="game.imageUrl" [title]="game | gameTitle" [seed]="game.id" [titleLang]="titleLanguage(game)" [alt]="''" />
                                     </div>
                                     <p class="mt-2 truncate px-1 text-sm font-medium group-hover:text-bv-primary" [title]="game | gameTitle" [attr.lang]="titleLanguage(game)">{{ game | gameTitle }}</p>
                                 </a>

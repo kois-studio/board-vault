@@ -1,0 +1,259 @@
+{
+    "about": "Published titles of catalogue games in other languages, where they differ from the titles the game already has (#413). Hand-reviewed; each has the publisher, shop or Wikipedia page it was read from (never BoardGameGeek). Applied with database/scripts/import-local-titles.mjs.",
+    "titles": [
+        {
+            "game": "Connect 4",
+            "languageCode": "es",
+            "title": "Conecta 4",
+            "source": "https://es.wikipedia.org/wiki/Conecta_4"
+        },
+        {
+            "game": "Spot it!",
+            "languageCode": "es",
+            "title": "Dobble",
+            "source": "https://www.elcorteingles.es/juguetes/A10271563-dobble-asmodee/"
+        },
+        {
+            "game": "Battleship",
+            "languageCode": "es",
+            "title": "Hundir la flota",
+            "source": "https://es.wikipedia.org/wiki/Batalla_naval_(juego)"
+        },
+        {
+            "wikidataId": "Q17245",
+            "game": "Clue",
+            "languageCode": "es",
+            "title": "Cluedo",
+            "source": "https://es.wikipedia.org/wiki/Cluedo"
+        },
+        {
+            "game": "Chess",
+            "languageCode": "es",
+            "title": "Ajedrez",
+            "source": "https://es.wikipedia.org/wiki/Ajedrez"
+        },
+        {
+            "wikidataId": "Q135472525",
+            "game": "Welcome to your perfect home",
+            "languageCode": "es",
+            "title": "Welcome hacia el perfecto hogar",
+            "source": "https://juegosdelamesaredonda.com/5964-welcome-hacia-el-perfecto-hogar-8435450254932.html"
+        },
+        {
+            "game": "Dune: Imperium – Uprising",
+            "languageCode": "es",
+            "title": "Dune: Imperium – Insurrección",
+            "source": "https://juegosdelamesaredonda.com/15254-dune-imperium-uprising-castellano-8435407642164.html"
+        },
+        {
+            "wikidataId": "Q7760289",
+            "game": "The Resistance",
+            "languageCode": "es",
+            "title": "La Resistencia",
+            "source": "https://zacatrus.es/la-resistencia.html"
+        },
+        {
+            "wikidataId": "Q783451",
+            "game": "Sherlock Holmes Consulting Detective",
+            "languageCode": "es",
+            "title": "Sherlock Holmes: Detective Asesor",
+            "source": "https://zacatrus.es/sherlock-holmes-detective-asesor.html"
+        },
+        {
+            "wikidataId": "Q258972",
+            "game": "Take 5",
+            "languageCode": "es",
+            "title": "¡Toma 6!",
+            "source": "https://zacatrus.es/toma-6.html"
+        },
+        {
+            "wikidataId": "Q14943693",
+            "game": "The Legends of Andor",
+            "languageCode": "es",
+            "title": "Las Leyendas de Andor",
+            "source": "https://megasur.es/juego-de-mesa-devir-las-leyendas-de-andor-el-frio-eterno__MGS0000019223"
+        },
+        {
+            "wikidataId": "Q29387782",
+            "game": "The Voyages of Marco Polo",
+            "languageCode": "es",
+            "title": "Los viajes de Marco Polo",
+            "source": "https://zacatrus.es/los-viajes-de-marco-polo.html"
+        },
+        {
+            "wikidataId": "Q372134",
+            "game": "The Princes of Florence",
+            "languageCode": "es",
+            "title": "Los Príncipes de Florencia",
+            "source": "https://zacatrus.es/los-principes-de-florencia.html"
+        },
+        {
+            "wikidataId": "Q52991302",
+            "game": "The Quacks of Quedlinburg",
+            "languageCode": "es",
+            "title": "Pócimas y Brebajes",
+            "source": "https://zacatrus.es/pocimas-y-brebajes.html"
+        },
+        {
+            "wikidataId": "Q44504585",
+            "game": "Raiders of the North Sea",
+            "languageCode": "es",
+            "title": "Saqueadores del Mar del Norte",
+            "source": "https://zacatrus.es/saqueadores-del-mar-del-norte.html"
+        },
+        {
+            "wikidataId": "Q117462632",
+            "game": "Wandering Towers",
+            "languageCode": "es",
+            "title": "Las Torres Errantes",
+            "source": "https://zacatrus.es/las-torres-errantes.html"
+        },
+        {
+            "wikidataId": "Q124823334",
+            "game": "Sea Salt & Paper",
+            "languageCode": "es",
+            "title": "Océanos de Papel",
+            "source": "https://zacatrus.es/oceanos-de-papel.html"
+        },
+        {
+            "wikidataId": "Q114822332",
+            "game": "Architects of the West Kingdom",
+            "languageCode": "es",
+            "title": "Arquitectos del Reino del Oeste",
+            "source": "https://zacatrus.es/arquitectos-del-reino-del-oeste.html"
+        },
+        {
+            "wikidataId": "Q1506762",
+            "game": "The Pillars of the Earth",
+            "languageCode": "es",
+            "title": "Los Pilares de la Tierra",
+            "source": "https://zacatrus.es/los-pilares-de-la-tierra-juego-de-tablero.html"
+        },
+        {
+            "wikidataId": "Q1194258",
+            "game": "Lord of the Rings",
+            "languageCode": "es",
+            "title": "El Señor de los Anillos",
+            "source": "https://zacatrus.es/el-se-or-de-los-anillos-2-edicion.html"
+        },
+        {
+            "wikidataId": "Q1219713",
+            "game": "Forbidden Island",
+            "languageCode": "es",
+            "title": "La Isla Prohibida",
+            "source": "https://devir.es/la-isla-prohibida"
+        },
+        {
+            "wikidataId": "Q40205868",
+            "game": "Century: Spice Road",
+            "languageCode": "es",
+            "title": "Century: La Ruta de las Especias",
+            "source": "https://dungeonmarvels.com/century-la-ruta-de-las-especias-65526.html"
+        },
+        {
+            "wikidataId": "Q38218820",
+            "game": "Tzolk'in: The Mayan Calendar",
+            "languageCode": "es",
+            "title": "Tzolk'in: El Calendario Maya",
+            "source": "https://juegosdelamesaredonda.com/5741-tzolkin-el-calendario-maya-castellano-8436017226331.html"
+        },
+        {
+            "wikidataId": "Q97384632",
+            "game": "Hedgehog Roll",
+            "languageCode": "es",
+            "title": "Erizos a Rodar",
+            "source": "https://zacatrus.es/erizos-a-rodar.html"
+        },
+        {
+            "wikidataId": "Q135472914",
+            "game": "Libertalia: Winds of Galecrest",
+            "languageCode": "es",
+            "title": "Libertalia: Vientos de Galecrest",
+            "source": "https://dungeonmarvels.com/libertalia-vientos-de-galecrest-64705.html"
+        },
+        {
+            "wikidataId": "Q100803857",
+            "game": "Concept Kids: Animals",
+            "languageCode": "es",
+            "title": "Concept Kids: Animales",
+            "source": "https://cdn.svc.asmodee.net/production-asmodeees/uploads/2023/06/CKA-SP01_RULES.pdf"
+        },
+        {
+            "wikidataId": "Q130308016",
+            "game": "Agricola: All Creatures Big and Small",
+            "languageCode": "es",
+            "title": "Agricola: Animales en la granja",
+            "source": "https://zacatrus.es/agricola-animales-en-la-granja-2-jugadores.html"
+        },
+        {
+            "wikidataId": "Q839962",
+            "game": "Catan Card Game",
+            "languageCode": "es",
+            "title": "Catan: El juego de cartas",
+            "source": "https://zacatrus.es/catan-el-juego-de-cartas.html"
+        },
+        {
+            "wikidataId": "Q913720",
+            "game": "War of the Ring",
+            "languageCode": "es",
+            "title": "La guerra del anillo",
+            "source": "https://zacatrus.es/la-guerra-del-anillo.html"
+        },
+        {
+            "wikidataId": "Q831656",
+            "game": "Betrayal at House on the Hill",
+            "languageCode": "es",
+            "title": "Betrayal: Traición en la casa de la colina",
+            "source": "https://juegosdelamesaredonda.com/12562-betrayal-traicion-en-la-casa-de-la-colina-tercera-edicion-5010993929368.html"
+        },
+        {
+            "wikidataId": "Q1544528",
+            "game": "Around the World in 80 Days",
+            "languageCode": "es",
+            "title": "La vuelta al mundo en 80 días",
+            "source": "https://zacatrus.es/la-vuelta-al-mundo-en-80-dias.html"
+        },
+        {
+            "wikidataId": "Q1777758",
+            "game": "Hey, That's My Fish!",
+            "languageCode": "es",
+            "title": "¡Pingüinos!",
+            "source": "https://zacatrus.es/pinguinos-2023.html"
+        },
+        {
+            "wikidataId": "Q5038135",
+            "game": "Carcassonne: Hunters and Gatherers",
+            "languageCode": "es",
+            "title": "Carcassonne: Cazadores y Recolectores",
+            "source": "https://juegosdelamesaredonda.com/10235-carcassonne-cazadores-y-recolectores-nueva-edicion-8436589621206.html"
+        },
+        {
+            "wikidataId": "Q20782113",
+            "game": "Caverna: The Cave Farmers",
+            "languageCode": "es",
+            "title": "Caverna: Los Granjeros Trogloditas",
+            "source": "https://zacatrus.es/caverna-los-granjeros-trogloditas.html"
+        },
+        {
+            "wikidataId": "Q28547200",
+            "game": "Imhotep: Builder of Egypt",
+            "languageCode": "es",
+            "title": "Imhotep: El constructor de Egipto",
+            "source": "https://zacatrus.es/imhotep-el-constructor-de-egipto.html"
+        },
+        {
+            "wikidataId": "Q60977412",
+            "game": "Mice and Mystics",
+            "languageCode": "es",
+            "title": "Mice and Mystics: De ratones y magia",
+            "source": "https://juegosdelamesaredonda.com/16818-mice-and-mystics-de-ratones-y-magia-tercera-edicion-revisada-8437013454049.html"
+        },
+        {
+            "wikidataId": "Q111181282",
+            "game": "Unmatched: Battle of Legends, Volume One",
+            "languageCode": "es",
+            "title": "Unmatched: Battle of Legends - Volumen 1",
+            "source": "https://dungeonmarvels.com/unmatched-battle-of-legends-volumen-1-46551.html"
+        }
+    ]
+}
