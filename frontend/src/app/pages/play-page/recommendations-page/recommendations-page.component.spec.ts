@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
@@ -303,6 +304,21 @@ describe('RecommendationsPageComponent when the group people cannot be loaded', 
         expect(component.selectedAttendeeIds()).toEqual([1, 2])
         await afterReloadDelay()
         expect(api.getRecommendations).toHaveBeenCalledWith(expect.objectContaining({ groupId: 7, attendeeIds: [1, 2] }))
+    })
+
+    it('asks to wait, not to check the connection, when Board Vault refuses suggestions for coming too fast (#384)', async () => {
+        const { fixture, component, api } = setup(of({ people: [] }))
+        api.getRecommendations.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 429, statusText: 'Too Many Requests' })))
+        fixture.detectChanges()
+        await afterReloadDelay()
+
+        expect(component.errorMessage()).toContain('Wait a little')
+        expect(component.errorMessage()).not.toContain('connection')
+
+        api.getRecommendations.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })))
+        await component.loadRecommendations()
+
+        expect(component.errorMessage()).toContain('Check your connection')
     })
 
     it('takes the message away as soon as another group is chosen, while its people load', async () => {

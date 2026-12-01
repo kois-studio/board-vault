@@ -22,6 +22,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { RequestLocale } from '../../../common/decorators/request-locale.decorator.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { GroupPeopleFeatureGuard } from '../../../common/guards/group-people-feature.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { GameCompleteDto } from '../../../common/types/game.type.js'
 import {
     CreateGroupPersonBody,
@@ -92,7 +94,9 @@ export class GroupPeopleController {
         return { takeovers: await this.groupPeopleService.getTakeovers(request.user.userId, groupId) }
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('groups/:groupId/people')
+    @RateLimit(RATE_LIMITS.addGroupPerson)
     @ApiOperation({ summary: 'Create a placeholder person in a group' })
     @ApiResponse({ status: 201, type: GroupPersonDto })
     createPerson(
@@ -103,7 +107,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.create(request.user.userId, groupId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch('groups/:groupId/people/:personId')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Update or archive a group person' })
     @ApiResponse({ status: 200, type: GroupPersonDto })
     @ApiResponse({
@@ -119,7 +125,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.update(request.user.userId, groupId, personId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('groups/:groupId/people/:personId/takeover/undo')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @HttpCode(200)
     @ApiOperation({ summary: 'Undo a takeover: give the person back as it was, within 30 days (ADR-0027)' })
     @ApiResponse({ status: 200, type: UndoGroupPersonTakeoverResponseDto })
@@ -132,7 +140,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.undoTakeover(request.user.userId, groupId, personId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('groups/:groupId/people/:personId/claim')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Take over a person without an account as the authenticated account ("this is me", #278)' })
     claimPerson(
         @Req() request: { user: { userId: number } },
@@ -143,7 +153,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.claim(request.user.userId, groupId, personId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('groups/:groupId/people/join')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Join a group as a new linked group person' })
     @ApiResponse({ status: 201, type: GroupPersonDto })
     joinAsNewPerson(@Req() request: { user: { userId: number } }, @Param('groupId', ParseIntPipe) groupId: number) {
@@ -161,7 +173,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.getOwnership(request.user.userId, groupId, personId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put('groups/:groupId/people/:personId/ownership')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Set a group-person game ownership assertion' })
     @ApiResponse({ status: 200, description: 'Ownership assertion saved' })
     updateOwnership(
@@ -184,7 +198,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.getPreferences(request.user.userId, groupId, personId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put('groups/:groupId/people/:personId/preferences')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Set a group-person game preference' })
     @ApiResponse({ status: 200, description: 'Preference saved' })
     updatePreference(
@@ -196,7 +212,9 @@ export class GroupPeopleController {
         return this.groupPeopleService.updatePreference(request.user.userId, groupId, personId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Delete('groups/:groupId/people/:personId/preferences/:gameId')
+    @RateLimit(RATE_LIMITS.editGroupPeople)
     @ApiOperation({ summary: 'Remove a group-person game preference' })
     @ApiResponse({ status: 200, description: 'Preference removed' })
     deletePreference(

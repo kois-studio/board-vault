@@ -148,6 +148,47 @@ Only public values may go there. The API base URL is fixed per build in
 - If a secret lands in Git, an issue, a PR, or a chat, tell David so it can be
   rotated.
 
+## Firewall
+
+Floods from many addresses, or anonymous ones, are for Vercel's firewall: they
+are turned away before they reach the API, Turso or Redis, and blocked
+requests are not billed (#384). Everything below is on the free Hobby plan;
+paid add-ons are out of scope. The API's own limits are in
+[api.md](api.md#rate-limits).
+
+- **Always on:** Vercel's DDoS mitigation, at no cost.
+- **Live on the API project (`board-vault-back`) since 2026-12-01:** one
+  rate-limit rule, "API rate limit per IP", the one Hobby allows. Path starts
+  with `/`; key: IP address; fixed window of 60 seconds; 600 requests;
+  action: rate limit (`429`). That is ten a second from one address, above
+  what a whole club on one Wi-Fi sends. Hobby includes 1,000,000 allowed
+  requests a month for rate-limit rules; check the Firewall usage page if
+  traffic grows.
+- **Managing it (David):** the Vercel CLI or the dashboard (Firewall,
+  Configure). Changes are staged as a draft and take effect when published,
+  without a redeploy. To check what is live, and to recreate the rule if it
+  is ever lost:
+  ```shell
+  vercel firewall status --project board-vault-back
+  vercel firewall rules list --project board-vault-back
+  vercel firewall rules add "API rate limit per IP" --project board-vault-back \
+    --condition '{"type":"path","op":"pre","value":"/"}' --action rate_limit \
+    --rate-limit-keys ip --rate-limit-requests 600 --rate-limit-window 60 --yes
+  vercel firewall diff --project board-vault-back
+  vercel firewall publish --project board-vault-back --yes
+  ```
+- **Not on the API:** Attack Mode and any `challenge` rule. The app calls
+  the API from scripts, which can't pass a challenge, so every request would
+  fail. On the frontend project (`board-vault-front`) Attack Mode is fine
+  during an attack.
+- **Blocking an address:** the project's IP blocking (`vercel firewall
+  ip-blocks`, or Firewall, IP Blocking in the dashboard) or a `deny` custom
+  rule; publish afterwards. Keep `/internal/daily-maintenance` out of any `deny`
+  rule: Vercel Cron calls it.
+- **Not on Hobby:** rules keyed on anything but the IP (such as the
+  `Authorization` header), token-bucket limits, and persistent actions.
+  Per-account limits are the API's job.
+
 ## Monitoring
 
 - **Uptime:** the [`uptime.yml`](../.github/workflows/uptime.yml) workflow
@@ -161,7 +202,8 @@ Only public values may go there. The API base URL is fixed per build in
   duration, and account id; `provider.timeout` marks a slow provider and
   `database.retry` a read retried after a database timeout. Each Redis request
   writes `cache.request.completed` with its `operation` (`get`, `set`,
-  `increment` for rate limits, `ping` for `/health/ready`, …), `durationMs`, and
+  `increment` for rate limits, `ping` for `/health/ready` (at most once every
+  10 seconds per instance), …), `durationMs`, and
   `firstOnInstance`, true for an instance's first request, which also opens
   the connection; `cache.request.failed` adds `errorName` (`TimeoutError` past
   the 250 ms limit) and turns the cache and rate limits off on that instance

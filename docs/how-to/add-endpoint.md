@@ -26,9 +26,12 @@ Example: `GET /collection/users/:userId/stats` for the signed-in user.
    `@UseGuards(AuthGuard)`. Add the guard that authorizes the target:
    `UserOwnershipGuard` for `:userId`, `UserInGroupGuard` or `GroupOwnerGuard`
    for `:groupId`, `AdminGuard` for admin data. Take the acting account from
-   `request.user.userId`, never from the body. Add `RateLimitGuard` and
-   `@RateLimit(limit, seconds)` if the route sends email or creates shared
-   records.
+   `request.user.userId`, never from the body. A write needs a rate-limit
+   decision, or the `rate-limited routes` test fails: add `RateLimitGuard` and
+   `@RateLimit(RATE_LIMITS.<budget>)` (reuse a bucket when the route does the
+   same thing as others) if it creates rows, tells other people, or costs
+   more than a read; otherwise give the test a one-line reason. See
+   [api.md](../api.md#rate-limits).
 6. **Test it.** A controller spec with `Test.createTestingModule` and
    `overrideGuard(...)` (see `profile.controller.spec.ts`) for validation, plus
    a service spec for the rules. Cover: unauthorized caller, malformed input,

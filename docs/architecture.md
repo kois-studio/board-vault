@@ -95,7 +95,8 @@ screen of the app. New routes usually belong in a `features` module.
 | `UserInGroupGuard` | The caller must be a member of `:groupId`, otherwise 403. A failed membership lookup (a database timeout or error) is rethrown, so it answers 503 `DATABASE_TIMEOUT` (or 500), never 403 (#245). |
 | `GroupOwnerGuard` | The caller must own `:groupId`. |
 | `GroupPeopleFeatureGuard` | 404 when `BOARD_VAULT_GROUP_PEOPLE_ENABLED=false`. |
-| `RateLimitGuard` | `@RateLimit(limit, seconds)` per endpoint and account (or IP when anonymous). Used on invitation and game-proposal creation, and on shelf changes (they notify the person's groups). Fails open without Redis. |
+| `RateLimitGuard` | `@RateLimit(...)` per account (or IP when anonymous), for one route or a bucket of routes that share a budget; the budgets are in `common/guards/rate-limits.ts`. Every signed-in write has one or a recorded reason not to ([api.md](api.md#rate-limits)). Answers 429 with `Retry-After`. Fails open without Redis. |
+| `WriteCeilingGuard` | Global (`APP_GUARD`), so it runs before the others: at most 1,000 signed-in writes an hour and 5,000 a day per account, whatever the route. Leaves out reads, anonymous requests, administration routes and `@NoWriteCeiling()` (page views). Fails open without Redis. |
 
 List `AuthGuard` first; the others read `request.user`.
 
