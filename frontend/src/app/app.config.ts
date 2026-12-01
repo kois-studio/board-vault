@@ -1,6 +1,13 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http'
 import { ApplicationConfig, ErrorHandler, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core'
-import { provideRouter, RouteReuseStrategy, Router, withNavigationErrorHandler, withPreloading } from '@angular/router'
+import {
+    provideRouter,
+    RouteReuseStrategy,
+    Router,
+    withInMemoryScrolling,
+    withNavigationErrorHandler,
+    withPreloading,
+} from '@angular/router'
 import { routes } from './app.routes'
 import { listenForProblems, ProblemErrorHandler } from './core/errors/problem-error-handler'
 import { authInterceptor } from './core/interceptors/auth.interceptor'
@@ -18,7 +25,13 @@ export const appConfig: ApplicationConfig = {
         provideZoneChangeDetection({ eventCoalescing: true }),
         // The sections' pages load ahead once you are signed in and the browser is idle (#264). A page whose code a
         // deploy removed loads in full, bringing the new build (#354).
-        provideRouter(routes, withPreloading(SectionPreloadingStrategy), withNavigationErrorHandler(reloadOnChunkFailure)),
+        // anchorScrolling: a link with a fragment (/help#game-images, /privacy#privacy-rights) lands on that section.
+        provideRouter(
+            routes,
+            withPreloading(SectionPreloadingStrategy),
+            withNavigationErrorHandler(reloadOnChunkFailure),
+            withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+        ),
         { provide: RouteReuseStrategy, useClass: RemountOnParamChangeStrategy },
         // resilienceInterceptor first: its time limit covers fetching the token, and its one retry goes through the others again.
         // rateLimitInterceptor turns a 429 into one calm "slow down" toast (#384).

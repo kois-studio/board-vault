@@ -652,6 +652,15 @@
         <source>Saving…</source>
       </segment>
     </unit>
+    <unit id="1315260067632735920">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images: how a rights holder has an image removed; the placeholder is the contact email address</note>
+      </notes>
+      <segment>
+        <source> If you hold the rights to an image and want it changed or removed, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; [href]=&quot;&apos;mailto:&apos; + contactEmail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> with the game’s name. We remove it within two working days, no questions asked. </source>
+      </segment>
+    </unit>
     <unit id="1316194950149848003">
       <notes>
         <note category="location">src/app/app.component.ts</note>
@@ -2623,6 +2632,16 @@
       </notes>
       <segment>
         <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
+      </segment>
+    </unit>
+    <unit id="2383952584815361150">
+      <notes>
+        <note category="location">src/app/layout/footer/footer.component.html</note>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Footer link to the part of the Help page about the box art of games and who owns it</note>
+      </notes>
+      <segment>
+        <source>Game images</source>
       </segment>
     </unit>
     <unit id="238649539848159335">
@@ -8294,6 +8313,15 @@
         <source>Last: <ph id="0" equiv="date" disp="date"/></source>
       </segment>
     </unit>
+    <unit id="5079177210719281446">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images: where the box art comes from</note>
+      </notes>
+      <segment>
+        <source> Box art belongs to each game’s publisher. Board Vault shows a copy only to help you recognise your games. We copy it from the publisher’s own pages or from shops that sell the game, and never make our own versions. </source>
+      </segment>
+    </unit>
     <unit id="5080087328793619996">
       <notes>
         <note category="location">src/app/app.component.ts</note>
@@ -12576,6 +12604,15 @@
       </notes>
       <segment>
         <source>Games</source>
+      </segment>
+    </unit>
+    <unit id="7198704265253162643">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images: credit for the catalogue data; Wikidata is a proper name and CC0 a licence name</note>
+      </notes>
+      <segment>
+        <source> Game details such as titles, player counts and playing times come partly from <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, free to use under CC0. </source>
       </segment>
     </unit>
     <unit id="7207149888715584322">

@@ -57,6 +57,16 @@ describe('HelpPageComponent (#377)', () => {
         expect(question.body).toBeNull()
     })
 
+    it('tells rights holders how to have a game image removed, and credits Wikidata (#386)', async () => {
+        const { element } = await setup(null)
+        const section = element.querySelector('section#game-images') as HTMLElement
+
+        expect(section.querySelector('h2')?.textContent).toBe('Game images')
+        expect(section.querySelector('a[href="mailto:contact@kois.app"]')?.textContent).toBe('contact@kois.app')
+        expect(section.textContent).toContain('within two working days')
+        expect(section.querySelector('a[href="https://www.wikidata.org"]')?.textContent).toBe('Wikidata')
+    })
+
     it('shows the address and copies it, saying so when the browser refuses', async () => {
         const { element, toast } = await setup(null)
         const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'))
