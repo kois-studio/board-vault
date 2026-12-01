@@ -75,18 +75,44 @@ function wordNotification(notification: NotificationType, context: NotificationC
             return typeof data['gameTitle'] === 'string' ? $localize`Your game proposal "${data['gameTitle']}:title:" was approved!` : null
         case 'game_proposal_submitted':
             return typeof data['gameTitle'] === 'string' ? $localize`New game proposal: "${data['gameTitle']}:title:"` : null
-        case 'game_proposal_rejected':
-            return typeof data['gameTitle'] === 'string' && typeof data['reviewNotes'] === 'string'
-                ? $localize`Your game proposal "${data['gameTitle']}:title:" was rejected: ${data['reviewNotes']}:reason:`
-                : null
+        case 'game_proposal_rejected': {
+            if (typeof data['gameTitle'] !== 'string' || typeof data['reviewNotes'] !== 'string') return null
+            const sentence = $localize`Your game proposal "${data['gameTitle']}:title:" was rejected: ${data['reviewNotes']}:reason:`
+            // It waited for review on your shelf or wishlist, and left it (#385).
+            const left = placeSentence(data['addTo'], 'left')
+            return left ? `${withFullStop(sentence)} ${left}` : sentence
+        }
         case 'game_proposal_duplicate': {
             if (typeof data['gameTitle'] !== 'string' || typeof data['duplicateOfTitle'] !== 'string') return null
             const sentence = $localize`Your game proposal "${data['gameTitle']}:title:" is already in Board Vault as "${data['duplicateOfTitle']}:existingTitle:".`
-            return typeof data['reviewNotes'] === 'string' && data['reviewNotes'] ? `${sentence} ${data['reviewNotes']}` : sentence
+            // Its shelf or wishlist entry moved to the game already there (#385).
+            const parts = [sentence, placeSentence(data['placedOn'], 'moved'), data['reviewNotes']]
+            return parts.filter((part): part is string => typeof part === 'string' && part !== '').join(' ')
         }
         default:
             return null
     }
+}
+
+/** Where a reviewed proposal's entry is now (#385): moved to the game already there, or left after a rejection. */
+function placeSentence(place: unknown, change: 'moved' | 'left'): string | null {
+    if (change === 'moved') {
+        if (place === 'shelf')
+            return $localize`:Notification, after the sentence saying your proposed game is already in Board Vault:It’s on your shelf now.`
+        if (place === 'wishlist')
+            return $localize`:Notification, after the sentence saying your proposed game is already in Board Vault:It’s on your wishlist now.`
+        return null
+    }
+    if (place === 'shelf')
+        return $localize`:Notification, after the sentence saying your game proposal was rejected and why:It’s no longer on your shelf.`
+    if (place === 'wishlist')
+        return $localize`:Notification, after the sentence saying your game proposal was rejected and why:It’s no longer on your wishlist.`
+    return null
+}
+
+/** A sentence another one follows, ended with a full stop when it has no ending of its own (an admin's reason). */
+function withFullStop(sentence: string): string {
+    return /[.!?…。！？]$/u.test(sentence) ? sentence : `${sentence}.`
 }
 
 function ownChange(change: string, actor: string, game: string, group: string): string | null {

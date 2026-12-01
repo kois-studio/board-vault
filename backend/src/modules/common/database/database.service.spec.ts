@@ -378,7 +378,11 @@ describe('DatabaseService logging', () => {
     it('saves a proposal and notifies every other active admin in one transaction', async () => {
         const service = new DatabaseService({} as ConfigService)
         const transaction = {
-            execute: vi.fn().mockResolvedValueOnce({ lastInsertRowid: 31 }).mockResolvedValueOnce({ rowsAffected: 2 }),
+            execute: vi
+                .fn()
+                .mockResolvedValueOnce({ rows: [{ pending: 19 }] })
+                .mockResolvedValueOnce({ lastInsertRowid: 31 })
+                .mockResolvedValueOnce({ rowsAffected: 2 }),
             commit: vi.fn().mockResolvedValue(undefined),
             rollback: vi.fn().mockResolvedValue(undefined),
             close: vi.fn(),
@@ -395,6 +399,7 @@ describe('DatabaseService logging', () => {
                 titleLanguage: 'en',
                 otherTitles: [],
                 addTo: 'shelf',
+                pendingLimit: 20,
                 adminNotification: {
                     type: 'game_proposal_submitted',
                     message: 'New game proposal: "Azul"',
@@ -403,18 +408,53 @@ describe('DatabaseService logging', () => {
             }),
         ).resolves.toEqual({ proposalId: 31 })
 
-        expect(transaction.execute.mock.calls[0]![0].args).toEqual([5, 'Azul', null, null, null, null, null, null, 'shelf', 'en', null])
-        expect(transaction.execute.mock.calls[1]![0]).toEqual({
+        expect(transaction.execute.mock.calls[0]![0]).toEqual({ sql: expect.stringContaining("status = 'pending'"), args: [5] })
+        expect(transaction.execute.mock.calls[1]![0].args).toEqual([5, 'Azul', null, null, null, null, null, null, 'shelf', 'en', null])
+        expect(transaction.execute.mock.calls[2]![0]).toEqual({
             sql: expect.stringContaining('WHERE isAdmin = 1 AND isDeleted = 0 AND id != ?'),
             args: ['game_proposal_submitted', 'New game proposal: "Azul"', '{"gameTitle":"Azul","submittedBy":5,"proposalId":31}', 5],
         })
         expect(transaction.commit).toHaveBeenCalledTimes(1)
     })
 
+    it('refuses a proposal past the pending limit, inside the transaction, and writes nothing (#385)', async () => {
+        const service = new DatabaseService({} as ConfigService)
+        const transaction = {
+            execute: vi.fn().mockResolvedValueOnce({ rows: [{ pending: 20 }] }),
+            commit: vi.fn().mockResolvedValue(undefined),
+            rollback: vi.fn().mockResolvedValue(undefined),
+            close: vi.fn(),
+        }
+
+        ;(service as unknown as { tursoClient: { transaction: Mock } }).tursoClient = {
+            transaction: vi.fn().mockResolvedValue(transaction),
+        }
+
+        await expect(
+            service.games.createGameProposal({
+                submittedBy: 5,
+                title: 'Azul',
+                titleLanguage: 'en',
+                otherTitles: [],
+                addTo: 'shelf',
+                pendingLimit: 20,
+                adminNotification: { type: 'game_proposal_submitted', message: 'New game proposal: "Azul"', data: {} },
+            }),
+        ).rejects.toMatchObject({ response: { statusCode: 409, code: 'TOO_MANY_PENDING_PROPOSALS', context: { pendingLimit: 20 } } })
+
+        expect(transaction.execute).toHaveBeenCalledTimes(1)
+        expect(transaction.rollback).toHaveBeenCalledTimes(1)
+        expect(transaction.commit).not.toHaveBeenCalled()
+    })
+
     it('rejects a game proposal and its notification in one transaction', async () => {
         const service = new DatabaseService({} as ConfigService)
         const transaction = {
-            execute: vi.fn().mockResolvedValueOnce({ rowsAffected: 1 }).mockResolvedValueOnce({ rowsAffected: 1 }),
+            execute: vi
+                .fn()
+                .mockResolvedValueOnce({ rows: [{ submittedBy: 4, addTo: 'shelf' }] })
+                .mockResolvedValueOnce({ rowsAffected: 1 })
+                .mockResolvedValueOnce({ rowsAffected: 1 }),
             commit: vi.fn().mockResolvedValue(undefined),
             rollback: vi.fn().mockResolvedValue(undefined),
             close: vi.fn(),
@@ -430,23 +470,25 @@ describe('DatabaseService logging', () => {
                 status: 'rejected',
                 reviewerId: 7,
                 reviewNotes: 'Already present',
-                notification: {
+                notification: () => ({
                     accountId: 4,
                     type: 'game_proposal_rejected',
                     message: 'Your proposal was rejected',
                     data: { gameTitle: 'Catan', proposalId: 12, reviewNotes: 'Already present' },
-                },
+                }),
             }),
-        ).resolves.toBeUndefined()
+        ).resolves.toEqual({ placedOn: null, addedToShelfOf: null })
 
         expect(transaction.execute).toHaveBeenNthCalledWith(
-            1,
+            2,
             expect.objectContaining({ sql: expect.stringContaining("status = 'pending'"), args: ['rejected', 7, 'Already present', 12] }),
         )
+        // A rejection only closes the proposal: its shelf entry was the proposal itself (#385).
         expect(transaction.execute).toHaveBeenNthCalledWith(
-            2,
+            3,
             expect.objectContaining({ sql: expect.stringContaining('INSERT INTO Notification') }),
         )
+        expect(transaction.execute).toHaveBeenCalledTimes(3)
         expect(transaction.commit).toHaveBeenCalledTimes(1)
         expect(transaction.rollback).not.toHaveBeenCalled()
         expect(transaction.close).toHaveBeenCalledTimes(1)
@@ -455,7 +497,11 @@ describe('DatabaseService logging', () => {
     it('rolls back proposal rejection when notification persistence fails', async () => {
         const service = new DatabaseService({} as ConfigService)
         const transaction = {
-            execute: vi.fn().mockResolvedValueOnce({ rowsAffected: 1 }).mockRejectedValueOnce(new Error('notification write failed')),
+            execute: vi
+                .fn()
+                .mockResolvedValueOnce({ rows: [{ submittedBy: 4, addTo: null }] })
+                .mockResolvedValueOnce({ rowsAffected: 1 })
+                .mockRejectedValueOnce(new Error('notification write failed')),
             commit: vi.fn().mockResolvedValue(undefined),
             rollback: vi.fn().mockResolvedValue(undefined),
             close: vi.fn(),
@@ -471,12 +517,12 @@ describe('DatabaseService logging', () => {
                 status: 'rejected',
                 reviewerId: 7,
                 reviewNotes: 'Already present',
-                notification: {
+                notification: () => ({
                     accountId: 4,
                     type: 'game_proposal_rejected',
                     message: 'Your proposal was rejected',
                     data: { gameTitle: 'Catan', proposalId: 12, reviewNotes: 'Already present' },
-                },
+                }),
             }),
         ).rejects.toThrow('notification write failed')
 

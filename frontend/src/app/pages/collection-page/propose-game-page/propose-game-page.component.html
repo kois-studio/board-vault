@@ -22,15 +22,15 @@
                 <ol class="mt-4 space-y-4">
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bv-primary-soft text-sm font-semibold text-bv-on-primary-soft" aria-hidden="true">1</span>
-                        <span class="text-sm text-bv-text-muted" i18n="First step beside the game proposal form">We find the exact game and add it to the catalogue.</span>
+                        <span class="text-sm text-bv-text-muted" i18n="First step beside the game proposal form">It goes on your shelf or wishlist at once, as you choose, marked waiting for review. Only you see it there.</span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bv-primary-soft text-sm font-semibold text-bv-on-primary-soft" aria-hidden="true">2</span>
-                        <span class="text-sm text-bv-text-muted" i18n="Second step beside the game proposal form">You get a notification when it’s ready.</span>
+                        <span class="text-sm text-bv-text-muted" i18n="Second step beside the game proposal form">We find the exact game and add it to the catalogue.</span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bv-primary-soft text-sm font-semibold text-bv-on-primary-soft" aria-hidden="true">3</span>
-                        <span class="text-sm text-bv-text-muted" i18n="Third step beside the game proposal form">It goes on your shelf or wishlist, as you chose in the form.</span>
+                        <span class="text-sm text-bv-text-muted" i18n="Third step beside the game proposal form">You get a notification when it’s reviewed, and it stays where you put it.</span>
                     </li>
                 </ol>
             </aside>
@@ -47,10 +47,10 @@
                 <p class="max-w-md text-lg text-bv-text-muted" role="status">
                     @switch (addTo()) {
                         @case ('shelf') {
-                            <ng-container i18n="After sending a game proposal for a game you own">We’ll add it to Board Vault and let you know when it’s ready. It will be on your shelf.</ng-container>
+                            <ng-container i18n="After sending a game proposal for a game you own">It’s on your shelf now, waiting for review. We’ll let you know when it’s in Board Vault.</ng-container>
                         }
                         @case ('wishlist') {
-                            <ng-container i18n="After sending a game proposal for a game you want">We’ll add it to Board Vault and let you know when it’s ready. It will be on your wishlist.</ng-container>
+                            <ng-container i18n="After sending a game proposal for a game you want">It’s on your wishlist now, waiting for review. We’ll let you know when it’s in Board Vault.</ng-container>
                         }
                         @default {
                             <ng-container i18n="After sending a game proposal for a game you neither own nor want">We’ll add it to Board Vault and let you know when it’s ready.</ng-container>

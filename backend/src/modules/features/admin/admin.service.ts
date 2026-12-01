@@ -45,6 +45,9 @@ const ADMIN_OVERVIEW_CACHE_KEY = 'admin:overview'
 const toCents = (euros: number | null | undefined): number | null =>
     euros === null || euros === undefined ? null : Math.round(euros * 100)
 
+/** A sentence another one follows, ended with a full stop when it has no ending of its own (an admin's reason). */
+const withFullStop = (sentence: string): string => (/[.!?…]$/u.test(sentence) ? sentence : `${sentence}.`)
+
 @Injectable()
 export class AdminService {
     private readonly LOGGER = new Logger(AdminService.name)
@@ -561,21 +564,26 @@ export class AdminService {
     async rejectGameProposal(proposalId: number, reviewerId: number, rejectionData: RejectGameProposalBody): Promise<{ success: boolean }> {
         const proposal = await this.gameProposalService.getGameProposalById(proposalId)
 
+        const rejected = `Your game proposal "${proposal.title}" was rejected: ${rejectionData.reviewNotes}`
+
+        // Closing it takes it off the proposer's shelf or wishlist, where it waited for review (#385).
         await this.databaseService.games.closeGameProposalAtomically({
             proposalId,
             status: 'rejected',
             reviewerId,
             reviewNotes: rejectionData.reviewNotes,
-            notification: {
+            notification: () => ({
                 accountId: proposal.submittedBy,
                 type: NotificationTypeEnum.GAME_PROPOSAL_REJECTED,
-                message: `Your game proposal "${proposal.title}" was rejected: ${rejectionData.reviewNotes}`,
+                message: proposal.addTo ? `${withFullStop(rejected)} It is no longer on your ${proposal.addTo}.` : rejected,
                 data: {
                     gameTitle: proposal.title,
                     proposalId: proposal.id,
                     reviewNotes: rejectionData.reviewNotes,
+                    // Where it waited, so the app can say it is no longer there.
+                    ...(proposal.addTo ? { addTo: proposal.addTo } : {}),
                 },
-            },
+            }),
         })
 
         await this.cacheService.deleteOne(cacheKeys.proposalStats(proposal.submittedBy))
@@ -597,26 +605,41 @@ export class AdminService {
         const duplicateOfTitle = String(duplicate.rows[0]?.['title'] ?? '') || 'a game in the catalogue'
         const reviewNotes = body.reviewNotes?.trim() || null
 
-        await this.databaseService.games.closeGameProposalAtomically({
+        // The proposal's shelf or wishlist entry moves to the existing game (#385).
+        const { addedToShelfOf } = await this.databaseService.games.closeGameProposalAtomically({
             proposalId,
             status: 'duplicate',
             reviewerId,
             reviewNotes,
-            notification: {
+            duplicateOfGameId: body.duplicateOfGameId,
+            notification: placedOn => ({
                 accountId: proposal.submittedBy,
                 type: NotificationTypeEnum.GAME_PROPOSAL_DUPLICATE,
-                message: `Your game proposal "${proposal.title}" is already in Board Vault as "${duplicateOfTitle}".${reviewNotes ? ` ${reviewNotes}` : ''}`,
+                message: [
+                    `Your game proposal "${proposal.title}" is already in Board Vault as "${duplicateOfTitle}".`,
+                    placedOn ? `It is on your ${placedOn} now.` : null,
+                    reviewNotes,
+                ]
+                    .filter(Boolean)
+                    .join(' '),
                 data: {
                     gameTitle: proposal.title,
                     proposalId: proposal.id,
                     duplicateOfGameId: body.duplicateOfGameId,
                     duplicateOfTitle,
+                    ...(placedOn ? { placedOn } : {}),
                     ...(reviewNotes ? { reviewNotes } : {}),
                 },
-            },
+            }),
         })
 
-        await this.cacheService.deleteOne(cacheKeys.proposalStats(proposal.submittedBy))
+        await Promise.all([
+            this.cacheService.deleteOne(cacheKeys.proposalStats(proposal.submittedBy)),
+            // The existing game may have gone onto the proposer's shelf or wishlist.
+            this.cacheService.deleteOne(cacheKeys.collectionActivity(proposal.submittedBy)),
+        ])
+        // The proposer's groups hear about a game that went onto their shelf, as on approval.
+        if (addedToShelfOf) await this.activityNotifier.shelfChanged(addedToShelfOf, { added: [body.duplicateOfGameId] })
 
         return { success: true }
     }

@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 
 import { containsPattern, LIKE_ESCAPE } from '../like-pattern.js'
 import { resolvedTitleSql } from '../resolved-title.js'
@@ -218,17 +218,29 @@ export class GameQueries {
         }
     }
 
-    /** Rejects a pending proposal or marks it as a duplicate, and tells the proposer, in one transaction. */
+    /**
+     * Rejects a pending proposal or marks it as a duplicate, and tells the proposer, in one transaction.
+     *
+     * A pending proposal with `addTo` is on its proposer's shelf or wishlist, waiting for review (#385). A rejection
+     * takes it off by closing it. A duplicate moves it to the existing game (`duplicateOfGameId`): onto the shelf, or
+     * onto the wishlist unless the game is already on the shelf. `notification` is built once that is known.
+     */
     async closeGameProposalAtomically(input: {
         proposalId: number
         status: 'rejected' | 'duplicate'
         reviewerId: number
         reviewNotes: string | null
-        notification: CreateNotificationBody
-    }): Promise<void> {
+        /** For a duplicate: the catalogue game the proposal's shelf or wishlist entry moves to. */
+        duplicateOfGameId?: number
+        notification: (placedOn: 'shelf' | 'wishlist' | null) => CreateNotificationBody
+    }): Promise<{ placedOn: 'shelf' | 'wishlist' | null; addedToShelfOf: number | null }> {
         const transaction = await this.database.transaction('write')
 
         try {
+            const proposal = await transaction.execute({
+                sql: "SELECT submittedBy, addTo FROM GameProposal WHERE id = ? AND status = 'pending'",
+                args: [input.proposalId],
+            })
             const proposalResult = await transaction.execute({
                 sql: `
                     UPDATE GameProposal
@@ -241,21 +253,79 @@ export class GameQueries {
                 args: [input.status, input.reviewerId, input.reviewNotes, input.proposalId],
             })
 
-            if (proposalResult.rowsAffected !== 1) {
+            if (proposalResult.rowsAffected !== 1 || !proposal.rows[0]) {
                 throw new NotFoundException('Pending game proposal not found')
             }
 
+            const submittedBy = Number(proposal.rows[0]['submittedBy'])
+            const addTo = proposal.rows[0]['addTo']
+            let placedOn: 'shelf' | 'wishlist' | null = null
+            let addedToShelfOf: number | null = null
+            const activity: Array<'added' | 'unwishlisted' | 'wishlisted'> = []
+            const gameId = input.duplicateOfGameId
+
+            if (input.status === 'duplicate' && gameId !== undefined && addTo === 'shelf') {
+                const owned = await transaction.execute({
+                    sql: 'INSERT OR IGNORE INTO OwnedGame (accountId, gameId) VALUES (?, ?)',
+                    args: [submittedBy, gameId],
+                })
+
+                placedOn = 'shelf'
+                if (owned.rowsAffected === 1) {
+                    addedToShelfOf = submittedBy
+                    activity.push('added')
+                }
+                // As when adding a game by hand: a game on the shelf leaves the wishlist, even one already owned.
+                const unwished = await transaction.execute({
+                    sql: 'DELETE FROM WishlistedGame WHERE accountId = ? AND gameId = ?',
+                    args: [submittedBy, gameId],
+                })
+
+                if (unwished.rowsAffected === 1) activity.push('unwishlisted')
+            } else if (input.status === 'duplicate' && gameId !== undefined && addTo === 'wishlist') {
+                const owned = await transaction.execute({
+                    sql: 'SELECT 1 FROM OwnedGame WHERE accountId = ? AND gameId = ?',
+                    args: [submittedBy, gameId],
+                })
+
+                // A game already on the shelf is not wished for as well.
+                if (owned.rows.length === 0) {
+                    const wished = await transaction.execute({
+                        sql: 'INSERT OR IGNORE INTO WishlistedGame (accountId, gameId) VALUES (?, ?)',
+                        args: [submittedBy, gameId],
+                    })
+
+                    placedOn = 'wishlist'
+                    if (wished.rowsAffected === 1) activity.push('wishlisted')
+                }
+            }
+
+            if (gameId !== undefined && activity.length > 0) {
+                for (const actionType of activity) {
+                    await transaction.execute({
+                        sql: 'INSERT INTO CollectionActivity (accountId, gameId, actionType, actionDetails) VALUES (?, ?, ?, ?)',
+                        args: [submittedBy, gameId, actionType, null],
+                    })
+                }
+                await transaction.execute({
+                    sql: `
+                        DELETE FROM CollectionActivity
+                        WHERE accountId = ?
+                          AND id NOT IN (SELECT id FROM CollectionActivity WHERE accountId = ? ORDER BY id DESC LIMIT 32)
+                    `,
+                    args: [submittedBy, submittedBy],
+                })
+            }
+
+            const notification = input.notification(placedOn)
+
             await transaction.execute({
                 sql: 'INSERT INTO Notification (accountId, type, message, data) VALUES (?, ?, ?, ?)',
-                args: [
-                    input.notification.accountId,
-                    input.notification.type,
-                    input.notification.message,
-                    JSON.stringify(input.notification.data || {}),
-                ],
+                args: [notification.accountId, notification.type, notification.message, JSON.stringify(notification.data || {})],
             })
 
             await transaction.commit()
+            return { placedOn, addedToShelfOf }
         } catch (error) {
             await transaction.rollback()
             throw error
@@ -586,6 +656,8 @@ export class GameQueries {
         proposedTags?: string
         notes?: string
         addTo: 'shelf' | 'wishlist' | null
+        /** How many proposals one account may have waiting for review at once (#385). */
+        pendingLimit: number
         adminNotification: { type: string; message: string; data: Record<string, unknown> }
     }): Promise<{ proposalId: number }> {
         const {
@@ -600,11 +672,27 @@ export class GameQueries {
             proposedTags,
             notes,
             addTo,
+            pendingLimit,
             adminNotification,
         } = proposalData
         const transaction = await this.database.transaction('write')
 
         try {
+            // Counted in the write transaction, so two proposals sent together can't both pass at the limit.
+            const pending = await transaction.execute({
+                sql: "SELECT COUNT(*) AS pending FROM GameProposal WHERE submittedBy = ? AND status = 'pending'",
+                args: [submittedBy],
+            })
+
+            if (Number(pending.rows[0]?.['pending'] ?? 0) >= pendingLimit) {
+                throw new ConflictException({
+                    statusCode: 409,
+                    code: 'TOO_MANY_PENDING_PROPOSALS',
+                    message: `You have ${pendingLimit} games waiting for review. Propose more once some are reviewed.`,
+                    context: { pendingLimit },
+                })
+            }
+
             const inserted = await transaction.execute({
                 sql: `
                     INSERT INTO GameProposal (

@@ -517,6 +517,7 @@ export class DataService {
         // A notification kept up to date (a shelf that changed again) moves to a new date: that is news too.
         const notificationKey = (item: NotificationType) => `n${item.id}@${item.createdAt}`
         const known = new Set([...this.userNotifications().map(notificationKey), ...this.userInvitations().map((item) => `i${item.id}`)])
+        const hadNotifications = this.notifications.answeredAt !== null
         const arrived = (keys: Array<string>) => {
             const fresh = keys.filter((key) => !known.has(key)).length
             if (fresh > 0) this.inboxArrivals.update((count) => count + 1)
@@ -526,6 +527,7 @@ export class DataService {
             (notifications) => {
                 this.notifications.set(notifications)
                 arrived(notifications.filter((item) => !item.isRead).map(notificationKey))
+                if (hadNotifications) this.proposalReviewsArrived(notifications.filter((item) => !known.has(notificationKey(item))))
             },
             stop,
         )
@@ -537,6 +539,16 @@ export class DataService {
             },
             stop,
         )
+    }
+
+    /**
+     * A proposal of yours was reviewed since the inbox was last read: its "waiting for review" entry turns into a
+     * game on your shelf or wishlist, or leaves (#385), so those lists and your proposals are read again together.
+     */
+    private proposalReviewsArrived(arrivals: ReadonlyArray<NotificationType>): void {
+        const reviewed = new Set(['game_proposal_approved', 'game_proposal_rejected', 'game_proposal_duplicate'])
+        if (!arrivals.some((item) => reviewed.has(item.type))) return
+        for (const key of ['proposals', 'proposalStats', 'games', 'wishlist', 'collectionActivity'] as const) this.cache.invalidate(key)
     }
 
     /**

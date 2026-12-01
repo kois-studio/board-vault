@@ -195,6 +195,50 @@ describe('FormGameSubmissionComponent', () => {
         })
     })
 
+    // #385: the title goes on your shelf at once, so it follows the rules for names.
+    it('refuses a title a name could not have, before sending it', async () => {
+        const { fixture, component, createGameProposal } = setup()
+        component.gameSubmissionForm.patchValue({ title: '████████' })
+
+        await component.onSubmit()
+        fixture.detectChanges()
+
+        expect(createGameProposal).not.toHaveBeenCalled()
+        expect(component.title.hasError('plainName')).toBe(true)
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('lines and invisible characters aren’t allowed')
+
+        component.gameSubmissionForm.patchValue({ title: 'Ticket to Ride: Europe – 15th Anniversary™' })
+        expect(component.title.valid).toBe(true)
+    })
+
+    it('says when too many of your proposals wait for review, with a link to them, instead of a toast', async () => {
+        const { fixture, component, createGameProposal, toast } = setup()
+        const tooMany = new HttpErrorResponse({
+            status: 409,
+            error: { code: 'TOO_MANY_PENDING_PROPOSALS', message: 'too many', context: { pendingLimit: 20 } },
+        })
+        createGameProposal.mockReturnValue(throwError(() => tooMany))
+        component.gameSubmissionForm.patchValue({ title: 'Azul' })
+
+        await component.onSubmit()
+        fixture.detectChanges()
+
+        const element = fixture.nativeElement as HTMLElement
+        expect(component.pendingLimitReached()).toBe(20)
+        expect(toast.error).not.toHaveBeenCalled()
+        expect(element.textContent).toContain('You have 20 games waiting for review.')
+        expect(element.querySelector('p[role="alert"] a[href="/submissions"]')).not.toBeNull()
+        // What was typed stays, to send once some are reviewed.
+        expect(component.title.value).toBe('Azul')
+
+        createGameProposal.mockReturnValue(of({}))
+        await component.onSubmit()
+        fixture.detectChanges()
+
+        expect(component.pendingLimitReached()).toBeNull()
+        expect(element.textContent).not.toContain('waiting for review.')
+    })
+
     it('puts Cancel next to Submit, back where the form was opened from', () => {
         const { fixture } = setup()
         fixture.componentRef.setInput('cancelLink', { path: '/submissions' })

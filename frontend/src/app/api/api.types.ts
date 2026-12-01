@@ -901,7 +901,7 @@ export type GameProposalType = {
     reviewNotes: string | null
     createdGameId: number | null
     submittedAt: string
-    /** Where the approved game goes for the proposer; missing from older servers. */
+    /** Where the game goes for the proposer; while pending, the proposal itself is the entry there (#385). Missing from older servers. */
     addTo?: 'shelf' | 'wishlist' | null
 }
 

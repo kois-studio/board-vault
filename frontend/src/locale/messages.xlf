@@ -440,6 +440,15 @@
         <source>Game artwork</source>
       </segment>
     </unit>
+    <unit id="1226754453753496972">
+      <notes>
+        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
+        <note category="description">After sending a game proposal for a game you want</note>
+      </notes>
+      <segment>
+        <source>It’s on your wishlist now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
+      </segment>
+    </unit>
     <unit id="1227732393340087049">
       <notes>
         <note category="location">src/app/core/i18n/notification-text.ts</note>
@@ -741,6 +750,15 @@
       </notes>
       <segment>
         <source>Loading game data…</source>
+      </segment>
+    </unit>
+    <unit id="1371348494977738385">
+      <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
+        <note category="description">Legend of the choice of where a proposed game goes for you: your shelf, your wishlist, or neither</note>
+      </notes>
+      <segment>
+        <source>Where it goes for you</source>
       </segment>
     </unit>
     <unit id="1376605090191242753">
@@ -1271,15 +1289,6 @@
       </notes>
       <segment>
         <source>Attended</source>
-      </segment>
-    </unit>
-    <unit id="1669279593123198178">
-      <notes>
-        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
-        <note category="description">Second step beside the game proposal form</note>
-      </notes>
-      <segment>
-        <source>You get a notification when it’s ready.</source>
       </segment>
     </unit>
     <unit id="167090221720253484">
@@ -2334,6 +2343,15 @@
       </notes>
       <segment>
         <source>Not you? Choose someone else</source>
+      </segment>
+    </unit>
+    <unit id="2222151201036178340">
+      <notes>
+        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
+        <note category="description">Third step beside the game proposal form</note>
+      </notes>
+      <segment>
+        <source>You get a notification when it’s reviewed, and it stays where you put it.</source>
       </segment>
     </unit>
     <unit id="2222649520035707506">
@@ -3655,15 +3673,6 @@
         <source>Keep this ownership</source>
       </segment>
     </unit>
-    <unit id="2854819459348670622">
-      <notes>
-        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
-        <note category="description">Third step beside the game proposal form</note>
-      </notes>
-      <segment>
-        <source>It goes on your shelf or wishlist, as you chose in the form.</source>
-      </segment>
-    </unit>
     <unit id="2859556292535744186">
       <notes>
         <note category="location">src/app/pages/meet-new/meet-new.component.html</note>
@@ -3726,6 +3735,15 @@
       </notes>
       <segment>
         <source>Added to <ph id="0" equiv="group" disp="this.acquisitionGroupName()"/>’s acquisition board.</source>
+      </segment>
+    </unit>
+    <unit id="2889410806022947987">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, after the sentence saying your game proposal was rejected and why</note>
+      </notes>
+      <segment>
+        <source>It’s no longer on your wishlist.</source>
       </segment>
     </unit>
     <unit id="2890427814644571852">
@@ -4580,16 +4598,6 @@
         <source>Your ratings could not be loaded.</source>
       </segment>
     </unit>
-    <unit id="3321646088739641540">
-      <notes>
-        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.ts</note>
-        <note category="description">Hint of the I own it option; once approved, the game is added to your shelf</note>
-        <note category="meaning">proposal goes to your shelf</note>
-      </notes>
-      <segment>
-        <source>Added to your shelf</source>
-      </segment>
-    </unit>
     <unit id="3327436126923190989">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -5342,15 +5350,6 @@
         <source>Check your connection and try again.</source>
       </segment>
     </unit>
-    <unit id="3662446197393052618">
-      <notes>
-        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
-        <note category="description">After sending a game proposal for a game you want</note>
-      </notes>
-      <segment>
-        <source>We’ll add it to Board Vault and let you know when it’s ready. It will be on your wishlist.</source>
-      </segment>
-    </unit>
     <unit id="3665532287194445682">
       <notes>
         <note category="location">src/app/components/card-group/card-group.component.html</note>
@@ -5954,6 +5953,15 @@
         <source>Open the recorded night · <ph id="0" equiv="games" disp="games"/></source>
       </segment>
     </unit>
+    <unit id="3926777025606083161">
+      <notes>
+        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
+        <note category="description">After sending a game proposal for a game you own</note>
+      </notes>
+      <segment>
+        <source>It’s on your shelf now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
+      </segment>
+    </unit>
     <unit id="3927530562026845922">
       <notes>
         <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
@@ -6482,15 +6490,6 @@
       </notes>
       <segment>
         <source>Expires <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></source>
-      </segment>
-    </unit>
-    <unit id="4146876926005730922">
-      <notes>
-        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
-        <note category="description">Legend of the choice of where a proposed game goes for you once an admin approves it</note>
-      </notes>
-      <segment>
-        <source>When it is approved</source>
       </segment>
     </unit>
     <unit id="415153707465395556">
@@ -7306,6 +7305,15 @@
         <source>Search</source>
       </segment>
     </unit>
+    <unit id="458131931106441969">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, after the sentence saying your game proposal was rejected and why</note>
+      </notes>
+      <segment>
+        <source>It’s no longer on your shelf.</source>
+      </segment>
+    </unit>
     <unit id="4585046924996496645">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -7693,7 +7701,7 @@
     <unit id="4755372391778025124">
       <notes>
         <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
-        <note category="description">First step beside the game proposal form</note>
+        <note category="description">Second step beside the game proposal form</note>
       </notes>
       <segment>
         <source>We find the exact game and add it to the catalogue.</source>
@@ -9529,6 +9537,15 @@
         <source><ph id="0" equiv="count" disp="count"/> selected participants passed on this before</source>
       </segment>
     </unit>
+    <unit id="5715738741978169387">
+      <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
+        <note category="description">Above Submit in the game proposal form when you already have the most proposals waiting for review; the placeholder is that number</note>
+      </notes>
+      <segment>
+        <source>You have <ph id="0" equiv="INTERPOLATION" disp="{{ pendingLimitReached() }}"/> games waiting for review. You can propose more once some are reviewed.</source>
+      </segment>
+    </unit>
     <unit id="5717709206625308138">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -9702,6 +9719,16 @@
         <source>Undo</source>
       </segment>
     </unit>
+    <unit id="5782063455857720136">
+      <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.ts</note>
+        <note category="description">Hint of the I want it option; the game is on your wishlist at once, marked as waiting for review</note>
+        <note category="meaning">proposal goes to your wishlist</note>
+      </notes>
+      <segment>
+        <source>On your wishlist now, waiting for review</source>
+      </segment>
+    </unit>
     <unit id="5784854363980125837">
       <notes>
         <note category="location">src/app/pages/group-person-claim/group-person-claim.component.html</note>
@@ -9773,6 +9800,15 @@
       </notes>
       <segment>
         <source> Mark all read </source>
+      </segment>
+    </unit>
+    <unit id="5823052133512250195">
+      <notes>
+        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
+        <note category="description">First step beside the game proposal form</note>
+      </notes>
+      <segment>
+        <source>It goes on your shelf or wishlist at once, as you choose, marked waiting for review. Only you see it there.</source>
       </segment>
     </unit>
     <unit id="5836279243069136253">
@@ -11116,15 +11152,6 @@
         <source>What Board Vault keeps about you, why, who helps run it, and how to ask about it.</source>
       </segment>
     </unit>
-    <unit id="6446188738856919841">
-      <notes>
-        <note category="location">src/app/pages/collection-page/propose-game-page/propose-game-page.component.html</note>
-        <note category="description">After sending a game proposal for a game you own</note>
-      </notes>
-      <segment>
-        <source>We’ll add it to Board Vault and let you know when it’s ready. It will be on your shelf.</source>
-      </segment>
-    </unit>
     <unit id="6448615403698753117">
       <notes>
         <note category="location">src/app/core/services/data.service.ts</note>
@@ -11141,6 +11168,15 @@
       </notes>
       <segment>
         <source>Loading your history…</source>
+      </segment>
+    </unit>
+    <unit id="6451731416160927958">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, after the sentence saying your proposed game is already in Board Vault</note>
+      </notes>
+      <segment>
+        <source>It’s on your shelf now.</source>
       </segment>
     </unit>
     <unit id="6457958166742902367">
@@ -11187,6 +11223,16 @@
       </notes>
       <segment>
         <source>Could not archive this group person.</source>
+      </segment>
+    </unit>
+    <unit id="6478097825286086332">
+      <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.ts</note>
+        <note category="description">Hint of the I own it option; the game is on your shelf at once, marked as waiting for review</note>
+        <note category="meaning">proposal goes to your shelf</note>
+      </notes>
+      <segment>
+        <source>On your shelf now, waiting for review</source>
       </segment>
     </unit>
     <unit id="6505214317212036405">
@@ -12139,6 +12185,15 @@
         <source>Not sure</source>
       </segment>
     </unit>
+    <unit id="7003139768410398800">
+      <notes>
+        <note category="location">src/app/components/pending-proposals/pending-proposals.component.html</note>
+        <note category="description">Under the Waiting for review heading on My Games</note>
+      </notes>
+      <segment>
+        <source>Games you proposed for your shelf. They stay here once approved; only you see them until then.</source>
+      </segment>
+    </unit>
     <unit id="7003228241320150400">
       <notes>
         <note category="location">src/app/components/avatar-editor/avatar-editor.component.ts</note>
@@ -13017,6 +13072,15 @@
       </notes>
       <segment>
         <source>Send invite</source>
+      </segment>
+    </unit>
+    <unit id="7420382295989467041">
+      <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
+        <note category="description">Above Submit in the game proposal form when you already have the most proposals waiting for review, without the number</note>
+      </notes>
+      <segment>
+        <source>You have too many games waiting for review. You can propose more once some are reviewed.</source>
       </segment>
     </unit>
     <unit id="7424648109330778916">
@@ -14107,16 +14171,6 @@
         <source><ph id="0" equiv="person" disp="actor"/> removed what <ph id="1" equiv="groupPerson" disp="person"/> thinks of <ph id="2" equiv="game" disp="game"/>, in <ph id="3" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
-    <unit id="7909005689793842207">
-      <notes>
-        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.ts</note>
-        <note category="description">Hint of the I want it option; once approved, the game is added to your wishlist</note>
-        <note category="meaning">proposal goes to your wishlist</note>
-      </notes>
-      <segment>
-        <source>Added to your wishlist</source>
-      </segment>
-    </unit>
     <unit id="7911280533836118986">
       <notes>
         <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
@@ -15008,6 +15062,15 @@
         <source>Open the group</source>
       </segment>
     </unit>
+    <unit id="8357142324654293388">
+      <notes>
+        <note category="location">src/app/core/i18n/notification-text.ts</note>
+        <note category="description">Notification, after the sentence saying your proposed game is already in Board Vault</note>
+      </notes>
+      <segment>
+        <source>It’s on your wishlist now.</source>
+      </segment>
+    </unit>
     <unit id="8368816822381115913">
       <notes>
         <note category="location">src/app/pages/group-person/group-person-page.component.html</note>
@@ -15213,6 +15276,7 @@
     </unit>
     <unit id="8461663003240827216">
       <notes>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
         <note category="location">src/app/components/forms/form-update-display-name/form-update-display-name.component.html</note>
         <note category="location">src/app/pages/group-view/group-view.component.ts</note>
         <note category="location">src/app/pages/groups/group-create/group-create.component.html</note>
@@ -15837,6 +15901,7 @@
     <unit id="8715838975991436163">
       <notes>
         <note category="location">src/app/components/card-notification/card-notification.component.ts</note>
+        <note category="location">src/app/components/forms/form-game-submission/form-game-submission.component.html</note>
         <note category="description">Link on a notification</note>
       </notes>
       <segment>
@@ -16234,6 +16299,15 @@
         <source>1½ h</source>
       </segment>
     </unit>
+    <unit id="8935546076890968436">
+      <notes>
+        <note category="location">src/app/components/pending-proposals/pending-proposals.component.html</note>
+        <note category="description">Heading above the games you proposed that are waiting for review, on My Games and the Wishlist</note>
+      </notes>
+      <segment>
+        <source>Waiting for review</source>
+      </segment>
+    </unit>
     <unit id="8938331027934073927">
       <notes>
         <note category="location">src/app/components/card-notification/card-notification.component.ts</note>
@@ -16368,6 +16442,15 @@
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Usage statistics:</pc> which pages you open and which features you use, under a pseudonym instead of your name, never what you write. You can turn them off in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">Settings → Privacy</pc>. </source>
+      </segment>
+    </unit>
+    <unit id="8988084508482611822">
+      <notes>
+        <note category="location">src/app/components/pending-proposals/pending-proposals.component.html</note>
+        <note category="description">Under the Waiting for review heading on the Wishlist</note>
+      </notes>
+      <segment>
+        <source>Games you proposed for your wishlist. They stay here once approved; only you see them until then.</source>
       </segment>
     </unit>
     <unit id="8990201165371153225">
