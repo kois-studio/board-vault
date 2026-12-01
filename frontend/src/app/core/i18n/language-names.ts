@@ -28,6 +28,32 @@ export function languageName(code: string): string {
     }
 }
 
+/** The first subtag of a language code: `pt` for `pt-BR`. */
+const baseLanguage = (code: string): string => (code.split('-')[0] ?? code).toLowerCase()
+
+const endonyms = new Map<string, string>()
+
+/**
+ * A language's name in that language, capitalised as a label ("Español", "Deutsch", "Português (Brasil)"), as the
+ * box says it (#412). A language the browser has no data for is named in the page's language instead (the browser
+ * would otherwise answer in the system's), and one it does not know at all keeps its code.
+ */
+export function languageEndonym(code: string): string {
+    let name = endonyms.get(code)
+    if (name === undefined) {
+        try {
+            const names = new Intl.DisplayNames([code], { type: 'language' })
+            const own = baseLanguage(names.resolvedOptions().locale) === baseLanguage(code)
+            const label = own ? (names.of(code) ?? code) : languageName(code)
+            name = label === code ? code : label.charAt(0).toLocaleUpperCase(own ? code : pageLocale()) + label.slice(1)
+        } catch {
+            name = code
+        }
+        endonyms.set(code, name)
+    }
+    return name
+}
+
 /**
  * The canonical form of a language code ("pt-br" becomes "pt-BR"), or null when it is not one the API
  * takes: two or three letters and an optional region. Mirrors the API's check.

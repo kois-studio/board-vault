@@ -19,7 +19,7 @@ import { ImageBackgroundComponent } from '../../../components/ui/image-backgroun
 import { WishlistToggleComponent } from '../../../components/wishlist-toggle/wishlist-toggle.component'
 import { mapState } from '../../../core/async/resource-state'
 import { formatList, formatNumber, pageLocale } from '../../../core/i18n/format'
-import { languageName } from '../../../core/i18n/language-names'
+import { languageEndonym, languageName } from '../../../core/i18n/language-names'
 import { CustomDatePipe } from '../../../core/pipes/customDate.pipe'
 import { CoverAltPipe, GameTitlePipe } from '../../../core/pipes/game-title.pipe'
 import { ConnectivityService } from '../../../core/services/connectivity.service'
@@ -127,6 +127,11 @@ export class GameViewPageComponent {
     protected readonly titleLanguage = gameTitleLanguage
     protected readonly otherTitles = otherGameTitles
     protected readonly languageName = languageName
+    protected readonly languageEndonym = languageEndonym
+    /** While your copy's language saves: the chip that was tapped (#412). */
+    public readonly copyLanguageSaving = signal<{ chip: number | null } | null>(null)
+    /** Saving your copy's language failed; said under the chips until the next try. */
+    public readonly copyLanguageFailed = signal(false)
     /** The shown title's language when it is neither the reader's nor English, which most box titles are. */
     protected unfamiliarTitleLanguage(game: GameViewType['gameData']): string | null {
         const language = gameTitleLanguage(game)
@@ -151,7 +156,6 @@ export class GameViewPageComponent {
     // to prevent spamming actions, basically isLoading flags
     public readonly PREVENT_SPAM = {
         isLoadingReview: false,
-        isLoadingChangeEdition: false,
         isLoadingUpdateOwnership: false,
         isLoadingAddToCollection: false,
         isLoadingRemoveFromCollection: false,
@@ -377,50 +381,64 @@ export class GameViewPageComponent {
             })
     }
 
-    /** Asks which edition your copy is, again, and saves the answer at once. */
-    public changeEdition() {
-        const currentUser = this.currentUser$()
-        const gameView = this.gameView$()
+    /**
+     * One tap on a language says your copy is in it and saves it at once (#412); tapping the chosen one again clears
+     * it. The toast offers Undo, and a failure is said under the chips.
+     */
+    public chooseCopyLanguage(editionId: number): void {
+        const owned = this.gameView$()?.ownedGameData
+        if (!owned) return
+        this.saveCopyLanguage(owned.editionId === editionId ? null : editionId, editionId)
+    }
 
-        if (!currentUser?.id || !gameView?.ownedGameData || this.PREVENT_SPAM.isLoadingChangeEdition) return
+    /**
+     * Saves which edition your copy is (null: not said), showing the stored one until the server has it. `forGameId`
+     * is the game an Undo belongs to: it never applies to another game, even if this page came to show one.
+     */
+    private saveCopyLanguage(editionId: number | null, chip: number | null, forGameId?: number): void {
+        const userId = this.currentUser$()?.id
+        const view = this.gameView$()
+        const previous = view?.ownedGameData?.editionId
 
-        this.PREVENT_SPAM.isLoadingChangeEdition = true
-        this.shelfEditions
-            .changeEdition(
-                currentUser.id,
-                gameView.gameData,
-                gameTitle(gameView.gameData),
-                gameView.editions,
-                gameView.ownedGameData.editionId,
-            )
-            .then((editionId) => {
-                if (editionId === undefined) return
-                const edition = gameView.editions.find((candidate) => candidate.id === editionId)
+        if (!userId || !view || (forGameId !== undefined && forGameId !== view.gameData.id)) return
+        if (previous === undefined || previous === editionId || this.copyLanguageSaving()) return
 
-                this.gameView$.update((game) =>
-                    game?.ownedGameData
-                        ? {
-                              ...game,
-                              ownedGameData: {
-                                  ...game.ownedGameData,
-                                  editionId,
-                                  // ADR-0025 rule 1: the copy's title is its edition's, else the one the page shows.
-                                  title: edition?.title ?? game.gameData.title ?? '',
-                                  titleLanguage: edition?.languageCode ?? game.gameData.titleLanguage ?? 'en',
-                              },
-                          }
-                        : game,
-                )
-                this.dataService.refreshUserGames()
-                this.toastService.success($localize`:Confirmation after changing which edition of a game you own:Edition saved`)
-            })
-            .catch(() => {
-                this.toastService.error(
-                    $localize`:Error after failing to save which edition of a game you own:Could not save the edition. Try again.`,
-                )
-            })
-            .finally(() => {
-                this.PREVENT_SPAM.isLoadingChangeEdition = false
+        const gameId = view.gameData.id
+        const edition = view.editions.find((candidate) => candidate.id === editionId)
+        this.copyLanguageSaving.set({ chip })
+        this.copyLanguageFailed.set(false)
+        this.api
+            .setOwnedEdition(userId, gameId, editionId)
+            .pipe(finalize(() => this.copyLanguageSaving.set(null)))
+            .subscribe({
+                next: () => {
+                    this.gameView$.update((game) =>
+                        game?.ownedGameData && game.gameData.id === gameId
+                            ? {
+                                  ...game,
+                                  ownedGameData: {
+                                      ...game.ownedGameData,
+                                      editionId,
+                                      // ADR-0025 rule 1: the copy's title is its edition's, else the one the page shows.
+                                      title: edition?.title ?? game.gameData.title ?? '',
+                                      titleLanguage: edition?.languageCode ?? game.gameData.titleLanguage ?? 'en',
+                                  },
+                              }
+                            : game,
+                    )
+                    this.dataService.refreshUserGames()
+                    const language = edition ? languageName(edition.languageCode) : null
+                    this.toastService.success(
+                        language
+                            ? $localize`:Toast after saying which language your copy of a game is in, on its page; the placeholder is a language name in the reader's language, such as Spanish:Your copy is in ${language}:language:.`
+                            : $localize`:Toast after clearing which language your copy of a game is in, on its page:Your copy’s language is no longer set.`,
+                        {
+                            label: $localize`:Button on a toast that reverts what you just did:Undo`,
+                            run: () => this.saveCopyLanguage(previous, previous ?? editionId, gameId),
+                        },
+                    )
+                },
+                error: () => this.copyLanguageFailed.set(true),
             })
     }
 

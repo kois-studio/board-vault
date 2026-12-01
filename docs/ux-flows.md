@@ -94,8 +94,8 @@ played.
 On a finished night, a played game nobody in the group has (on a member's
 shelf, or recorded for a group person) asks "Nobody here has this. Is it
 yours?" under it (#382). Only the people who were there see it: the players
-of ADR-0019. "It's mine" puts it on your shelf, asking which edition when it
-has several; "Not ours" (a café's game, a borrowed one) stops the question for
+of ADR-0019. "It's mine" puts it on your shelf, asking which language your copy
+is in when it has several; "Not ours" (a café's game, a borrowed one) stops the question for
 that game on that night, for everyone, with Undo. Once someone in the group
 owns the game, the question goes for everyone. Planned and live nights never
 ask, and neither does Home.
@@ -240,11 +240,21 @@ its existing ownership and shortlist rules.
 ## Ownership
 
 My Games links to catalogue browsing. Adding a game to My Games (from Browse,
-the game page, the wishlist, or a night's ownership follow-up) asks which
-edition you own when the game has several, preselecting the one in the page's
-language, else the original; one edition asks nothing, and "I’m not sure"
-leaves it unsaid. The game page shows your copy's edition and can change it
-(ADR-0025). A person without an account has Add a
+the game page, the wishlist, or a night's ownership follow-up) asks "Which
+language is your copy in?" when the game has several editions, preselecting
+the one in the page's language, else the original; one edition asks nothing,
+and "I’m not sure" leaves it unsaid. Each language is named as the box says it
+("Español", "Deutsch"), with the title the copy will show (ADR-0025, #412).
+
+The game page shows the game's titles in its other languages under the
+heading as one row of "Also known as" chips (`Ciudadelas · ES`), each with its
+`lang` and the language's full name for screen readers and on hover; a game
+known by one title has no row. If you own a game that has several editions,
+"Your copy is in:" offers its languages as toggle chips, with yours chosen
+and none chosen while it is unsaid. One tap saves it; tapping the chosen one
+again clears it. The toast offers Undo, and a failed save is said under the
+chips. The chips stay focusable but locked while it saves. The interface says
+"language", never "edition", which is Administration's word. A person without an account has Add a
 game for [name] on their group page; it searches the catalogue and explicitly
 names the owner before saving. This is a group-scoped ownership statement,
 visible and editable by the group's members, never another account's private

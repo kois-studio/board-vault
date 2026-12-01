@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core'
-import { languageName } from '../../core/i18n/language-names'
+import { languageEndonym } from '../../core/i18n/language-names'
 import { ShelfEditionService } from '../../core/services/shelf-edition.service'
 import { ButtonComponent } from '../ui/button/button.component'
 import { DialogDirective } from '../ui/dialog/dialog.directive'
 
-/** "Which edition do you own?": shows the question `ShelfEditionService` is asking, if there is one. */
+/** "Which language is your copy in?": shows the question `ShelfEditionService` is asking, if there is one (#412). */
 @Component({
     imports: [ButtonComponent, DialogDirective],
     selector: 'app-edition-choice-dialog',
@@ -23,7 +23,7 @@ export class EditionChoiceDialogComponent {
         return picked && picked.forQuestion === question ? picked.id : (question?.selectedId ?? null)
     })
 
-    protected readonly languageName = languageName
+    protected readonly languageEndonym = languageEndonym
 
     public pick(id: number | null): void {
         this.picked.set({ forQuestion: this.question(), id })
