@@ -1660,6 +1660,15 @@
         <source>People who have not joined yet</source>
       </segment>
     </unit>
+    <unit id="1904453116715921262">
+      <notes>
+        <note category="location">src/app/components/toast/toast.service.ts</note>
+        <note category="description">Toast when Board Vault turns a request away because a daily or hourly limit is used up (HTTP 429 with a long wait)</note>
+      </notes>
+      <segment>
+        <source>You&apos;ve reached the limit for this for now. Try again later.</source>
+      </segment>
+    </unit>
     <unit id="1905068545406746282">
       <notes>
         <note category="location">src/app/pages/groups/group-edit/group-edit.component.html</note>
@@ -3215,6 +3224,15 @@
       </notes>
       <segment>
         <source>Updating…</source>
+      </segment>
+    </unit>
+    <unit id="2709232229765892995">
+      <notes>
+        <note category="location">src/app/components/toast/toast.service.ts</note>
+        <note category="description">Toast when Board Vault turns requests away for coming too fast (HTTP 429)</note>
+      </notes>
+      <segment>
+        <source>That&apos;s a lot in a short time. Wait a little, then try again.</source>
       </segment>
     </unit>
     <unit id="2716706060230976579">
@@ -15363,6 +15381,15 @@
       </notes>
       <segment>
         <source>Shortlisted · <ph id="0" equiv="INTERPOLATION" disp="{{ game | players }}"/></source>
+      </segment>
+    </unit>
+    <unit id="8599004711867619514">
+      <notes>
+        <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.ts</note>
+        <note category="description">Error on What to play when Board Vault asks to wait after many suggestions in a short time (HTTP 429)</note>
+      </notes>
+      <segment>
+        <source>That&apos;s a lot of suggestions in a short time. Wait a little, then try again.</source>
       </segment>
     </unit>
     <unit id="8609256983948872272">

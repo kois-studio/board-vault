@@ -4,6 +4,9 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { RequestLocale } from '../../../common/decorators/request-locale.decorator.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
+import { NoWriteCeiling } from '../../../common/guards/write-ceiling.guard.js'
 import { GameCompleteDto } from '../../../common/types/game.type.js'
 import { AccountMeetDto } from '../../../common/types/meet.type.js'
 
@@ -33,7 +36,11 @@ import type { Locale } from '../../../common/i18n/locale.js'
 export class PlayController {
     constructor(private readonly playService: PlayService) {}
 
+    // A read sent as POST (the choices are a body): it has its own budget and does not spend the write ceiling (#384).
+    @NoWriteCeiling()
+    @UseGuards(RateLimitGuard)
     @Post('/recommendations')
+    @RateLimit(RATE_LIMITS.recommendations)
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Get deterministic recommendations for selected group attendees' })
     @ApiResponse({ status: 200, type: RecommendationsDto })
@@ -45,7 +52,11 @@ export class PlayController {
         return this.playService.getRecommendations(request.user.userId, body, locale)
     }
 
+    // A read sent as POST (the choices are a body): it has its own budget and does not spend the write ceiling (#384).
+    @NoWriteCeiling()
+    @UseGuards(RateLimitGuard)
     @Post('/recommendations/participants')
+    @RateLimit(RATE_LIMITS.recommendations)
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Get deterministic recommendations for group people, including placeholders' })
     @ApiResponse({ status: 200, type: RecommendationsDto })
@@ -57,7 +68,9 @@ export class PlayController {
         return this.playService.getParticipantRecommendations(request.user.userId, body, locale)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('/recommendations/feedback')
+    @RateLimit(RATE_LIMITS.recommendationFeedback)
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Record feedback for a recommendation' })
     @ApiResponse({ status: 201, type: RecommendationFeedbackDto })
@@ -65,7 +78,9 @@ export class PlayController {
         return this.playService.createRecommendationFeedback(request.user.userId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('/recommendations/participants/feedback')
+    @RateLimit(RATE_LIMITS.recommendationFeedback)
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Record feedback for a participant-scoped recommendation' })
     @ApiResponse({ status: 201, type: RecommendationFeedbackDto })

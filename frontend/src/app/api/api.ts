@@ -4,6 +4,7 @@ import { map } from 'rxjs'
 import * as z from 'zod/mini'
 import { environment } from '../../environments/environment'
 import type { Locale } from '../core/i18n/locales'
+import { withoutSlowDownNotice } from '../core/interceptors/rate-limit.interceptor'
 import { asReadOnly, REQUEST_TIMEOUT_MS, withoutReadRetry } from '../core/interceptors/resilience.interceptor'
 import {
     acceptInvitationSchema,
@@ -687,7 +688,8 @@ export class Api {
 
     /** Counts a page view for usage statistics (ADR-0021): route templates only, never addresses. */
     recordNavigation(page: string, from?: string) {
-        return this.http.post<void>(`${this.url}/navigation`, from ? { page, from } : { page })
+        // In the background, so a 429 (more than 120 a minute) passes silently.
+        return this.http.post<void>(`${this.url}/navigation`, from ? { page, from } : { page }, { context: withoutSlowDownNotice() })
     }
 
     getPrivacySettings() {

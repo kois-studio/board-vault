@@ -5,9 +5,11 @@ import { Reflector } from '@nestjs/core'
 
 import { CacheService } from '../../modules/common/cache/cache.service.js'
 
-import { RateLimitGuard } from './rate-limit.guard.js'
+import { forgetOverLimitCallers, RATE_LIMIT_METADATA, RateLimit, RateLimitGuard } from './rate-limit.guard.js'
 
 describe('RateLimitGuard', () => {
+    afterEach(() => forgetOverLimitCallers())
+
     const createContext = (request: object = { ip: '127.0.0.1', route: { path: '/invitations/byUsername' } }): ExecutionContext =>
         ({
             getHandler: vi.fn(),
@@ -112,6 +114,95 @@ describe('RateLimitGuard', () => {
 
             expect(again).toBe(first)
             expect(rotated).not.toBe(first)
+        })
+    })
+
+    describe('shared buckets, Retry-After and the memory of over-limit callers (#384)', () => {
+        const now = 1_800_000_000_000
+        const contextWith = (request: object, response = { setHeader: vi.fn() }) =>
+            ({
+                getHandler: vi.fn(),
+                getClass: vi.fn(),
+                switchToHttp: () => ({ getRequest: () => request, getResponse: () => response }),
+            }) as unknown as ExecutionContext
+
+        afterEach(() => vi.useRealTimers())
+
+        it('gives routes with the same bucket one counter, and routes without one their own', async () => {
+            const cacheService = { increment: vi.fn().mockResolvedValue(1) }
+            const shared = { getAllAndOverride: vi.fn().mockReturnValue({ limit: 5, windowSeconds: 60, bucket: 'sessions:create' }) }
+            const own = { getAllAndOverride: vi.fn().mockReturnValue({ limit: 5, windowSeconds: 60 }) }
+            const user = { userId: 7 }
+
+            await new RateLimitGuard(cacheService as never, shared as never).canActivate(
+                contextWith({ user, route: { path: '/sessions' } }),
+            )
+            await new RateLimitGuard(cacheService as never, shared as never).canActivate(
+                contextWith({ user, route: { path: '/sessions/live' } }),
+            )
+            await new RateLimitGuard(cacheService as never, own as never).canActivate(contextWith({ user, route: { path: '/sessions' } }))
+            await new RateLimitGuard(cacheService as never, own as never).canActivate(
+                contextWith({ user, route: { path: '/sessions/live' } }),
+            )
+
+            const keys = cacheService.increment.mock.calls.map(([key]) => key)
+
+            expect(keys[0]).toBe(keys[1])
+            expect(new Set(keys).size).toBe(3)
+        })
+
+        it('says in Retry-After when the window ends', async () => {
+            vi.useFakeTimers({ now: now + 15_000 })
+            const response = { setHeader: vi.fn() }
+            const cacheService = { increment: vi.fn().mockResolvedValue(3) }
+            const reflector = { getAllAndOverride: vi.fn().mockReturnValue({ limit: 2, windowSeconds: 60 }) }
+            const guard = new RateLimitGuard(cacheService as never, reflector as never)
+
+            // 1_800_000_000 s is a multiple of 60, so 15 s into the window leaves 45.
+            await expect(
+                guard.canActivate(contextWith({ user: { userId: 7 }, route: { path: '/groups' } }, response)),
+            ).rejects.toMatchObject({
+                status: 429,
+            })
+            expect(response.setHeader).toHaveBeenCalledWith('Retry-After', '45')
+        })
+
+        it('turns an over-limit caller away without Redis until the window ends, then counts again', async () => {
+            vi.useFakeTimers({ now })
+            const cacheService = { increment: vi.fn().mockResolvedValue(3) }
+            const reflector = { getAllAndOverride: vi.fn().mockReturnValue({ limit: 2, windowSeconds: 60 }) }
+            const guard = new RateLimitGuard(cacheService as never, reflector as never)
+            const request = { user: { userId: 7 }, route: { path: '/groups' } }
+
+            await expect(guard.canActivate(contextWith(request))).rejects.toMatchObject({ status: 429 })
+            await expect(guard.canActivate(contextWith(request))).rejects.toMatchObject({ status: 429 })
+            expect(cacheService.increment).toHaveBeenCalledTimes(1)
+
+            // Another caller is still counted.
+            cacheService.increment.mockResolvedValue(1)
+            await expect(guard.canActivate(contextWith({ ...request, user: { userId: 8 } }))).resolves.toBe(true)
+            expect(cacheService.increment).toHaveBeenCalledTimes(2)
+
+            vi.setSystemTime(now + 60_000)
+            await expect(guard.canActivate(contextWith(request))).resolves.toBe(true)
+            expect(cacheService.increment).toHaveBeenCalledTimes(3)
+        })
+
+        it('reads the same budget from both forms of @RateLimit', () => {
+            class Routes {
+                @RateLimit(30, 3600)
+                byNumbers() {}
+
+                @RateLimit({ limit: 30, windowSeconds: 3600, bucket: 'groups:create' })
+                byOptions() {}
+            }
+
+            expect(Reflect.getMetadata(RATE_LIMIT_METADATA, Routes.prototype.byNumbers)).toEqual({ limit: 30, windowSeconds: 3600 })
+            expect(Reflect.getMetadata(RATE_LIMIT_METADATA, Routes.prototype.byOptions)).toEqual({
+                limit: 30,
+                windowSeconds: 3600,
+                bucket: 'groups:create',
+            })
         })
     })
 })

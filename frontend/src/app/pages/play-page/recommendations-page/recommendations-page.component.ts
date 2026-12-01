@@ -24,6 +24,7 @@ import { PageHeaderComponent } from '../../../components/ui/page-header/page-hea
 import { SpinnerComponent } from '../../../components/ui/spinner/spinner.component'
 import { isPending } from '../../../core/async/resource-state'
 import { formatList, intlLocale } from '../../../core/i18n/format'
+import { isTooManyRequests } from '../../../core/interceptors/rate-limit.interceptor'
 import { CustomDatePipe } from '../../../core/pipes/customDate.pipe'
 import { DataService } from '../../../core/services/data.service'
 import { gameTitle } from '../../../core/utils/gameTitle'
@@ -390,11 +391,14 @@ export class RecommendationsPageComponent {
             if (requestId !== this.requestId) return
             this.recommendations.set(result)
             void this.loadRecommendationSignals(groupId)
-        } catch {
+        } catch (error) {
             if (requestId !== this.requestId) return
             this.recommendations.set(null)
             this.errorMessage.set(
-                $localize`:Error on What to play when the suggestions could not load:Suggestions could not be loaded. Check your connection and try again.`,
+                // Suggestions reload as the choices change, so this is the page most likely to meet the limit (#384).
+                isTooManyRequests(error)
+                    ? $localize`:Error on What to play when Board Vault asks to wait after many suggestions in a short time (HTTP 429):That's a lot of suggestions in a short time. Wait a little, then try again.`
+                    : $localize`:Error on What to play when the suggestions could not load:Suggestions could not be loaded. Check your connection and try again.`,
             )
         } finally {
             if (requestId === this.requestId) this.isLoading.set(false)

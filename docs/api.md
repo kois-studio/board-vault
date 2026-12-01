@@ -295,9 +295,99 @@ submission again without recording the night twice:
 The app makes a key for each submission and keeps it while the person retries
 the same submission; changing the night makes a new one.
 
+## Rate limits
+
+Registration is open, so a script with a real account must not be able to fill
+the database or someone else's inbox (#384). Every signed-in write has a
+decision: a budget of its own, or a reason it needs none. The ceiling below
+catches the rest.
+
+**How a limit works.** `RateLimitGuard` counts each request in Redis per
+account (per IP address when anonymous), in a fixed window. The budgets live in
+`backend/src/common/guards/rate-limits.ts`. Routes with the same bucket share
+one budget, so creating a night costs the same whichever of the three routes
+is used. Over the budget, the API answers `429` with the code
+`TOO_MANY_REQUESTS` and a `Retry-After` header (seconds until the window ends),
+before the body is read or the route does its work (only the sign-in and
+access checks run first). A server instance remembers callers already over a
+budget until their window ends, so the rest of a flood costs it no Redis
+commands. Without Redis, or while it fails, every request goes through
+(local development; production requires Redis).
+
+**The write ceiling.** `WriteCeilingGuard` allows each account at most 1,000
+writes (`POST`, `PUT`, `PATCH`, `DELETE`) an hour and 5,000 a day, whatever the
+route. It is a safety net under the budgets: a busy game night is a few hundred
+writes. It leaves out anonymous requests, administration routes (`AdminGuard`),
+and the routes marked `@NoWriteCeiling()`: page views (`POST /navigation`)
+and the two What to play reads sent as `POST` (`POST /play/recommendations`,
+`POST /play/recommendations/participants`), which have their own budget. It
+costs two Redis commands per write.
+
+**Budgets.** Each is generous, so a real game night never reaches it:
+
+| Budget (bucket) | Per account | Routes | Why |
+| --- | --- | --- | --- |
+| `groups:create` | 30 a day | `POST /groups`, `POST /dashboard/users/:userId/groups/create/:groupName` | Each call adds a group. |
+| `group-people:create` | 300 a day | `POST /groups/:groupId/people` | Each call adds a person. |
+| `group-people:edit` | 300 an hour | `PATCH /groups/:groupId/people/:personId`, `POST .../takeover/undo`, `POST .../claim`, `POST /groups/:groupId/people/join`, `PUT .../ownership`, `PUT` and `DELETE .../preferences` | These tell the group. |
+| `memberships:change` | 60 an hour | `POST /memberships`, `DELETE /memberships/:accountId/:groupId`, `POST /profile/users/:userId/invitations/:invitationId/accept`, `DELETE /dashboard/users/:userId/groups/:groupId/members` and `.../members/:memberId` | Each join, leave or removal tells the group. |
+| `groups:acquisition-board` | 300 an hour | `POST` and `DELETE /groups/:groupId/acquisition-board...`, `PUT .../decision` | Writes rows that the group reads. |
+| `sessions:create` | 100 a day | `POST /sessions`, `POST /sessions/live`, `POST /sessions/scheduled` | Each call adds a night, and planned or live ones tell the group. |
+| `sessions:edit` | 300 an hour | Every other `/sessions/:sessionId/...` write, and the older `/meetAttendees` and `/meetAccountGames` routes | People, games, votes, results and status: several tell the people coming. |
+| `reviews:write` | 300 an hour | `POST /collection/users/:userId/reviews/:gameId` | One review per game, rewritten each time. |
+| `play:recommendations` | 600 an hour | `POST /play/recommendations`, `POST /play/recommendations/participants` | Reads sent as `POST`: each scores the group's whole library, and the page asks again as the choices change. |
+| `play:feedback` | 300 an hour | `POST /play/recommendations/feedback`, `POST /play/recommendations/participants/feedback` | Each answer is a new row. |
+| `catalogue:browse` | 600 an hour | `GET /collection/users/:userId/browse/games` | A read, but each one scans the whole catalogue (`LIKE '%…%'` over every edition, plus a count). Browse waits 500 ms after typing stops, the propose-game form 300 ms. |
+
+These already had a budget: invitations (60 an hour), game proposals and
+`PUT /users/:userId/games` (30 an hour), adding to or removing from a shelf
+(300 an hour), `POST /auth/sync-from-clerk` (30 an hour), `POST /problems`
+(30 per address per 10 minutes) and page views (120 a minute).
+
+**No budget of its own** (the ceiling is enough):
+
+- `PUT` and `DELETE /groups/:groupId`, `DELETE /dashboard/users/:userId/groups/:groupId`:
+  the owner, on a group, and creating groups is limited.
+- `DELETE /invitations/:invitationId`, `POST /invitations/:invitationId/reject`:
+  remove an invitation, and sending them is limited.
+- `PUT` and `DELETE /notifications/:notificationId`, `PUT /settings/privacy`,
+  `PUT /users/:userId`, `PUT /profile/home` (at most 100 entries): the caller's
+  own rows, rewritten in place; nobody else is told.
+- `PATCH .../games/:gameId/edition`, `PATCH .../ownership`, `PUT .../wishlist`:
+  one row per game on the caller's own shelf or wishlist.
+- `DELETE /auth/account`: once per account.
+- `POST /webhooks/clerk`: public, but anything without Clerk's signature is
+  refused before it is read.
+
+**Public routes** (no sign-in), checked for what a flood costs:
+
+- `/health` answers from memory. `/health/ready` checks the database, Redis
+  and schema at most once every 10 seconds per server instance and repeats
+  that answer in between, so hammering it costs nothing more.
+- `/artwork/:file`: Vercel's CDN keeps each image for a year. A made-up hash
+  costs one indexed read and a redirect the CDN keeps for 5 minutes.
+- `GET /internal/daily-maintenance` answers `404` without `CRON_SECRET` and
+  `401` with a wrong one, before any read.
+- Floods from many addresses are for Vercel's firewall
+  ([environments.md](environments.md#firewall)).
+
+**Adding a route.** A new write fails the `rate-limited routes` test until it
+has a budget (an existing bucket when it does the same thing, such as a new
+session change in `sessions:edit`) or a line in that test's list saying why it
+needs none. Add the decision here too.
+
+**In the app.** A `429` shows one calm toast ("That's a lot in a short time.
+Wait a little, then try again.", or "You've reached the limit for this for now.
+Try again later." when `Retry-After` is over 10 minutes) and quiets the
+refused requests' own error toasts for 2 seconds (`rateLimitInterceptor`,
+`ToastService.slowDown`). CORS exposes `Retry-After` so the app can read it.
+Page views are refused silently. What to play shows the same advice in place of
+"check your connection".
+
 ## Changing a route or DTO
 
 1. update the source contract and relevant response schemas;
 2. regenerate and review the OpenAPI snapshot;
 3. add authorization, malformed-input, and privacy regression coverage;
-4. run the package checks listed in the package manifest.
+4. for a write, decide its rate limit ([Rate limits](#rate-limits));
+5. run the package checks listed in the package manifest.

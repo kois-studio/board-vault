@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 
+import { CacheModule } from '../../common/cache/cache.module.js'
 import { DatabaseModule } from '../../common/database/database.module.js'
 import { GameTitlesModule } from '../../core/game-titles/game-titles.module.js'
 import { GamesModule } from '../../core/games/games.module.js'
@@ -11,7 +12,7 @@ import { PlayController } from './play.controller.js'
 import { PlayService } from './play.service.js'
 
 @Module({
-    imports: [DatabaseModule, UsersModule, GamesModule, MeetsModule, MeetAccountGamesModule, GameTitlesModule],
+    imports: [CacheModule, DatabaseModule, UsersModule, GamesModule, MeetsModule, MeetAccountGamesModule, GameTitlesModule],
     providers: [PlayService],
     exports: [PlayService],
     controllers: [PlayController],

@@ -17,6 +17,8 @@ import {
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { IDEMPOTENCY_KEY_HEADER, readIdempotencyKey, type IdempotentRequest } from '../../../common/http/idempotency.js'
 import { MeetWithAttendeesAndGames } from '../../../common/types/meet.type.js'
 import {
@@ -68,7 +70,9 @@ export class SessionsController {
         return this.recordings.get(request.user.userId, sessionId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put(':sessionId/recording')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiResponse({ status: 200, type: SessionRecordingDto })
     @ApiResponse({ status: 409, description: 'The recording changed; reload before correcting it.' })
     correctRecording(
@@ -79,7 +83,9 @@ export class SessionsController {
         return this.recordings.correct(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put(':sessionId/plays/:position/results')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiResponse({ status: 200, type: SessionRecordingDto })
     resultsForPlay(
         @Req() request: { user: { userId: number } },
@@ -90,7 +96,9 @@ export class SessionsController {
         return this.recordings.results(request.user.userId, sessionId, position, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('live')
+    @RateLimit(RATE_LIMITS.createSession)
     @IdempotencyKeyHeader()
     @ApiResponse({ status: 201, type: LiveSessionCreatedDto })
     @IdempotencyResponses()
@@ -106,7 +114,9 @@ export class SessionsController {
         return this.sessionsService.getSessionDetails(request.user.userId, sessionId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post()
+    @RateLimit(RATE_LIMITS.createSession)
     @ApiOperation({ summary: 'Create a completed play session from selected attendees and games' })
     @IdempotencyKeyHeader()
     @ApiResponse({ status: 201, type: SessionCreatedDto })
@@ -115,7 +125,9 @@ export class SessionsController {
         return this.sessionsService.createCompletedSession(request.user.userId, body, idempotencyOf(request))
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('scheduled')
+    @RateLimit(RATE_LIMITS.createSession)
     @ApiOperation({ summary: 'Schedule a session for a group' })
     @IdempotencyKeyHeader()
     @ApiResponse({ status: 201, type: ScheduledSessionCreatedDto })
@@ -124,7 +136,9 @@ export class SessionsController {
         return this.sessionsService.createScheduledSession(request.user.userId, body, false, idempotencyOf(request))
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/attendees')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Replace the attendees of an editable session' })
     @ApiResponse({ status: 200, type: SessionAttendeesUpdatedDto })
     @ApiResponse({ status: 400, description: 'The session must retain at least one group member.' })
@@ -137,7 +151,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionAttendees(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/shortlist')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Replace the planned games of an editable session' })
     @ApiResponse({ status: 200, type: SessionShortlistUpdatedDto })
     @ApiResponse({ status: 400, description: 'The planned games must be owned by at least one group member.' })
@@ -150,7 +166,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionShortlist(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post(':sessionId/shortlist/:gameId')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Add one game to the shortlist, with the caller’s vote' })
     @ApiResponse({ status: 201, type: SessionGameProposedDto })
     @ApiResponse({ status: 400, description: 'The game must be owned by at least one group member, and the night still open.' })
@@ -163,7 +181,9 @@ export class SessionsController {
         return this.sessionsService.proposeSessionGame(request.user.userId, sessionId, gameId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put(':sessionId/votes/:gameId')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Vote for a shortlisted game: the caller would play it on the night' })
     @ApiResponse({ status: 200, type: SessionGameVotesUpdatedDto })
     @ApiResponse({ status: 400, description: 'Only shortlisted games of an open night can be voted for.' })
@@ -176,7 +196,9 @@ export class SessionsController {
         return this.sessionsService.setSessionGameVote(request.user.userId, sessionId, gameId, true)
     }
 
+    @UseGuards(RateLimitGuard)
     @Delete(':sessionId/votes/:gameId')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Take back the caller’s vote for a shortlisted game' })
     @ApiResponse({ status: 200, type: SessionGameVotesUpdatedDto })
     @ApiResponse({ status: 403, description: 'Only people coming to the game night may vote (ADR-0019).' })
@@ -188,7 +210,9 @@ export class SessionsController {
         return this.sessionsService.setSessionGameVote(request.user.userId, sessionId, gameId, false)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put(':sessionId/games/:gameId/bringer')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Say who brings a shortlisted game: yourself, or (organizer) a group person who owns it' })
     @ApiResponse({ status: 200, type: SessionGameBringersUpdatedDto })
     @ApiResponse({ status: 400, description: 'The bringer must own the game and be coming, and the game be on the shortlist.' })
@@ -202,7 +226,9 @@ export class SessionsController {
         return this.sessionsService.setSessionGameBringer(request.user.userId, sessionId, gameId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Delete(':sessionId/games/:gameId/bringer')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Clear who brings a shortlisted game (the bringer or the organizer)' })
     @ApiResponse({ status: 200, type: SessionGameBringersUpdatedDto })
     clearSessionGameBringer(
@@ -213,7 +239,9 @@ export class SessionsController {
         return this.sessionsService.setSessionGameBringer(request.user.userId, sessionId, gameId, null)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/played-games')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Replace the games actually played in an editable session' })
     @ApiResponse({ status: 200, type: SessionPlayedGamesUpdatedDto })
     @ApiResponse({ status: 400, description: 'Every played game must be owned by at least one group member.' })
@@ -226,7 +254,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionPlayedGames(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/rsvp')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Respond to the current user’s session invitation' })
     @ApiResponse({ status: 200, type: SessionRsvpUpdatedDto })
     @ApiResponse({ status: 403, description: 'The current user is not invited to this session.' })
@@ -238,7 +268,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionRsvp(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/attendance')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Record which invited members actually attended a session' })
     @ApiResponse({ status: 200, type: SessionAttendanceUpdatedDto })
     @ApiResponse({ status: 403, description: 'Only people coming to the game night may record attendance (ADR-0019).' })
@@ -250,7 +282,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionAttendance(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Patch(':sessionId/status')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Transition a session lifecycle status' })
     @ApiResponse({ status: 200, type: SessionStatusUpdatedDto })
     @ApiResponse({ status: 400, description: 'The requested lifecycle transition is invalid.' })
@@ -262,7 +296,9 @@ export class SessionsController {
         return this.sessionsService.updateSessionStatus(request.user.userId, sessionId, body)
     }
 
+    @UseGuards(RateLimitGuard)
     @Put(':sessionId/games/:gameId/results')
+    @RateLimit(RATE_LIMITS.editSession)
     @ApiOperation({ summary: 'Replace who won a played game, with optional scores' })
     @ApiResponse({ status: 200, type: GameResultsUpdatedDto })
     @ApiResponse({ status: 400, description: 'The game was not played, or a result names someone who did not play it.' })

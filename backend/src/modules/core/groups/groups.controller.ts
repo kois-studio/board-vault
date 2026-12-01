@@ -18,6 +18,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { RequestLocale } from '../../../common/decorators/request-locale.decorator.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { GroupOwnerGuard } from '../../../common/guards/group-owner.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { UserInGroupGuard } from '../../../common/guards/user-in-group.guard.js'
 import { GroupActivityPageDto, GroupActivityQuery } from '../../../common/types/group-activity.type.js'
 import {
@@ -56,7 +58,9 @@ export class GroupsController {
         return this.groupsService.getGroupsForAccount(request.user.userId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('/')
+    @RateLimit(RATE_LIMITS.createGroup)
     @ApiOperation({ summary: 'Create a new group', deprecated: true })
     @ApiResponse({ status: 201, description: 'The group has been succesfully created' })
     async createGroup(@Req() request: { user: { userId: number } }, @Body() groupBody: CreateGroupRequestBody) {
@@ -130,8 +134,9 @@ export class GroupsController {
         return this.groupAcquisitionService.getBoard(groupId, locale)
     }
 
-    @UseGuards(UserInGroupGuard)
+    @UseGuards(UserInGroupGuard, RateLimitGuard)
     @Post('/:groupId/acquisition-board')
+    @RateLimit(RATE_LIMITS.acquisitionBoard)
     @ApiOperation({ summary: 'Express interest in a game for the group' })
     @ApiResponse({ status: 201, description: 'Interest saved' })
     addAcquisitionInterest(
@@ -142,8 +147,9 @@ export class GroupsController {
         return this.groupAcquisitionService.addInterest(groupId, request.user.userId, body)
     }
 
-    @UseGuards(UserInGroupGuard)
+    @UseGuards(UserInGroupGuard, RateLimitGuard)
     @Delete('/:groupId/acquisition-board/:gameId')
+    @RateLimit(RATE_LIMITS.acquisitionBoard)
     @ApiOperation({ summary: 'Remove the current member’s acquisition interest' })
     @ApiResponse({ status: 200, description: 'Interest removed' })
     removeAcquisitionInterest(
@@ -154,8 +160,9 @@ export class GroupsController {
         return this.groupAcquisitionService.removeInterest(groupId, request.user.userId, gameId)
     }
 
-    @UseGuards(GroupOwnerGuard)
+    @UseGuards(GroupOwnerGuard, RateLimitGuard)
     @Put('/:groupId/acquisition-board/:gameId/decision')
+    @RateLimit(RATE_LIMITS.acquisitionBoard)
     @ApiOperation({ summary: 'Update the group acquisition decision (owner only)' })
     @ApiResponse({ status: 200, description: 'Group acquisition decision updated' })
     updateAcquisitionDecision(

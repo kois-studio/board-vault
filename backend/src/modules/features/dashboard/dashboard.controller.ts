@@ -4,6 +4,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { RequestLocale } from '../../../common/decorators/request-locale.decorator.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { UserInGroupGuard } from '../../../common/guards/user-in-group.guard.js'
 import { CreatedGroupDto, GroupOverviewDto, GroupShelfDto, LegacyCreateGroupParams } from '../../../common/types/group.type.js'
 import { UserStatsDto } from '../../../common/types/stats.type.js'
@@ -28,8 +30,9 @@ export class DashboardController {
         return this.dashboardService.getStatsOfUser(userId)
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Post('/users/:userId/groups/create/:groupName')
+    @RateLimit(RATE_LIMITS.createGroup)
     @ApiOperation({ summary: 'Create a new group', deprecated: false })
     @ApiResponse({ status: 201, type: CreatedGroupDto, description: 'Group created successfully' })
     async createGroup(@Param() params: LegacyCreateGroupParams) {
@@ -86,16 +89,18 @@ export class DashboardController {
         return this.dashboardService.getGroupMeetings(userId, groupId, locale)
     }
 
-    @UseGuards(UserOwnershipGuard, UserInGroupGuard)
+    @UseGuards(UserOwnershipGuard, UserInGroupGuard, RateLimitGuard)
     @Delete('/users/:userId/groups/:groupId/members')
+    @RateLimit(RATE_LIMITS.changeMembership)
     @ApiOperation({ summary: 'Leaves a group', deprecated: false })
     @ApiResponse({ status: 204, description: 'Member left successfully' })
     async leaveGroup(@Param('userId', ParseIntPipe) userId: number, @Param('groupId', ParseIntPipe) groupId: number) {
         return this.dashboardService.leaveGroup(userId, groupId)
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Delete('/users/:userId/groups/:groupId/members/:memberId')
+    @RateLimit(RATE_LIMITS.changeMembership)
     @ApiOperation({ summary: 'Removes a member from a group', deprecated: false })
     @ApiResponse({ status: 204, description: 'Member removed successfully' })
     async deleteMemberFromGroup(
