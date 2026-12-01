@@ -300,6 +300,30 @@
                             }
                         </section>
                     }
+
+                    <!-- The order played (#379), after the lists so ticking a game never moves the next one under the finger. -->
+                    @if (getSelectedGames().length > 1) {
+                        <section class="rounded-lg border border-bv-border p-3" aria-labelledby="play-order-heading" data-testid="play-order">
+                            <h3 id="play-order-heading" class="text-sm font-semibold" i18n="Heading of the order a game night's games were played in, in the games step of the form that records a game night">Order played</h3>
+                            <p class="mt-1 text-xs text-bv-text-muted" i18n="Under Order played in the games step of the form that records a game night">Games go in the order you tick them. Move one up or down if you played it earlier or later.</p>
+                            <ol class="mt-2 divide-y divide-bv-border">
+                                @for (selection of getSelectedGames(); track selection.game.id; let index = $index, first = $first, last = $last) {
+                                    @let title = getGameTitle(selection.game);
+                                    <li class="flex min-w-0 items-center gap-2 py-1" [attr.data-play-order]="selection.game.id">
+                                        <span class="w-6 shrink-0 text-center text-sm font-semibold text-bv-text-muted" aria-hidden="true">{{ index + 1 }}</span>
+                                        <span class="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{{ title }}</span>
+                                        <button type="button" data-move="earlier" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-bv-text-muted hover:bg-bv-surface-2 hover:text-bv-text disabled:opacity-40 disabled:hover:bg-transparent" [disabled]="first" [attr.aria-label]="moveLabel('earlier', title)" (click)="moveGame(selection.game.id, -1)">
+                                            <app-icon name="chevron-up" [size]="20" aria-hidden="true" />
+                                        </button>
+                                        <button type="button" data-move="later" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-bv-text-muted hover:bg-bv-surface-2 hover:text-bv-text disabled:opacity-40 disabled:hover:bg-transparent" [disabled]="last" [attr.aria-label]="moveLabel('later', title)" (click)="moveGame(selection.game.id, 1)">
+                                            <app-icon name="chevron-down" [size]="20" aria-hidden="true" />
+                                        </button>
+                                    </li>
+                                }
+                            </ol>
+                        </section>
+                    }
+                    <p class="sr-only" aria-live="polite" data-testid="play-order-status">{{ orderAnnouncement() }}</p>
                 </div>
             }
 
@@ -332,7 +356,8 @@
                             <div><dt class="text-bv-text-muted" i18n="Label of the date field of the form that records a game night">Day</dt><dd class="font-medium">{{ getSessionDateLabel() }}</dd></div>
                             <div><dt class="text-bv-text-muted" i18n="Heading of the people of a recorded game night">Who came</dt><dd class="font-medium wrap-anywhere">{{ getSelectedAttendeeNames() }}</dd></div>
                         </dl>
-                        <ul class="mt-4 space-y-2 border-t border-bv-border pt-4">
+                        <!-- In the order played (#379). -->
+                        <ol class="mt-4 space-y-2 border-t border-bv-border pt-4" data-testid="review-plays">
                             @for (play of recordedPlays(); track $index) {
                                 <li class="flex min-w-0 items-center gap-3">
                                     <image-background class="block h-10 w-10 shrink-0" [src]="playImage(play.gameId)" [alt]="''" />
@@ -342,7 +367,7 @@
                                     </span>
                                 </li>
                             }
-                        </ul>
+                        </ol>
                     </section>
                 </div>
             }

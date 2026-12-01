@@ -303,6 +303,14 @@ export class SessionGameVotesUpdatedDto {
     gameVotes: Array<MeetGameVotesDto>
 }
 
+export class SessionNotOwnedGamesUpdatedDto {
+    @ApiProperty({ example: 12 })
+    sessionId: number
+
+    @ApiProperty({ type: [Number], example: [7], description: 'Played games the night no longer asks an owner for (#382).' })
+    notOwnedGameIds: Array<number>
+}
+
 export class SetSessionGameBringerBody {
     @ApiProperty({
         example: 31,

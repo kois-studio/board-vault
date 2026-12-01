@@ -199,6 +199,15 @@
         <target>Impossible de charger le classement et les statistiques.</target>
       </segment>
     </unit>
+    <unit id="1082890778092666111">
+      <notes>
+        <note category="description">Toast when a game played on a game night could not be added to your shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>Could not add it to your shelf. Try again.</source>
+        <target>Impossible de l’ajouter à ton étagère. Réessaie.</target>
+      </segment>
+    </unit>
     <unit id="1083488372659387798">
       <notes>
         <note category="description">Shown while the group&apos;s settings page loads</note>
@@ -1115,6 +1124,15 @@
         <target>S’appuie sur l’étagère commune du groupe</target>
       </segment>
     </unit>
+    <unit id="1609405585203817622">
+      <notes>
+        <note category="description">Toast when the answer about who owns a game played on a game night could not be saved</note>
+      </notes>
+      <segment state="translated">
+        <source>Could not save your answer. Try again.</source>
+        <target>Impossible d’enregistrer ta réponse. Réessaie.</target>
+      </segment>
+    </unit>
     <unit id="1611204955714241765">
       <notes>
         <note category="description">Stands for the name of a group you are no longer in; the placeholder is its number</note>
@@ -1337,6 +1355,15 @@
         <target><ph id="0" equiv="actor" disp="actor"/> a annulé la reprise de <ph id="1" equiv="person" disp="person"/> dans <ph id="2" equiv="group" disp="group"/>. Tu es dans le groupe sous ton propre nom.</target>
       </segment>
     </unit>
+    <unit id="1718902166445648913">
+      <notes>
+        <note category="description">Toast after adding a game played on a game night to your shelf from the question about who owns it; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="title" disp="gameTitle(game)"/> is on your shelf now.</source>
+        <target><ph id="0" equiv="title" disp="gameTitle(game)"/> est maintenant sur ton étagère.</target>
+      </segment>
+    </unit>
     <unit id="1722403458135931707">
       <notes>
         <note category="description">Heading of the empty state of My Games</note>
@@ -1380,6 +1407,15 @@
       <segment state="translated">
         <source>Your game nights could not be loaded.</source>
         <target>Impossible de charger tes soirées jeux.</target>
+      </segment>
+    </unit>
+    <unit id="1749195934242050523">
+      <notes>
+        <note category="description">Heading of the order a game night&apos;s games were played in, in the games step of the form that records a game night</note>
+      </notes>
+      <segment state="translated">
+        <source>Order played</source>
+        <target>Ordre des jeux</target>
       </segment>
     </unit>
     <unit id="1773516898174063069">
@@ -2284,6 +2320,15 @@
       <segment state="translated">
         <source>Loading plays…</source>
         <target>Chargement des parties…</target>
+      </segment>
+    </unit>
+    <unit id="2251002926769380464">
+      <notes>
+        <note category="description">Button that says a game played on a game night is nobody&apos;s in the group, such as a café&apos;s or a borrowed one; the night stops asking who owns it</note>
+      </notes>
+      <segment state="translated">
+        <source>Not ours</source>
+        <target>Pas à nous</target>
       </segment>
     </unit>
     <unit id="2251647579667259226">
@@ -4114,6 +4159,15 @@
       <segment state="translated">
         <source>Add a game for <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></source>
         <target>Ajouter un jeu de <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="3187067494364541671">
+      <notes>
+        <note category="description">Accessible name of the button that moves a game one place earlier in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment state="translated">
+        <source>Move <ph id="0" equiv="title" disp="title"/> earlier</source>
+        <target>Placer <ph id="0" equiv="title" disp="title"/> plus tôt</target>
       </segment>
     </unit>
     <unit id="318898779291119217">
@@ -8266,6 +8320,15 @@
         <target>Déjà joué par ce groupe</target>
       </segment>
     </unit>
+    <unit id="5153756578167872830">
+      <notes>
+        <note category="description">Toast after saying nobody in the group owns a game played on a game night; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source>This game night won’t ask who owns <ph id="0" equiv="title" disp="gameTitle(game)"/> again.</source>
+        <target>Cette soirée jeux ne demandera plus à qui est <ph id="0" equiv="title" disp="gameTitle(game)"/>.</target>
+      </segment>
+    </unit>
     <unit id="5159913659351412884">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -10242,6 +10305,15 @@
         <target>Accès refusé : tu n’as pas l’autorisation de voir cette page.</target>
       </segment>
     </unit>
+    <unit id="6170814317996700669">
+      <notes>
+        <note category="description">Under Played tonight on a game night going on now, with two or more games marked</note>
+      </notes>
+      <segment state="translated">
+        <source>In the order you marked them. To change it, use Edit games and players.</source>
+        <target>Dans l’ordre où vous les avez marqués. Pour le changer, utilise Modifier les jeux et les personnes.</target>
+      </segment>
+    </unit>
     <unit id="6174219018857528884">
       <notes>
         <note category="description">Password warning in Clerk, the sign-in provider</note>
@@ -10339,6 +10411,15 @@
       <segment state="translated">
         <source>Go back home</source>
         <target>Retour à l’accueil</target>
+      </segment>
+    </unit>
+    <unit id="6268199726202314420">
+      <notes>
+        <note category="description">Under Order played in the games step of the form that records a game night</note>
+      </notes>
+      <segment state="translated">
+        <source>Games go in the order you tick them. Move one up or down if you played it earlier or later.</source>
+        <target>Les jeux suivent l’ordre où tu les coches. Monte ou descends un jeu si vous y avez joué plus tôt ou plus tard.</target>
       </segment>
     </unit>
     <unit id="627299534093480631">
@@ -10780,6 +10861,15 @@
         <target>Inviter tes proches</target>
       </segment>
     </unit>
+    <unit id="6432424850183931512">
+      <notes>
+        <note category="description">Button that adds a game played on a game night, which nobody in the group has, to your shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s mine</source>
+        <target>C’est le mien</target>
+      </segment>
+    </unit>
     <unit id="6434338276809295262">
       <notes>
         <note category="description">Error under the display name field when Board Vault did not answer in time, so the new name may or may not be saved</note>
@@ -10967,6 +11057,15 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {Played <ph id="0" equiv="INTERPOLATION"/> time} other {Played <ph id="1" equiv="INTERPOLATION"/> times}}</source>
         <target>{VAR_PLURAL, plural, one {Joué <ph id="0" equiv="INTERPOLATION"/> fois} other {Joué <ph id="1" equiv="INTERPOLATION"/> fois}}</target>
+      </segment>
+    </unit>
+    <unit id="6548583418232498055">
+      <notes>
+        <note category="description">Accessible name of the button that moves a game one place later in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment state="translated">
+        <source>Move <ph id="0" equiv="title" disp="title"/> later</source>
+        <target>Placer <ph id="0" equiv="title" disp="title"/> plus tard</target>
       </segment>
     </unit>
     <unit id="6558378588786598467">
@@ -12244,6 +12343,15 @@
       <segment state="translated">
         <source>Who and when</source>
         <target>Qui et quand</target>
+      </segment>
+    </unit>
+    <unit id="7175236593171714690">
+      <notes>
+        <note category="description">Read by screen readers after a game moves in the order a game night&apos;s games were played; the game, its new place and how many games there are</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="title" disp="title"/> is now number <ph id="1" equiv="place" disp="place"/> of <ph id="2" equiv="total" disp="total"/></source>
+        <target><ph id="0" equiv="title" disp="title"/> est maintenant en position <ph id="1" equiv="place" disp="place"/> sur <ph id="2" equiv="total" disp="total"/></target>
       </segment>
     </unit>
     <unit id="7176013234817080413">
@@ -15698,6 +15806,15 @@
         <target>Coche les jeux auxquels vous avez joué. Toutes les personnes venues sont marquées comme ayant joué ; décoche celles qui ont passé leur tour.</target>
       </segment>
     </unit>
+    <unit id="8855501952487765979">
+      <notes>
+        <note category="description">Accessible name of the question under a played game that nobody in the group owns; the placeholder is the game title</note>
+      </notes>
+      <segment state="translated">
+        <source>Who owns <ph id="0" equiv="title" disp="title"/>?</source>
+        <target>À qui est <ph id="0" equiv="title" disp="title"/> ?</target>
+      </segment>
+    </unit>
     <unit id="8867105318039392701">
       <notes>
         <note category="description">Under the first step once done; the group name, then how many people came</note>
@@ -16023,6 +16140,15 @@
       <segment state="translated">
         <source>Recent sessions could not be loaded.</source>
         <target>Impossible de charger les dernières soirées.</target>
+      </segment>
+    </unit>
+    <unit id="9040593699390893094">
+      <notes>
+        <note category="description">Under a game played on a finished game night that nobody in the group has on their shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>Nobody here has this. Is it yours?</source>
+        <target>Personne du groupe ne l’a. Il est à toi ?</target>
       </segment>
     </unit>
     <unit id="904286373243403849">

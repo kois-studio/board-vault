@@ -46,6 +46,9 @@ function createDatabaseMock() {
         removeMeetGameVote: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
         deleteMeetGameVotesOffShortlist: vi.fn().mockResolvedValue({ rowsAffected: 0 }),
         getMeetGameBringers: vi.fn().mockResolvedValue([]),
+        getMeetNotOwnedGameIds: vi.fn().mockResolvedValue([]),
+        addMeetNotOwnedGame: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
+        removeMeetNotOwnedGame: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
         setMeetGameBringer: vi.fn().mockResolvedValue(true),
         forgetWhoIsNotComing: vi.fn().mockResolvedValue(undefined),
         accountOwnsGame: vi.fn().mockResolvedValue(true),
@@ -104,6 +107,7 @@ describe('SessionsService', () => {
             gameResults: [],
             gameVotes: [],
             gameBringers: [],
+            notOwnedGameIds: [],
         })
         expect(database.getMeetDetailsByIdForAccount).toHaveBeenCalledWith(12, 2)
     })
@@ -749,6 +753,44 @@ describe('SessionsService', () => {
 
             await service.updateSessionShortlist(2, 12, { plannedGameIds: [42] })
             expect(database.deleteMeetGameVotesOffShortlist).toHaveBeenCalledWith(12)
+        })
+    })
+
+    describe('a played game nobody in the group owns (#382)', () => {
+        const asActor = (isGroupOwner: 0 | 1, myRsvpStatus: string | null, status = 'completed') => {
+            const database = createDatabaseMock()
+
+            database.getMeetAccessForAccount.mockResolvedValue({
+                rows: [[12, 7, 1, '2026-08-16T19:30:00.000Z', 0, status, 'Europe/Madrid', null, isGroupOwner, myRsvpStatus]],
+            })
+            database.getPlayedGameIdsByMeetId.mockResolvedValue([42])
+            return { database, service: new SessionsService(fakeDatabase(database), fakeActivityNotifier()) }
+        }
+
+        it('lets someone who was there say a played game is nobody’s, and take it back', async () => {
+            const { database, service } = asActor(0, 'accepted')
+
+            database.getMeetNotOwnedGameIds.mockResolvedValue([42])
+            await expect(service.setSessionGameNotOwned(2, 12, 42, true)).resolves.toEqual({ sessionId: 12, notOwnedGameIds: [42] })
+            expect(database.addMeetNotOwnedGame).toHaveBeenCalledWith(12, 42, 2)
+
+            database.getMeetNotOwnedGameIds.mockResolvedValue([])
+            await expect(service.setSessionGameNotOwned(2, 12, 42, false)).resolves.toEqual({ sessionId: 12, notOwnedGameIds: [] })
+            expect(database.removeMeetNotOwnedGame).toHaveBeenCalledWith(12, 42)
+        })
+
+        it('refuses people who were not there, games not played, and nights not finished', async () => {
+            await expect(asActor(0, 'declined').service.setSessionGameNotOwned(2, 12, 42, true)).rejects.toThrow(ForbiddenException)
+            await expect(asActor(0, null).service.setSessionGameNotOwned(2, 12, 42, false)).rejects.toThrow(ForbiddenException)
+            await expect(asActor(0, 'accepted').service.setSessionGameNotOwned(2, 12, 43, true)).rejects.toThrow(BadRequestException)
+            await expect(asActor(0, 'accepted', 'active').service.setSessionGameNotOwned(2, 12, 42, true)).rejects.toThrow(
+                BadRequestException,
+            )
+
+            const groupOwner = asActor(1, null)
+
+            await groupOwner.service.setSessionGameNotOwned(1, 12, 42, true)
+            expect(groupOwner.database.addMeetNotOwnedGame).toHaveBeenCalledWith(12, 42, 1)
         })
     })
 

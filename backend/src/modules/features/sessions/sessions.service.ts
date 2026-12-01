@@ -19,6 +19,7 @@ import type {
     SessionShortlistUpdatedDto,
     SessionGameProposedDto,
     SessionGameVotesUpdatedDto,
+    SessionNotOwnedGamesUpdatedDto,
     SessionGameBringersUpdatedDto,
     SetSessionGameBringerBody,
     SessionPlayedGamesUpdatedDto,
@@ -74,10 +75,11 @@ export class SessionsService {
 
     async getSessionDetails(actorAccountId: number, sessionId: number): Promise<MeetWithAttendeesAndGames> {
         // The votes and bringers are read with the details; they are only returned once the details show the actor may see the session (#251).
-        const [result, gameVotes, gameBringers] = await Promise.all([
+        const [result, gameVotes, gameBringers, notOwnedGameIds] = await Promise.all([
             this.databaseService.sessions.getMeetDetailsByIdForAccount(sessionId, actorAccountId),
             this.databaseService.sessions.getMeetGameVotes(sessionId),
             this.databaseService.sessions.getMeetGameBringers(sessionId),
+            this.databaseService.sessions.getMeetNotOwnedGameIds(sessionId),
         ])
         const session = mapMeetDetailsResult(result)
 
@@ -87,6 +89,7 @@ export class SessionsService {
 
         session.gameVotes = gameVotes
         session.gameBringers = gameBringers
+        session.notOwnedGameIds = notOwnedGameIds
 
         return session
     }
@@ -587,6 +590,44 @@ export class SessionsService {
         }
 
         return { sessionId, gameVotes: await this.databaseService.sessions.getMeetGameVotes(sessionId) }
+    }
+
+    /**
+     * "Nobody's in the group" for a game played on a finished night (#382): the night's page stops asking who owns
+     * it, for everyone. Anyone who was there answers, or takes it back: the people who can correct what was played
+     * (players, ADR-0019). One answer per game and night; taking it back clears it whoever gave it.
+     */
+    async setSessionGameNotOwned(
+        actorAccountId: number,
+        sessionId: number,
+        gameId: number,
+        notOwned: boolean,
+    ): Promise<SessionNotOwnedGamesUpdatedDto> {
+        const sessionRow = await this.requireSessionRole(
+            sessionId,
+            actorAccountId,
+            'player',
+            'Only people who were at the game night can say who owns its games',
+        )
+        const status = String(sessionRow[5] ?? 'completed')
+
+        if (status !== 'completed') {
+            throw new BadRequestException(`Only a finished night asks who owns its games, not a ${status} one`)
+        }
+
+        const { sessions } = this.databaseService
+
+        if (!(await sessions.getPlayedGameIdsByMeetId(sessionId)).includes(gameId)) {
+            throw new BadRequestException('Only games played on the night can be answered for')
+        }
+
+        if (notOwned) {
+            await sessions.addMeetNotOwnedGame(sessionId, gameId, actorAccountId)
+        } else {
+            await sessions.removeMeetNotOwnedGame(sessionId, gameId)
+        }
+
+        return { sessionId, notOwnedGameIds: await sessions.getMeetNotOwnedGameIds(sessionId) }
     }
 
     /**
