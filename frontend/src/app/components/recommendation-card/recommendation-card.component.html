@@ -1,10 +1,10 @@
 <article class="flex h-full gap-4 rounded-lg border bg-bv-surface p-4 shadow-sm" [class]="isTopPick() ? 'border-bv-primary/40' : 'border-bv-border'" [attr.aria-label]="title()">
     @if (link(); as link) {
     <a [routerLink]="link" class="shrink-0 self-start" tabindex="-1" aria-hidden="true">
-        <image-background class="block h-20 w-20 overflow-hidden rounded sm:h-24 sm:w-24" [src]="imageUrl()" [alt]="''" />
+        <image-background class="block h-20 w-20 overflow-hidden rounded sm:h-24 sm:w-24" [src]="imageUrl()" [alt]="''" [title]="title()" [seed]="gameId()" />
     </a>
     } @else {
-    <image-background class="block h-20 w-20 shrink-0 self-start overflow-hidden rounded sm:h-24 sm:w-24" [src]="imageUrl()" [alt]="''" />
+    <image-background class="block h-20 w-20 shrink-0 self-start overflow-hidden rounded sm:h-24 sm:w-24" [src]="imageUrl()" [alt]="''" [title]="title()" [seed]="gameId()" />
     }
     <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">

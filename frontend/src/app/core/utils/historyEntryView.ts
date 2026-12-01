@@ -6,17 +6,6 @@ import { formatWinners, type HistoryParticipant, mergeHistoryParticipants } from
 import { initialsAvatar } from './initialsAvatar'
 import { sessionDate, sessionDateParts } from './sessionTiming'
 
-/** First letters of the first two words: "Love Letter" is "LL". */
-export function gameInitials(title: string): string {
-    return title
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((word) => word[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-}
-
 /** People without an avatar (no account) show their initials. */
 export function participantAvatar(person: HistoryParticipant): NonNullable<HistoryParticipant['avatar']> {
     return person.avatar ?? (initialsAvatar(person.displayName) as NonNullable<HistoryParticipant['avatar']>)
@@ -75,7 +64,6 @@ export function toHistoryEntryView(
             return {
                 key: String(gamePlayed.gameData.id),
                 title,
-                initials: gameInitials(title),
                 imageUrl: gamePlayed.gameData.imageUrl || null,
                 link: ['/games', gamePlayed.gameData.id],
                 winners: formatWinners(winners.map((player) => player.displayName)),

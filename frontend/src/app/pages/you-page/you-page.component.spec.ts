@@ -207,9 +207,12 @@ describe('YouPageComponent', () => {
 
     it('lists the games you played most, with their plays and your wins, as the server counted them', async () => {
         const { element } = await render()
-        const played = [...element.querySelectorAll('section[aria-labelledby="you-played-heading"] li')].map((li) =>
-            li.textContent?.replace('Artwork unavailable', '').replace(/\s+/g, ' ').trim(),
-        )
+        // What a screen reader hears: the cover's stand-in (a title tile, #387) is hidden from it.
+        const played = [...element.querySelectorAll('section[aria-labelledby="you-played-heading"] li')].map((li) => {
+            const heard = li.cloneNode(true) as HTMLElement
+            for (const hidden of heard.querySelectorAll('[aria-hidden="true"]')) hidden.remove()
+            return heard.textContent?.replace(/\s+/g, ' ').trim()
+        })
 
         expect(played).toEqual(['Azul3 plays 1 win', 'Catan1 play 1 win'])
     })

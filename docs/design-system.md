@@ -152,6 +152,37 @@ from the earlier avatar palette onto the nearest player colour.
 | `--bv-player-8` | `#BE185D` | `#F9A8D4` |
 | `--bv-on-player` | `#FFFFFF` | `#14101A` |
 
+### Title tiles
+
+A game without artwork, or whose artwork does not load, shows a title tile
+(#387): its title in bold on one of six Ciruela colours. The colour comes from
+the game's id (`id mod 6`), so a game looks the same on every page and every
+visit. Nothing is stored and nothing is requested: the frontend draws it.
+
+- Pass the game's title and id to `<image-background [title]="…" [seed]="…">`.
+  A thumbnail drawn without it, such as the history rows, places
+  `<app-title-tile class="absolute inset-0">` under its `<img>`.
+- The tile sizes its text to its own width. It cuts the title after three
+  lines with an ellipsis; below 4.5rem wide (64 px thumbnails and smaller)
+  it shows the initials ("Love Letter" is "LL").
+- Its text is hidden from screen readers: the frame names the game
+  ("Codenames cover unavailable"), or is hidden too when the picture is
+  decorative (an empty `alt`) because the title is next to it.
+- Administration keeps its plain "no image" mark, so admins can see which
+  games still need artwork.
+- The tiles are not player colours: they name no one.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `--bv-tile-1` / `--bv-on-tile-1` | `#8A2C7A` / `#FFFFFF` | same |
+| `--bv-tile-2` / `--bv-on-tile-2` | `#FFD166` / `#3A0B30` | same |
+| `--bv-tile-3` / `--bv-on-tile-3` | `#3A0B30` / `#FFD166` | `#4A1440` / `#FFD166` |
+| `--bv-tile-4` / `--bv-on-tile-4` | `#F7E3F1` / `#6B1B5D` | `#3D1E36` / `#F4B8E4` |
+| `--bv-tile-5` / `--bv-on-tile-5` | `#E2D3F1` / `#4A1F63` | `#33264A` / `#D8B4FE` |
+| `--bv-tile-6` / `--bv-on-tile-6` | `#A63A66` / `#FFFFFF` | same |
+
+The other themes keep these Ciruela tiles.
+
 ### Contrast (WCAG AA)
 
 Text needs 4.5:1, large text and icons 3:1.
@@ -163,7 +194,7 @@ Two known exceptions: Sunglow as an icon on a light surface (1.4:1), which
 the rules above forbid, and status text on surface-2 (4.2:1 in Ciruela
 light), so keep success, warning, and danger text off surface-2. Notices
 tinted `bg-bv-warning/10` on the page are checked for text, muted text, and
-the warning icon. Add new
+the warning icon, and each title tile's text on its colour. Add new
 pairs to the script before using them.
 
 Use Lucide icons through `<app-icon name="…">` alongside text; icons are

@@ -82,7 +82,7 @@
                         @for (line of mostPlayed(); track line.game.id) {
                             <li>
                                 <a [routerLink]="['/games', line.game.id]" class="flex items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface p-2 pr-4 transition hover:border-bv-primary/40">
-                                    <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><image-background class="h-full" [src]="line.game.imageUrl" [alt]="''" /></span>
+                                    <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><image-background class="h-full" [src]="line.game.imageUrl" [alt]="''" [title]="title(line.game)" [seed]="line.game.id" /></span>
                                     <span class="min-w-0 flex-1 truncate font-medium" [attr.lang]="titleLanguage(line.game)">{{ title(line.game) }}</span>
                                     <span class="shrink-0 text-right text-xs text-secondary">
                                         <span class="block font-semibold text-bv-text" i18n="On your own page, next to a game you play most: how many times you played it">{line.plays, plural, one {{{ line.plays }} play} other {{{ line.plays }} plays}}</span>
@@ -109,7 +109,7 @@
                         @for (review of topRated(); track review.gameId) {
                             <li>
                                 <a [routerLink]="['/games', review.gameId]" class="flex items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface p-2 pr-4 transition hover:border-bv-primary/40">
-                                    <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><image-background class="h-full" [src]="review.gameData.imageUrl" [alt]="''" /></span>
+                                    <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><image-background class="h-full" [src]="review.gameData.imageUrl" [alt]="''" [title]="title(review.gameData)" [seed]="review.gameId" /></span>
                                     <span class="min-w-0 flex-1 truncate font-medium" [attr.lang]="titleLanguage(review.gameData)">{{ title(review.gameData) }}</span>
                                     <review-display class="shrink-0" [review]="review.review" />
                                 </a>

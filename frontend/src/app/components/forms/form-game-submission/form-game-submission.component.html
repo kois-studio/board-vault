@@ -28,7 +28,7 @@
           @for (game of matches(); track game.id) {
             <li>
               <a class="flex items-center gap-3 rounded-lg p-1 hover:bg-bv-surface-2" [routerLink]="['/games', game.id]">
-                <image-background class="block h-10 w-10 shrink-0 rounded-md" [src]="game.imageUrl" [alt]="''" />
+                <image-background class="block h-10 w-10 shrink-0 rounded-md" [src]="game.imageUrl" [alt]="''" [title]="game | gameTitle" [seed]="game.id" />
                 <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ game | gameTitle }}</span>
                 @if (isOwned(game.id)) {
                   <span class="shrink-0 text-xs font-medium text-bv-success" i18n="Next to a catalogue game in the game proposal form when it is already in your games">In your games</span>

@@ -12,6 +12,8 @@ import { ReviewDisplayComponent } from '../ui/review-display/review-display.comp
 })
 export class CardGameComponent {
     readonly title = input.required<string>()
+    /** Picks the colour of the title tile shown when the game has no artwork (#387). */
+    readonly gameId = input<number | null>(null)
     readonly imageUrl = input.required<string>()
     readonly gameAvgDuration = input.required<number>()
     readonly minPlayers = input.required<number>()

@@ -108,7 +108,8 @@ describe where the catalogue comes from.
   title on the box, and the original language is not always marked. The
   review of the candidate file catches what it can; admins fix the rest.
 - Many imported games have no playing time and no artwork. The app must show
-  them as unknown, not as zero (#362).
+  them as unknown, not as zero (#362). A game without artwork shows a title
+  tile drawn by the frontend (#387, `docs/design-system.md` → Title tiles).
 - Wikidata misses games that nobody added to it, often recent or local ones.
   Proposals still cover those, and we can add missing items to Wikidata
   ourselves.

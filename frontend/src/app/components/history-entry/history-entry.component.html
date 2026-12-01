@@ -34,17 +34,18 @@
                 @for (game of item.games; track game.key) {
                 <li class="flex min-w-0 items-center gap-3 rounded-lg bg-bv-surface-2 p-2">
                     @if (game.link; as link) {
-                    <a [routerLink]="link" [attr.aria-label]="viewLabel(game.title)" class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-bv-primary-soft text-sm font-bold text-bv-on-primary-soft">
-                        <span aria-hidden="true">{{ game.initials }}</span>
+                    <a [routerLink]="link" [attr.aria-label]="viewLabel(game.title)" class="relative block h-12 w-12 shrink-0 overflow-hidden rounded">
+                        <!-- Under the artwork, and in its place when there is none or it does not load (#387). -->
+                        <app-title-tile class="absolute inset-0" [title]="game.title" [seed]="game.key" />
                         @if (game.imageUrl) {
-                        <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" (error)="hideBrokenImage($event)" />
+                        <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full bg-bv-surface-2 object-cover" (error)="hideBrokenImage($event)" />
                         }
                     </a>
                     } @else {
-                    <span class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-bv-primary-soft text-sm font-bold text-bv-on-primary-soft" aria-hidden="true">
-                        {{ game.initials }}
+                    <span class="relative block h-12 w-12 shrink-0 overflow-hidden rounded" aria-hidden="true">
+                        <app-title-tile class="absolute inset-0" [title]="game.title" [seed]="game.key" />
                         @if (game.imageUrl) {
-                        <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" (error)="hideBrokenImage($event)" />
+                        <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full bg-bv-surface-2 object-cover" (error)="hideBrokenImage($event)" />
                         }
                     </span>
                     }

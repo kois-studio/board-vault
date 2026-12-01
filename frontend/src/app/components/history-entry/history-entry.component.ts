@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router'
 import type { GroupStanding, UserType } from '../../api/api.types'
 import { PeopleFacesComponent, type PersonFace } from '../people-faces/people-faces.component'
 import { IconComponent } from '../ui/icon/icon.component'
+import { TitleTileComponent } from '../ui/title-tile/title-tile.component'
 
 export type HistoryEntryView = {
     id: string
@@ -22,9 +23,9 @@ export type HistoryEntryView = {
     /** The viewer neither came nor played: a night of their group's history they were not at (#373). */
     absent?: boolean
     games: Array<{
+        /** The game's id: also picks its title tile's colour when it has no artwork (#387). */
         key: string
         title: string
-        initials: string
         imageUrl: string | null
         link: Array<string | number> | null
         /** "Ana won", or empty when no winner was recorded. */
@@ -42,7 +43,7 @@ export type HistoryEntryView = {
 /** One recorded game night: who came, what they played, who won. The history page and the landing example render it. */
 @Component({
     selector: 'app-history-entry',
-    imports: [RouterLink, IconComponent, PeopleFacesComponent],
+    imports: [RouterLink, IconComponent, PeopleFacesComponent, TitleTileComponent],
     templateUrl: './history-entry.component.html',
 })
 export class HistoryEntryComponent {

@@ -50,7 +50,8 @@ This creates `data/board-vault.local.db` inside your checkout with sample
 games, a group, and sessions. It also creates or reuses two test users in the
 development Clerk instance. Run it again at any time to start over; it only
 touches your own local file. The sample games have no artwork (their image
-addresses are placeholders), so their cards show "Artwork unavailable".
+addresses are placeholders), so their cards show each game's title tile
+instead.
 
 ## 5. Run the app
 

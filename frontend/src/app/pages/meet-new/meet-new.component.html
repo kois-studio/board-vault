@@ -140,7 +140,7 @@
                                     [attr.aria-pressed]="chosen"
                                     (click)="togglePlannedGame(entry.game.id)"
                                 >
-                                    <image-background class="h-12 w-12 shrink-0" [src]="entry.game.imageUrl" [alt]="entry.title | coverAlt" />
+                                    <image-background class="h-12 w-12 shrink-0" [src]="entry.game.imageUrl" [alt]="entry.title | coverAlt" [title]="entry.title" [seed]="entry.game.id" />
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate font-medium" [title]="entry.title">{{ entry.title }}</span>
                                         <span class="block truncate text-xs text-bv-text-muted" [title]="ownersLabel(entry)">{{ ownersLabel(entry) }}</span>

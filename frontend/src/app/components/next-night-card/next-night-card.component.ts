@@ -10,6 +10,7 @@ import { type NightSummary, summariseNight } from '../../core/utils/nightSummary
 import { relativeDay, sessionDate, upcomingState } from '../../core/utils/sessionTiming'
 import { SessionAnswerComponent } from '../session-answer/session-answer.component'
 import { ButtonComponent } from '../ui/button/button.component'
+import { TitleTileComponent } from '../ui/title-tile/title-tile.component'
 
 const COVERS_SHOWN = 3
 
@@ -18,7 +19,7 @@ const COVERS_SHOWN = 3
  * leans towards, and your answer. Counts and the shortlist come from the night itself, read once per change.
  */
 @Component({
-    imports: [ButtonComponent, NgTemplateOutlet, RouterLink, SessionAnswerComponent],
+    imports: [ButtonComponent, NgTemplateOutlet, RouterLink, SessionAnswerComponent, TitleTileComponent],
     selector: 'app-next-night-card',
     templateUrl: 'next-night-card.component.html',
 })

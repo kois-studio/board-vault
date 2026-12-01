@@ -1,9 +1,11 @@
+<!-- An empty alt is decorative (the title is next to it), so its stand-in is hidden from screen readers too. -->
 <div
     class="flex h-full w-full items-center justify-center overflow-hidden rounded bg-bv-surface-2"
-    [attr.role]="src() && !hasError() ? null : 'img'"
-    [attr.aria-label]="src() && !hasError() ? null : unavailableLabel()"
+    [attr.role]="showsImage() || !alt() ? null : 'img'"
+    [attr.aria-label]="showsImage() || !alt() ? null : unavailableLabel()"
+    [attr.aria-hidden]="!showsImage() && !alt() ? 'true' : null"
 >
-    @if (src() && !hasError()) {
+    @if (showsImage()) {
         <img
             class="h-full w-full object-contain"
             [src]="src()"
@@ -12,10 +14,13 @@
             decoding="async"
             (error)="handleImageError()"
         />
+    } @else if (title()) {
+        <!-- No artwork, as for most imported games (ADR-0030), or it did not load: the game's title tile (#387). -->
+        <app-title-tile [title]="title()!" [seed]="tileSeed()" />
     } @else if (src()) {
         <span class="px-2 text-center text-xs text-bv-text-muted" i18n="Shown in place of a game's picture that does not load">Artwork unavailable</span>
     } @else {
-        <!-- No artwork yet, as for most imported games (ADR-0030): a quiet mark, so a grid of them reads as deliberate. -->
+        <!-- No artwork and no title to show: a quiet mark, so a grid of them reads as deliberate. -->
         <span class="block aspect-square w-2/5 max-w-16 text-bv-text-muted opacity-50"><app-icon class="block h-full w-full" name="dices" size="100%" [strokeWidth]="1.25" /></span>
     }
 </div>

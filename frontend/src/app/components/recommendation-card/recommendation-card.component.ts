@@ -18,6 +18,8 @@ export type RecommendationGroupSignal = { interestedCount: number; interestedNam
 })
 export class RecommendationCardComponent {
     readonly title = input.required<string>()
+    /** Picks the colour of the title tile shown when the game has no artwork (#387). */
+    readonly gameId = input<number | null>(null)
     readonly imageUrl = input.required<string>()
     /** Router link to the game; null renders the title as text. */
     readonly link = input<Array<string | number> | null>(null)

@@ -79,6 +79,8 @@ const pairs = mode => [
     ['warning', 'warning/10', 3],
     // Rating stars: warning in light mode, Sunglow in dark mode.
     ...surfaces.map(surface => [mode === 'light' ? 'warning' : 'accent', surface, 3]),
+    // The title tile of a game without artwork (#387): its title on each of the six colours.
+    ...[1, 2, 3, 4, 5, 6].map(tile => [`on-tile-${tile}`, `tile-${tile}`, 4.5]),
 ]
 
 const report = []

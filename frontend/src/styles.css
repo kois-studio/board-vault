@@ -40,6 +40,19 @@
     --bv-player-7: #7e22ce;
     --bv-player-8: #be185d;
     --bv-on-player: #ffffff;
+    /* Title tiles for games without artwork (#387): Ciruela colours, one picked per game. Each on-tile is its text. */
+    --bv-tile-1: #8a2c7a;
+    --bv-on-tile-1: #ffffff;
+    --bv-tile-2: #ffd166;
+    --bv-on-tile-2: #3a0b30;
+    --bv-tile-3: #3a0b30;
+    --bv-on-tile-3: #ffd166;
+    --bv-tile-4: #f7e3f1;
+    --bv-on-tile-4: #6b1b5d;
+    --bv-tile-5: #e2d3f1;
+    --bv-on-tile-5: #4a1f63;
+    --bv-tile-6: #a63a66;
+    --bv-on-tile-6: #ffffff;
     --bv-shadow-lift: 0 24px 48px -24px rgb(58 11 48 / 0.35);
 }
 
@@ -72,6 +85,18 @@
     --bv-player-7: #d8b4fe;
     --bv-player-8: #f9a8d4;
     --bv-on-player: #14101a;
+    --bv-tile-1: #8a2c7a;
+    --bv-on-tile-1: #ffffff;
+    --bv-tile-2: #ffd166;
+    --bv-on-tile-2: #3a0b30;
+    --bv-tile-3: #4a1440;
+    --bv-on-tile-3: #ffd166;
+    --bv-tile-4: #3d1e36;
+    --bv-on-tile-4: #f4b8e4;
+    --bv-tile-5: #33264a;
+    --bv-on-tile-5: #d8b4fe;
+    --bv-tile-6: #a63a66;
+    --bv-on-tile-6: #ffffff;
     --bv-shadow-lift: 0 24px 48px -24px rgb(0 0 0 / 0.6);
 }
 
@@ -219,6 +244,18 @@ html[data-text-size="larger"] {
     --color-bv-player-7: var(--bv-player-7);
     --color-bv-player-8: var(--bv-player-8);
     --color-bv-on-player: var(--bv-on-player);
+    --color-bv-tile-1: var(--bv-tile-1);
+    --color-bv-on-tile-1: var(--bv-on-tile-1);
+    --color-bv-tile-2: var(--bv-tile-2);
+    --color-bv-on-tile-2: var(--bv-on-tile-2);
+    --color-bv-tile-3: var(--bv-tile-3);
+    --color-bv-on-tile-3: var(--bv-on-tile-3);
+    --color-bv-tile-4: var(--bv-tile-4);
+    --color-bv-on-tile-4: var(--bv-on-tile-4);
+    --color-bv-tile-5: var(--bv-tile-5);
+    --color-bv-on-tile-5: var(--bv-on-tile-5);
+    --color-bv-tile-6: var(--bv-tile-6);
+    --color-bv-on-tile-6: var(--bv-on-tile-6);
     /* `shadow-bv-lift`: the soft drop shadow of a card that sits above the page (landing covers and samples). */
     --shadow-bv-lift: var(--bv-shadow-lift);
 }

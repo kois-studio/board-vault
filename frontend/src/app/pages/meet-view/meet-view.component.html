@@ -264,7 +264,7 @@
                                                         <article class="rounded-lg border border-bv-border bg-bv-surface p-4 shadow-sm" [attr.aria-labelledby]="'played-game-' + game.id">
                                                             <div class="flex items-start gap-3">
                                                                 <a [routerLink]="['/games', game.id]" class="shrink-0" [id]="'played-game-link-' + game.id" [attr.aria-label]="viewLabel(gameTitle(game))">
-                                                                    <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" class="h-14 w-14" />
+                                                                    <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" [title]="gameTitle(game)" [seed]="game.id" class="h-14 w-14" />
                                                                 </a>
                                                                 <div class="min-w-0 flex-1">
                                                                     <h3 class="truncate font-semibold" [id]="'played-game-' + game.id" [title]="gameTitle(game)">{{ gameTitle(game) }}</h3>
@@ -402,7 +402,7 @@
                                                         @for (game of markable; track game.id) {
                                                             @if (!meet.playedGames.includes(game.id)) {
                                                                 <button type="button" class="flex min-w-0 items-center gap-3 rounded-lg border border-bv-border bg-bv-surface p-2 text-left transition hover:border-bv-primary/50 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="isPersistingChanges || !game.active" (click)="onClickGame(game.id)">
-                                                                    <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" class="h-10 w-10 shrink-0" />
+                                                                    <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" [title]="gameTitle(game)" [seed]="game.id" class="h-10 w-10 shrink-0" />
                                                                     <span class="min-w-0 flex-1">
                                                                         <span class="block truncate text-sm font-medium">{{ gameTitle(game) }}</span>
                                                                         <span class="block text-xs text-bv-text-muted">
@@ -488,7 +488,7 @@
                                         <li class="min-w-0 rounded-lg border border-bv-border bg-bv-surface p-2 transition hover:border-bv-primary/50">
                                             <div class="flex min-w-0 items-center gap-2">
                                             <a [routerLink]="['/games', game.id]" class="flex min-w-0 flex-1 items-center gap-3">
-                                                <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" class="h-12 w-12 shrink-0" />
+                                                <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" [title]="gameTitle(game)" [seed]="game.id" class="h-12 w-12 shrink-0" />
                                                 <span class="min-w-0">
                                                     <span class="block truncate font-medium">{{ gameTitle(game) }}</span>
                                                     <span class="block text-xs text-bv-text-muted">@if (game.gameAvgDuration > 0) {<ng-container i18n="Under a game on a game night's page: how long it lasts in minutes, then how many can play">{{ game.gameAvgDuration }} min · {{ game | players }}</ng-container>} @else {{{ game | players }}}</span>
@@ -577,6 +577,7 @@
                                                 <app-recommendation-card
                                                     [title]="gameTitle(suggestion.gameData)"
                                                     [imageUrl]="suggestion.gameData.imageUrl"
+                                                    [gameId]="gameId"
                                                     [link]="['/games', gameId]"
                                                     [minutes]="suggestion.gameData.gameAvgDuration"
                                                     [minPlayers]="suggestion.gameData.minPlayers"
@@ -606,7 +607,7 @@
                                 <ul class="grid gap-2 grid-cols-1 sm:grid-cols-2">
                                     @for (game of myPlayedGames; track game.id) {
                                         <li class="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-bv-border bg-bv-surface p-2">
-                                            <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" class="h-10 w-10 shrink-0" />
+                                            <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" [title]="gameTitle(game)" [seed]="game.id" class="h-10 w-10 shrink-0" />
                                             <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ gameTitle(game) }}</span>
                                             <app-star-rating class="shrink-0" [value]="getMyRating(game.id)" [label]="gameTitle(game)" [disabled]="savingPostSessionRatings[game.id] ?? false" (rated)="savePostSessionRating(game.id, $event)" />
                                         </li>

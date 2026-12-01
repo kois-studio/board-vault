@@ -1,5 +1,27 @@
 import { GameTitlePipe } from '../pipes/game-title.pipe'
-import { gameTitle, gameTitleLanguage, otherGameTitles } from './gameTitle'
+import { gameInitials, gameTitle, gameTitleLanguage, otherGameTitles } from './gameTitle'
+
+describe('gameInitials (#387)', () => {
+    it('takes the first letter or digit of the first two words', () => {
+        expect(gameInitials('Love Letter')).toBe('LL')
+        expect(gameInitials('Twilight Imperium: Fourth Edition')).toBe('TI')
+        expect(gameInitials('7 Wonders')).toBe('7W')
+        expect(gameInitials('Catan')).toBe('C')
+    })
+
+    it('skips punctuation and keeps letters from any script', () => {
+        expect(gameInitials('(Un)Lock!')).toBe('U')
+        expect(gameInitials('¡Aventureros al Tren!')).toBe('AA')
+        expect(gameInitials('“Das” Spiel')).toBe('DS')
+        expect(gameInitials('ёлка игра')).toBe('ЁИ')
+        expect(gameInitials('カタン')).toBe('カ')
+    })
+
+    it('is empty for a title with no letters or digits', () => {
+        expect(gameInitials('  —  ')).toBe('')
+        expect(gameInitials('')).toBe('')
+    })
+})
 
 describe('gameTitle', () => {
     const codenames = { title: 'Codenames', titleTranslations: { en: 'Codenames', es: 'Código Secreto' } }

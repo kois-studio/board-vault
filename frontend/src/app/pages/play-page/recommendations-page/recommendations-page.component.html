@@ -144,6 +144,7 @@
                             <app-recommendation-card
                                 [title]="getGameTitle(recommendation)"
                                 [imageUrl]="recommendation.gameData.imageUrl"
+                                [gameId]="gameId"
                                 [link]="['/games', gameId]"
                                 [minutes]="recommendation.gameData.gameAvgDuration"
                                 [minPlayers]="recommendation.gameData.minPlayers"

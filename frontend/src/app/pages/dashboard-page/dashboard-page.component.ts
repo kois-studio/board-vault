@@ -13,6 +13,7 @@ import { ASYNC } from '../../components/ui/async/async.component'
 import { ButtonComponent } from '../../components/ui/button/button.component'
 import { ContainerWrapperComponent } from '../../components/ui/container-wrapper/container-wrapper.component'
 import { IconComponent } from '../../components/ui/icon/icon.component'
+import { TitleTileComponent } from '../../components/ui/title-tile/title-tile.component'
 import { isFirstLoad, settledValue } from '../../core/async/resource-state'
 import { DataService } from '../../core/services/data.service'
 import { HomePreferencesService } from '../../core/services/home-preferences.service'
@@ -41,6 +42,7 @@ import { HOME_LISTS } from './home-lists'
         RouterLink,
         SessionAnswerComponent,
         SkeletonHomeComponent,
+        TitleTileComponent,
     ],
     templateUrl: 'dashboard-page.component.html',
 })
@@ -265,10 +267,10 @@ export class DashboardPageComponent {
         return record.gamesPlayed.map((game) => gameTitle(game.gameData)).join(', ')
     }
 
-    /** The first played game with artwork, for the row's thumbnail. */
-    public firstGame(record: HistoryRecordType): { title: string; imageUrl: string } | null {
+    /** The night's first played game, for the row's thumbnail: its artwork, or its title tile (#387). */
+    public firstGame(record: HistoryRecordType): { id: number; title: string; imageUrl: string } | null {
         const game = record.gamesPlayed[0]?.gameData
-        return game ? { title: gameTitle(game), imageUrl: game.imageUrl } : null
+        return game ? { id: game.id, title: gameTitle(game), imageUrl: game.imageUrl } : null
     }
 
     public historyDate(record: HistoryRecordType): string {

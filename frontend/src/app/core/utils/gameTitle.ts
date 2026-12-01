@@ -49,6 +49,20 @@ export function otherGameTitles(game: TitledGame, locale: Locale = pageLocale())
     })
 }
 
+/**
+ * The first letter or digit of the title's first two words, for a tile too small for the title: "Love Letter"
+ * is "LL", "7 Wonders" is "7W", "(Un)Lock!" is "U". Empty when the title has no letters or digits.
+ */
+export function gameInitials(title: string): string {
+    return title
+        .split(/\s+/)
+        .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? '')
+        .filter(Boolean)
+        .slice(0, 2)
+        .join('')
+        .toLocaleUpperCase()
+}
+
 /** A cover's description for screen readers, from the title `gameTitle` shows: "Codenames cover". */
 export function gameCoverAlt(title: string): string {
     return $localize`:Description of a game's cover picture; the placeholder is the game title:${title}:title: cover`

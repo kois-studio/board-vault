@@ -225,9 +225,10 @@
                                             <a [routerLink]="['/sessions', record.meetData.id]" class="flex items-center gap-3 p-3 transition hover:bg-bv-bg">
                                                 <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bv-primary-soft text-xs font-bold text-bv-on-primary-soft" aria-hidden="true">
                                                     @if (firstGame(record); as game) {
-                                                        {{ game.title.slice(0, 2).toUpperCase() }}
+                                                        <!-- Under the artwork, and in its place when there is none or it does not load (#387). -->
+                                                        <app-title-tile class="absolute inset-0" [title]="game.title" [seed]="game.id" />
                                                         @if (game.imageUrl) {
-                                                            <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" (error)="hideBrokenImage($event)" />
+                                                            <img [src]="game.imageUrl" alt="" loading="lazy" class="absolute inset-0 h-full w-full bg-bv-surface-2 object-cover" (error)="hideBrokenImage($event)" />
                                                         }
                                                     } @else {
                                                         <app-icon name="history" [size]="18" />

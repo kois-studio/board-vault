@@ -58,7 +58,9 @@ artwork from a third party at runtime.
   read.
 - An address an admin enters can fail (a dead link, a page instead of an
   image, a site that refuses downloads). The admin sees why and can choose
-  another address, upload a file, or leave the game without artwork.
+  another address, upload a file, or leave the game without artwork. A game
+  without artwork shows a title tile the frontend draws from its title and
+  id, never an image made to look like the box (#387).
 - The development database refresh copies the catalogue; it must copy
   `GameArtwork` with it, or development games show the placeholder.
 
