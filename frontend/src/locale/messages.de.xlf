@@ -807,6 +807,15 @@
         <target><ph id="0" equiv="count" disp="wins"/> Siege</target>
       </segment>
     </unit>
+    <unit id="1396415318955325775">
+      <notes>
+        <note category="description">Error from Clerk, the sign-in provider, when choosing a new password that appeared in a data breach</note>
+      </notes>
+      <segment state="translated">
+        <source>This password has appeared in a data breach and can&apos;t be used. Please choose another one.</source>
+        <target>Dieses Passwort ist in einem Datenleck aufgetaucht und kann nicht verwendet werden. Bitte wählen Sie ein anderes.</target>
+      </segment>
+    </unit>
     <unit id="1402424875650013710">
       <notes>
         <note category="description">Title in Clerk, the sign-in provider, when a password can no longer be trusted</note>
@@ -2106,7 +2115,7 @@
       </notes>
       <segment state="translated">
         <source>Your password was exposed by a data breach on the Internet.</source>
-        <target>Ihr Passwort wurde durch eine Datenpanne im Internet offengelegt.</target>
+        <target>Ihr Passwort wurde durch ein Datenleck im Internet offengelegt.</target>
       </segment>
     </unit>
     <unit id="2110366060269556985">
@@ -5893,6 +5902,15 @@
         <target>Deine letzten Spieleabende konnten nicht geladen werden.</target>
       </segment>
     </unit>
+    <unit id="3941596653518521587">
+      <notes>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one appeared in a data breach</note>
+      </notes>
+      <segment state="translated">
+        <source>Your current password was found in a data breach. Confirm it&apos;s you to save your new password.</source>
+        <target>Ihr aktuelles Passwort ist in einem Datenleck aufgetaucht. Bestätigen Sie Ihre Identität, um Ihr neues Passwort zu speichern.</target>
+      </segment>
+    </unit>
     <unit id="3942808527420438984">
       <notes>
         <note category="description">Shown on the group page to a member who is not one of the group&apos;s people yet, when the group has people without an account</note>
@@ -7650,6 +7668,15 @@
         <target>Ich bringe es nicht mit</target>
       </segment>
     </unit>
+    <unit id="478513218583344631">
+      <notes>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one can no longer be used</note>
+      </notes>
+      <segment state="translated">
+        <source>Your current password can&apos;t be used anymore. Confirm it&apos;s you to save your new password.</source>
+        <target>Ihr aktuelles Passwort kann nicht mehr verwendet werden. Bestätigen Sie Ihre Identität, um Ihr neues Passwort zu speichern.</target>
+      </segment>
+    </unit>
     <unit id="4792123205739798415">
       <notes>
         <note category="description">Label of the people choice in the form that records a game night</note>
@@ -8200,6 +8227,15 @@
       <segment state="translated">
         <source>Settings — Board Vault</source>
         <target>Einstellungen — Board Vault</target>
+      </segment>
+    </unit>
+    <unit id="5089249230026819591">
+      <notes>
+        <note category="description">Error from Clerk, the sign-in provider, when signing in with a password that appeared in a data breach; a button to reset the password and other ways to sign in follow it</note>
+      </notes>
+      <segment state="translated">
+        <source>This password has appeared in a data breach on another site and can&apos;t be used. Reset your password or sign in another way.</source>
+        <target>Dieses Passwort ist in einem Datenleck auf einer anderen Website aufgetaucht und kann nicht verwendet werden. Setzen Sie Ihr Passwort zurück oder melden Sie sich auf andere Weise an.</target>
       </segment>
     </unit>
     <unit id="509269551649874958">

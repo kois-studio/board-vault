@@ -807,6 +807,15 @@
         <target><ph id="0" equiv="count" disp="wins"/> vittorie</target>
       </segment>
     </unit>
+    <unit id="1396415318955325775">
+      <notes>
+        <note category="description">Error from Clerk, the sign-in provider, when choosing a new password that appeared in a data breach</note>
+      </notes>
+      <segment state="translated">
+        <source>This password has appeared in a data breach and can&apos;t be used. Please choose another one.</source>
+        <target>Questa password è comparsa in una violazione di dati e non può essere usata. Scegline un’altra.</target>
+      </segment>
+    </unit>
     <unit id="1402424875650013710">
       <notes>
         <note category="description">Title in Clerk, the sign-in provider, when a password can no longer be trusted</note>
@@ -5893,6 +5902,15 @@
         <target>Non è stato possibile caricare le tue ultime serate di gioco.</target>
       </segment>
     </unit>
+    <unit id="3941596653518521587">
+      <notes>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one appeared in a data breach</note>
+      </notes>
+      <segment state="translated">
+        <source>Your current password was found in a data breach. Confirm it&apos;s you to save your new password.</source>
+        <target>La tua password attuale è comparsa in una violazione di dati. Conferma la tua identità per salvare quella nuova.</target>
+      </segment>
+    </unit>
     <unit id="3942808527420438984">
       <notes>
         <note category="description">Shown on the group page to a member who is not one of the group&apos;s people yet, when the group has people without an account</note>
@@ -7650,6 +7668,15 @@
         <target>Non lo porto</target>
       </segment>
     </unit>
+    <unit id="478513218583344631">
+      <notes>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one can no longer be used</note>
+      </notes>
+      <segment state="translated">
+        <source>Your current password can&apos;t be used anymore. Confirm it&apos;s you to save your new password.</source>
+        <target>La tua password attuale non può più essere usata. Conferma la tua identità per salvare quella nuova.</target>
+      </segment>
+    </unit>
     <unit id="4792123205739798415">
       <notes>
         <note category="description">Label of the people choice in the form that records a game night</note>
@@ -8200,6 +8227,15 @@
       <segment state="translated">
         <source>Settings — Board Vault</source>
         <target>Impostazioni — Board Vault</target>
+      </segment>
+    </unit>
+    <unit id="5089249230026819591">
+      <notes>
+        <note category="description">Error from Clerk, the sign-in provider, when signing in with a password that appeared in a data breach; a button to reset the password and other ways to sign in follow it</note>
+      </notes>
+      <segment state="translated">
+        <source>This password has appeared in a data breach on another site and can&apos;t be used. Reset your password or sign in another way.</source>
+        <target>Questa password è comparsa in una violazione di dati su un altro sito e non può essere usata. Reimposta la password o accedi in un altro modo.</target>
       </segment>
     </unit>
     <unit id="509269551649874958">
