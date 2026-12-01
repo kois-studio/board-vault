@@ -85,7 +85,8 @@
                 <div class="flex min-h-14 items-center gap-3 rounded-2xl border border-bv-border bg-bv-surface px-4 py-3 shadow-sm" data-testid="next-night">
                     <app-async class="block min-w-0 flex-1" holdSpace [state]="nextMeetingState()" loadingLabel="Loading the next game night" i18n-loadingLabel="Read by screen readers on the group page while the game nights load" (retry)="retryMeets()">
                         <ng-template appAsyncLoading>
-                            <div class="flex h-8 items-center motion-safe:animate-pulse"><div class="h-4 w-64 max-w-full rounded bg-bv-border"></div></div>
+                            <!-- As tall as "No game night planned", so the row keeps its height when that comes. -->
+                            <div class="flex h-6 items-center motion-safe:animate-pulse"><div class="h-4 w-64 max-w-full rounded bg-bv-border"></div></div>
                         </ng-template>
                         <ng-template appAsyncError>
                             <p class="text-sm" role="alert">
@@ -144,7 +145,7 @@
                                 <dt class="text-xs text-secondary" i18n="One of the group's numbers on the group page, how many game nights it has played">Sessions</dt>
                                 @switch (historyState().status) {
                                     @case ('loading') {
-                                        <dd class="flex h-8 items-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
+                                        <dd class="flex h-[30px] items-center" data-testid="sessions-count-placeholder"><span class="h-6 w-8 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd>
                                     }
                                     @case ('error') {
                                         <!-- Never "0" for game nights that could not be counted (#260). -->
@@ -189,7 +190,8 @@
                                         </p>
                                     }
                                     @if (collection.people.length > 0) {
-                                        <div class="mt-3">
+                                        <!-- Space from the worth line only when there is one, so the band is as tall as its skeleton (#394). -->
+                                        <div [class.mt-3]="collection.pricedCopies > 0">
                                             <p class="text-xs text-secondary" i18n="Label of the faces on the group page that open each person's games">Who brings what</p>
                                             <ul class="mt-2 flex flex-wrap gap-2">
                                                 @for (person of collection.people; track person.accountId ?? 'person-' + person.groupPersonId) {

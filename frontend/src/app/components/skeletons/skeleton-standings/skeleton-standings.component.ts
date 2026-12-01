@@ -1,9 +1,9 @@
-import { Component } from '@angular/core'
+import { Component, input } from '@angular/core'
 
 /** A group's standings and stats while they load (#260): the heading and two ranked lists of the group page. */
 @Component({
     selector: 'app-skeleton-standings',
-    host: { class: 'block motion-safe:animate-pulse', 'aria-hidden': 'true', 'data-testid': 'standings-skeleton' },
+    host: { class: 'block', '[class.motion-safe:animate-pulse]': '!nested()', 'aria-hidden': 'true', 'data-testid': 'standings-skeleton' },
     template: `
         <div class="mt-1 flex h-8 items-center"><div class="h-6 w-56 max-w-full rounded bg-bv-border"></div></div>
         <div class="mt-1 flex h-6 items-center"><div class="h-4 w-72 max-w-full rounded bg-bv-border"></div></div>
@@ -28,6 +28,8 @@ import { Component } from '@angular/core'
     `,
 })
 export class SkeletonStandingsComponent {
+    /** Inside another skeleton, which pulses for both. */
+    readonly nested = input(false)
     protected readonly cards = [1, 2]
     protected readonly rows = [1, 2, 3]
 }
