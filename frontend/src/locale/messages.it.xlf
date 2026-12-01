@@ -2440,15 +2440,6 @@
         <target>Crea un account</target>
       </segment>
     </unit>
-    <unit id="2309890458671719225">
-      <notes>
-        <note category="description">Read by screen readers while the game night history loads</note>
-      </notes>
-      <segment state="translated">
-        <source>Loading history</source>
-        <target>Caricamento dello storico</target>
-      </segment>
-    </unit>
     <unit id="2324637534228613113">
       <notes>
         <note category="description">Error on Browse when the group&apos;s shortlist of games to buy could not be loaded; the placeholder is the group name</note>

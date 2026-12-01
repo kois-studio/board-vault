@@ -1,14 +1,16 @@
-import { signal } from '@angular/core'
+import { type Signal, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
-import { type Observable, of, Subject, throwError } from 'rxjs'
+import { isObservable, type Observable, of, Subject, throwError } from 'rxjs'
 import { Api } from '../../../api/api'
 import type { HistoryPageOptions } from '../../../api/api.types'
+import type { ResourceStatus } from '../../../core/async/resource-state'
 import { withStates } from '../../../core/async/resource-state.testing'
 import { DataService } from '../../../core/services/data.service'
 import { HistoryPageComponent } from './history-page.component'
 
 type Page = { entries: Array<unknown>; hasMore: boolean }
+type PlayedGame = { id: number; title: string; titleTranslations: Record<string, string> }
 const summaryOf = (nights: number, more: Partial<Record<string, unknown>> = {}) => ({
     nights,
     gamesPlayed: 0,
@@ -27,18 +29,20 @@ async function setup({
     groupId,
     gameId,
     playedGames = [],
+    groupsStatus = 'ready',
 }: {
     history?: (userId: number, options: HistoryPageOptions) => Observable<Page>
     summary?: (userId: number, filters: { groupId?: number; gameId?: number }) => Observable<unknown>
     groups?: Array<{ id: number; name: string }>
     groupId?: string
     gameId?: string
-    playedGames?: Array<{ id: number; title: string; titleTranslations: Record<string, string> }>
+    playedGames?: Array<PlayedGame> | Observable<Array<PlayedGame>>
+    groupsStatus?: ResourceStatus | Signal<ResourceStatus>
 }) {
     const api = {
         getUserGamesHistory: vi.fn(history),
         getUserHistorySummary: vi.fn(summary),
-        getUserPlayedGames: vi.fn(() => of(playedGames)),
+        getUserPlayedGames: vi.fn(() => (isObservable(playedGames) ? playedGames : of(playedGames))),
     }
     const dataService = {
         currentUser: signal<{ id: number; displayName?: string }>({ id: 1 }),
@@ -49,7 +53,7 @@ async function setup({
         imports: [HistoryPageComponent],
         providers: [
             { provide: Api, useValue: api },
-            { provide: DataService, useValue: withStates(dataService) },
+            { provide: DataService, useValue: withStates(dataService, { userGroups: groupsStatus }) },
             provideRouter([]),
             // After the router, which provides a route of its own.
             {
@@ -280,6 +284,146 @@ describe('HistoryPageComponent game filter (#392)', () => {
         expect(api.getUserHistorySummary).toHaveBeenCalledWith(1, { groupId: 7, gameId: 42 })
         const options = [...element.querySelectorAll('#history-game-filter option')].map((option) => option.textContent?.trim())
         expect(options).toEqual(['All games', 'Cascadia', 'Root'])
+    })
+})
+
+describe('HistoryPageComponent while its parts load', () => {
+    const played = night(11, '2026-09-05T19:00:00.000Z', {
+        gamesPlayed: [{ gameData: { id: 42, title: 'Cascadia', titleTranslations: { en: 'Cascadia' } }, playedBy: [] }],
+    })
+    const cascadia = { id: 42, title: 'Cascadia', titleTranslations: { en: 'Cascadia' } }
+    const counts = (element: HTMLElement) => [...element.querySelectorAll('dl dd')].map((dd) => dd.textContent?.trim())
+
+    it('keeps the place of the numbers and the most played game until the totals come', async () => {
+        const totals = new Subject<unknown>()
+        const { fixture, element } = await setup({ history: () => of({ entries: [played], hasMore: false }), summary: () => totals })
+
+        // The labels, a bar for each number, and nothing that reads as "0".
+        expect(element.querySelectorAll('dl dt')).toHaveLength(4)
+        expect(element.querySelectorAll('[data-testid="history-count-placeholder"]')).toHaveLength(4)
+        expect(counts(element)).toEqual(['Loading…', 'Loading…', 'Loading…', 'Loading…'])
+        expect(element.querySelector('[data-testid="most-played-placeholder"]')).not.toBeNull()
+
+        totals.next(summaryOf(1, { gamesPlayed: 1, uniqueGames: 1, people: 2, mostPlayed: { game: cascadia, nights: 1 } }))
+        fixture.detectChanges()
+
+        expect(counts(element)).toEqual(['1', '1', '1', '2'])
+        expect(element.querySelector('[data-testid="history-count-placeholder"], [data-testid="most-played-placeholder"]')).toBeNull()
+        expect(element.textContent).toContain('Most played: Cascadia · 1 session')
+    })
+
+    it('leaves the numbers and the most played line out when the totals do not load', async () => {
+        const totals = new Subject<unknown>()
+        const { fixture, element } = await setup({ history: () => of({ entries: [played], hasMore: false }), summary: () => totals })
+
+        totals.error(new Error('offline'))
+        fixture.detectChanges()
+
+        expect(element.querySelector('dl')).toBeNull()
+        expect(element.querySelector('[data-testid="most-played-placeholder"]')).toBeNull()
+        expect(element.querySelectorAll('article')).toHaveLength(1)
+    })
+
+    it('keeps the Game filter’s place, disabled, until the games you played come', async () => {
+        const games = new Subject<Array<PlayedGame>>()
+        const { fixture, element } = await setup({ history: () => of({ entries: [played], hasMore: false }), playedGames: games })
+        const filter = () => element.querySelector<HTMLSelectElement>('#history-game-filter')
+
+        expect(filter()?.disabled).toBe(true)
+
+        games.next([cascadia, { id: 50, title: 'Root', titleTranslations: { en: 'Root' } }])
+        fixture.detectChanges()
+        expect(filter()?.disabled).toBe(false)
+        expect([...(filter()?.options ?? [])].map((option) => option.textContent?.trim())).toEqual(['All games', 'Cascadia', 'Root'])
+    })
+
+    it('drops the Game filter when there is only one game to choose', async () => {
+        const games = new Subject<Array<PlayedGame>>()
+        const { fixture, element } = await setup({ history: () => of({ entries: [played], hasMore: false }), playedGames: games })
+
+        games.next([cascadia])
+        fixture.detectChanges()
+        expect(element.querySelector('#history-game-filter')).toBeNull()
+    })
+
+    it('lets a game from a link be cleared while the games still load, and drops the filter if they fail', async () => {
+        const games = new Subject<Array<PlayedGame>>()
+        const linked = await setup({ history: () => of({ entries: [played], hasMore: false }), gameId: '42', playedGames: games })
+        expect(linked.element.querySelector<HTMLSelectElement>('#history-game-filter')?.disabled).toBe(false)
+
+        TestBed.resetTestingModule()
+        const failing = new Subject<Array<PlayedGame>>()
+        const { fixture, element, component } = await setup({
+            history: () => of({ entries: [played], hasMore: false }),
+            playedGames: failing,
+        })
+        failing.error(new Error('offline'))
+        fixture.detectChanges()
+        expect(component.playedGamesLoading()).toBe(false)
+        expect(element.querySelector('#history-game-filter')).toBeNull()
+    })
+
+    it('keeps the Group filter’s place, disabled, while your groups load for the first time', async () => {
+        const status = signal<ResourceStatus>('loading')
+        const { fixture, element, dataService } = await setup({
+            history: () => of({ entries: [played], hasMore: false }),
+            groups: [],
+            groupsStatus: status,
+        })
+        const filter = () => element.querySelector<HTMLSelectElement>('#history-group-filter')
+        expect(filter()?.disabled).toBe(true)
+
+        dataService.userGroups.set([
+            { id: 7, name: 'Friday Crew' },
+            { id: 8, name: 'Sunday Crew' },
+        ])
+        status.set('ready')
+        fixture.detectChanges()
+        expect(filter()?.disabled).toBe(false)
+
+        // A refresh keeps the list it has, so one group shows no filter, then or after.
+        dataService.userGroups.set([{ id: 7, name: 'Friday Crew' }])
+        status.set('refreshing')
+        fixture.detectChanges()
+        expect(filter()).toBeNull()
+    })
+
+    it('reads the totals again for another filter and keeps their place until the new ones come', async () => {
+        const answers: Array<Subject<unknown>> = []
+        const { fixture, element, component } = await setup({
+            history: () => of({ entries: [played], hasMore: false }),
+            groups: [
+                { id: 7, name: 'Friday Crew' },
+                { id: 8, name: 'Sunday Crew' },
+            ],
+            summary: () => {
+                const answer = new Subject<unknown>()
+                answers.push(answer)
+                return answer
+            },
+        })
+        const select = element.querySelector<HTMLSelectElement>('#history-group-filter')
+        if (!select) throw new Error('no group filter')
+        select.value = '8'
+        select.dispatchEvent(new Event('change'))
+        fixture.detectChanges()
+
+        // The answer for the old filter comes late and is ignored.
+        answers[0]?.next(summaryOf(9))
+        fixture.detectChanges()
+        expect(component.summaryLoading()).toBe(true)
+        expect(element.querySelectorAll('[data-testid="history-count-placeholder"]')).toHaveLength(4)
+
+        answers[1]?.next(summaryOf(2))
+        fixture.detectChanges()
+        expect(component.summaryLoading()).toBe(false)
+        expect(element.querySelector('dl dd')?.textContent?.trim()).toBe('2')
+    })
+
+    it('holds no Game filter for an empty history while the games load', async () => {
+        const { element } = await setup({ playedGames: new Subject<Array<PlayedGame>>() })
+
+        expect(element.querySelector('#history-game-filter')).toBeNull()
     })
 })
 

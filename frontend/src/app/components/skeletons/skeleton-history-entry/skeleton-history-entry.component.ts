@@ -1,0 +1,48 @@
+import { Component } from '@angular/core'
+
+/**
+ * One recorded game night while it loads: the card of `app-history-entry` (#390) in its size, with the calendar tile,
+ * the title and date, who came, and two games with who played them. It is only ever inside another skeleton, which
+ * pulses for it and hides it from screen readers: the group page's recent nights and the History page.
+ */
+@Component({
+    selector: 'app-skeleton-history-entry',
+    host: { class: '@container block rounded-lg border border-bv-border bg-bv-surface p-4 shadow-sm sm:p-5' },
+    template: `
+        <div class="flex gap-4">
+            <div class="h-14 w-14 shrink-0 self-start rounded-lg bg-bv-surface-2"></div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex h-6 items-center"><div class="h-4 w-40 max-w-full rounded bg-bv-border"></div></div>
+                        <div class="flex h-5 items-center"><div class="h-3 w-28 max-w-full rounded bg-bv-border"></div></div>
+                    </div>
+                    <div class="flex h-5 items-center"><div class="h-3 w-10 rounded bg-bv-border"></div></div>
+                </div>
+                <div class="mt-3 flex items-center gap-3">
+                    <div class="flex shrink-0 -space-x-2">
+                        @for (face of faces; track face) {
+                            <div class="h-7 w-7 rounded-full bg-bv-surface-2 ring-2 ring-bv-surface"></div>
+                        }
+                    </div>
+                    <div class="h-3 w-32 max-w-full rounded bg-bv-border"></div>
+                </div>
+                <div class="mt-4 grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3">
+                    @for (game of games; track game) {
+                        <div class="flex min-w-0 items-center gap-3 rounded-lg bg-bv-surface-2 p-2">
+                            <div class="h-12 w-12 shrink-0 rounded bg-bv-border"></div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex h-5 items-center"><div class="h-3.5 w-2/3 rounded bg-bv-border"></div></div>
+                                <div class="mt-1 h-7 w-12 rounded-full bg-bv-border"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    `,
+})
+export class SkeletonHistoryEntryComponent {
+    protected readonly faces = [1, 2, 3]
+    protected readonly games = [1, 2]
+}

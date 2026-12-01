@@ -309,10 +309,12 @@ from screen readers unless it has a `label`.
 - **Page skeletons (#260):** a page that loads in parts shows each part as
   soon as it can, and a skeleton in its place until then, in the grid, sizes
   and spacing of the real markup so nothing moves when it comes. They live in
-  `components/skeletons/`: `app-skeleton-session-page` and
-  `app-skeleton-group-page` for a whole page, and per section
-  `app-skeleton-session-body`, `-session-actions`, `-played-games`,
-  `-recent-sessions`, `-standings` and `-library`. Shape one from what is
+  `components/skeletons/`: `app-skeleton-session-page`,
+  `app-skeleton-group-page` and `app-skeleton-history` for a whole page, and
+  per section `app-skeleton-session-body`, `-session-actions`,
+  `-played-games`, `-recent-sessions`, `-standings` and `-library`. A
+  recorded night is `app-skeleton-history-entry`, the card of
+  `app-history-entry`, shared by History and the group page. Shape one from what is
   already known: a game night's body has as many rows as the night lists
   games and people (up to a few), and a planned night with nothing played
   shows no played section. A count whose label is known shows the label with
@@ -327,7 +329,11 @@ from screen readers unless it has a `label`.
   `<app-async holdSpace>`: during the first 150 ms it keeps the skeleton's
   space, invisible, so the sections under it do not jump down when it shows.
   A count that varies (the recent nights) cannot be known before it loads, so
-  its skeleton holds the most the page shows.
+  its skeleton holds the most the page shows. History does the same once its
+  nights are in: while the totals load, each number shows its label and a bar,
+  and the Game and Group filters stay, disabled, until there is something to
+  choose. A history with one game, or with nights but no games played, then
+  loses that filter or the "Most played" line: a small move, and rare.
 - **More skeletons (#261):** Home waits for your groups, invitations and
   nights together (`isLoadingHome`), so it shows one skeleton for the whole
   page, its header buttons included, instead of filling in part by part. The

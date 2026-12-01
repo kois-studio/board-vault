@@ -18,19 +18,23 @@
         </div>
     } @else {
         <section class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between" i18n-aria-label="Accessible name of the numbers at the top of History" aria-label="History summary">
-            @if (hasFilteredHistory() && historySummary(); as summary) {
+            <!-- While the totals load, each number keeps its place with a bar, so the nights below do not move when they come. -->
+            @if (hasFilteredHistory() && (historySummary() || summaryLoading())) {
+                @let totals = historySummary();
+                <ng-template #countLoading><dd class="flex h-8 items-center" data-testid="history-count-placeholder"><span class="h-6 w-10 rounded bg-bv-border motion-safe:animate-pulse" aria-hidden="true"></span><span class="sr-only" i18n="Read by screen readers while a section of a page loads">Loading…</span></dd></ng-template>
                 <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex-1">
-                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat sessions|Number at the top of History: game nights recorded">Sessions</dt><dd class="text-2xl font-bold">{{ summary.sessions }}</dd></div>
-                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat plays|Number at the top of History: games played, counting each play">Games played</dt><dd class="text-2xl font-bold">{{ summary.gamesPlayed }}</dd></div>
-                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="Number at the top of History: how many different games were played">Different games</dt><dd class="text-2xl font-bold">{{ summary.uniqueGames }}</dd></div>
-                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat people|Number at the top of History: how many people came">People</dt><dd class="text-2xl font-bold">{{ summary.people }}</dd></div>
+                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat sessions|Number at the top of History: game nights recorded">Sessions</dt>@if (totals) {<dd class="text-2xl font-bold">{{ totals.sessions }}</dd>} @else {<ng-container *ngTemplateOutlet="countLoading" />}</div>
+                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat plays|Number at the top of History: games played, counting each play">Games played</dt>@if (totals) {<dd class="text-2xl font-bold">{{ totals.gamesPlayed }}</dd>} @else {<ng-container *ngTemplateOutlet="countLoading" />}</div>
+                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="Number at the top of History: how many different games were played">Different games</dt>@if (totals) {<dd class="text-2xl font-bold">{{ totals.uniqueGames }}</dd>} @else {<ng-container *ngTemplateOutlet="countLoading" />}</div>
+                    <div class="rounded-lg border border-bv-border bg-bv-surface px-4 py-3"><dt class="text-xs text-bv-text-muted" i18n="history stat people|Number at the top of History: how many people came">People</dt>@if (totals) {<dd class="text-2xl font-bold">{{ totals.people }}</dd>} @else {<ng-container *ngTemplateOutlet="countLoading" />}</div>
                 </dl>
             }
             <div class="flex flex-col gap-3 sm:flex-row lg:w-auto">
-            @if (gameOptions().length > 1 || gameIdFilter()) {
+            <!-- While the games you played load, the Game filter keeps its place, disabled: most histories have more than one game. -->
+            @if (gameOptions().length > 1 || gameIdFilter() || (playedGamesLoading() && hasFilteredHistory())) {
                 <label class="grid gap-1 text-sm lg:w-64">
                     <span class="font-medium" i18n="Label of the game filter on History">Game</span>
-                    <select id="history-game-filter" class="app-input" [value]="gameIdFilter() ?? ''" (change)="setGameFilter($event)">
+                    <select id="history-game-filter" class="app-input" [value]="gameIdFilter() ?? ''" [disabled]="playedGamesLoading() && !gameIdFilter()" (change)="setGameFilter($event)">
                         <option value="" [selected]="!gameIdFilter()" i18n="Option of the game filter on History">All games</option>
                         @for (game of gameOptions(); track game.id) {
                             <option [value]="game.id" [selected]="game.id === gameIdFilter()">{{ game.title }}</option>
@@ -38,10 +42,11 @@
                     </select>
                 </label>
             }
-            @if (userGroups$().length > 1 || groupIdFilter()) {
+            <!-- The Group filter too, while your groups load for the first time. -->
+            @if (userGroups$().length > 1 || groupIdFilter() || (groupsFirstLoad() && hasFilteredHistory())) {
                 <label class="grid gap-1 text-sm lg:w-64">
                     <span class="font-medium" i18n="Label of the group filter on History">Group</span>
-                    <select id="history-group-filter" class="app-input" [value]="groupIdFilter() ?? ''" (change)="setGroupFilter($event)">
+                    <select id="history-group-filter" class="app-input" [value]="groupIdFilter() ?? ''" [disabled]="groupsFirstLoad() && !groupIdFilter()" (change)="setGroupFilter($event)">
                         <option value="" [selected]="!groupIdFilter()" i18n="Option of the group filter on History">All groups</option>
                         @for (group of userGroups$(); track group.id) {
                             <option [value]="group.id" [selected]="group.id === groupIdFilter()">{{ group.name }}</option>
@@ -52,10 +57,13 @@
             </div>
         </section>
 
-        @if (hasFilteredHistory() && (mostPlayedSummary() || groupIdFilter())) {
+        @if (hasFilteredHistory() && (mostPlayedSummary() || groupIdFilter() || summaryLoading())) {
             <div class="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-3 text-sm">
                 @if (mostPlayedSummary(); as mostPlayed) {
                     <p class="text-bv-text-muted" i18n="On History; the placeholder is a game title and how many game nights it was played in">Most played: <strong class="text-bv-text">{{ mostPlayed }}</strong></p>
+                } @else if (summaryLoading()) {
+                    <!-- The most played game comes with the totals. -->
+                    <span class="flex h-5 items-center" aria-hidden="true" data-testid="most-played-placeholder"><span class="h-3.5 w-56 max-w-full rounded bg-bv-border motion-safe:animate-pulse"></span></span>
                 }
                 @if (groupIdFilter()) {
                     <a class="font-medium text-bv-primary underline underline-offset-2" routerLink="/play/recommendations" [queryParams]="{ groupId: groupIdFilter() }" i18n="Link on History filtered to one group, to What to play">What should this group play next?</a>

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common'
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import type { Subscription } from 'rxjs'
@@ -29,6 +30,7 @@ const PAGE_SIZE = 20
 
 @Component({
     imports: [
+        NgTemplateOutlet,
         RouterLink,
         ContainerWrapperComponent,
         IconComponent,
@@ -57,12 +59,16 @@ export class HistoryPageComponent {
     public readonly historyError = this.history.failed
     /** Totals over every night of the filter, not only the ones shown; null until they load. */
     public readonly summary = signal<HistorySummaryType | null>(null)
+    /** The totals are on their way: the numbers keep their place with a bar each, so the nights do not move when they come. */
+    public readonly summaryLoading = signal(false)
     public readonly isLoadingHistory = computed(() => !this.currentUser$() || this.history.loading())
     public readonly groupIdFilter = signal(this.readGroupIdFilter())
     /** Only the nights that played this game (#392); the group page's library links here. */
     public readonly gameIdFilter = signal(this.readIdFilter('gameId'))
     /** The games you played, for the Game filter; empty until they load, and if they cannot. */
     private readonly playedGames = signal<Array<GameCompleteType>>([])
+    /** The games you played are on their way: the Game filter keeps its place, disabled, as most histories have more than one game. */
+    public readonly playedGamesLoading = signal(true)
     /** The Game filter's choices by title, with the chosen game even when you never played it (a group's night without you). */
     public readonly gameOptions = computed(() => {
         const games = new Map(this.playedGames().map((game) => [game.id, game]))
@@ -86,6 +92,8 @@ export class HistoryPageComponent {
         return groupId ? this.getGroupName(groupId) : null
     })
     public readonly isLoadingGroups = computed(() => isPending(this.dataService.userGroupsState()))
+    /** Your groups are loading for the first time: the Group filter keeps its place, disabled (a refresh keeps the list). */
+    public readonly groupsFirstLoad = computed(() => this.dataService.userGroupsState().status === 'loading')
     public readonly isUnknownGroupFilter = computed(() => {
         const groupId = this.groupIdFilter()
         return Boolean(
@@ -157,10 +165,19 @@ export class HistoryPageComponent {
         // The Game filter's choices: once per user; without them the filter still works from a link.
         effect((onCleanup) => {
             const userId = this.userId()
+            // Never another account's games, even for a moment.
+            this.playedGames.set([])
+            this.playedGamesLoading.set(true)
             if (!userId) return
             const request = this.api.getUserPlayedGames(userId).subscribe({
-                next: (games) => this.playedGames.set(games),
-                error: () => this.playedGames.set([]),
+                next: (games) => {
+                    this.playedGames.set(games)
+                    this.playedGamesLoading.set(false)
+                },
+                error: () => {
+                    this.playedGames.set([])
+                    this.playedGamesLoading.set(false)
+                },
             })
             onCleanup(() => request.unsubscribe())
         })
@@ -285,11 +302,19 @@ export class HistoryPageComponent {
     private load(userId: number | undefined, groupId: number | undefined, gameId?: number): void {
         this.summaryRequest?.unsubscribe()
         this.summary.set(null)
+        this.summaryLoading.set(false)
         if (!userId) return
         this.history.reset({ groupId, gameId })
+        this.summaryLoading.set(true)
         this.summaryRequest = this.api.getUserHistorySummary(userId, { groupId, gameId }).subscribe({
-            next: (summary) => this.summary.set(summary),
-            error: () => this.summary.set(null),
+            next: (summary) => {
+                this.summary.set(summary)
+                this.summaryLoading.set(false)
+            },
+            error: () => {
+                this.summary.set(null)
+                this.summaryLoading.set(false)
+            },
         })
     }
 

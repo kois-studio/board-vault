@@ -1,6 +1,7 @@
 import type { Type } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { SkeletonGroupPageComponent } from './skeleton-group-page/skeleton-group-page.component'
+import { SkeletonHistoryComponent } from './skeleton-history/skeleton-history.component'
 import { SkeletonLibraryComponent } from './skeleton-library/skeleton-library.component'
 import { SkeletonPlayedGamesComponent } from './skeleton-played-games/skeleton-played-games.component'
 import { SkeletonRecentSessionsComponent } from './skeleton-recent-sessions/skeleton-recent-sessions.component'
@@ -59,7 +60,7 @@ describe('page skeletons (#260)', () => {
         expect(create(SkeletonPlayedGamesComponent, { count: 1, nested: true }).classList.contains(PULSE)).toBe(false)
         expect(alone.getAttribute('aria-hidden')).toBe('true')
 
-        for (const page of [create(SkeletonSessionPageComponent), create(SkeletonGroupPageComponent)]) {
+        for (const page of [create(SkeletonSessionPageComponent), create(SkeletonGroupPageComponent), create(SkeletonHistoryComponent)]) {
             expect(pulsing(page)).toEqual([page])
         }
         const sections: Array<Type<unknown>> = [SkeletonRecentSessionsComponent, SkeletonStandingsComponent, SkeletonLibraryComponent]
@@ -93,7 +94,25 @@ describe('page skeletons (#260)', () => {
         expect(sessions.querySelector('.lg\\:grid-cols-3')).toBeNull()
         // The calendar tile of `app-history-entry`.
         expect(cards[0]?.querySelector('.h-14.w-14')).not.toBeNull()
+        // The games three across in a wide card, as in `app-history-entry`.
+        expect(cards[0]?.querySelector('.grid')?.classList).toContain('@3xl:grid-cols-3')
         expect(sessions.querySelector(':scope > .mt-5')).not.toBeNull()
+    })
+
+    it('draws History as the page does: the numbers and filters, the most played game, then a month of cards', () => {
+        const history = create(SkeletonHistoryComponent)
+        const cards = history.querySelectorAll(':scope > ul > li')
+
+        // Next to the page's own "Loading history…", so it says nothing itself.
+        expect(history.getAttribute('aria-hidden')).toBe('true')
+        expect(history.querySelector('[role="status"], [aria-label]')).toBeNull()
+        expect(history.querySelectorAll('[data-testid="history-stat-skeleton"]')).toHaveLength(4)
+        expect(history.querySelectorAll('[data-testid="history-filter-skeleton"]')).toHaveLength(2)
+        expect(history.querySelector(':scope > ul')?.classList).toContain('space-y-4')
+        expect(cards).toHaveLength(3)
+        // The History card, not the old 96 px game boxes in two columns.
+        expect(cards[0]?.querySelector('.h-14.w-14')).not.toBeNull()
+        expect(history.querySelector('.h-24.w-24, .lg\\:grid-cols-2')).toBeNull()
     })
 
     it('draws the library as the compact cards, three across on wide screens', () => {

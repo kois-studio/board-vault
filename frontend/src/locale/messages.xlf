@@ -2491,15 +2491,6 @@
         <source>Create an account</source>
       </segment>
     </unit>
-    <unit id="2309890458671719225">
-      <notes>
-        <note category="location">src/app/components/skeletons/skeleton-history/skeleton-history.component.html</note>
-        <note category="description">Read by screen readers while the game night history loads</note>
-      </notes>
-      <segment>
-        <source>Loading history</source>
-      </segment>
-    </unit>
     <unit id="2324637534228613113">
       <notes>
         <note category="location">src/app/pages/collection-page/browse-page/browse-page.component.html</note>
@@ -2609,6 +2600,7 @@
         <note category="location">src/app/layout/account-pending/account-pending.component.html</note>
         <note category="location">src/app/pages/collection-page/collection-page.component.ts</note>
         <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
         <note category="location">src/app/pages/play-page/play-page.component.ts</note>
         <note category="description">Read by screen readers while a section of a page loads</note>
       </notes>
