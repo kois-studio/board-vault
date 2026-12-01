@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row gap-3">
         <!-- min-w-0: a flex item is otherwise as wide as its longest line, so a long title never truncates and pushes the stars out (#380). -->
         <a routerLink="/games/{{ game().id }}" class="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
-            <image-background class="block h-16 w-16 shrink-0 rounded-lg border border-bv-border" [src]="game().imageUrl" [alt]="game() | gameTitle | coverAlt" />
+            <image-background class="block h-16 w-16 shrink-0 rounded-lg border border-bv-border" [src]="game().imageUrl" [title]="game() | gameTitle" [seed]="game().id" [alt]="game() | gameTitle | coverAlt" />
 
             <div class="grow min-w-0">
                 <!-- Game titles are never cut in code: the full title is the link's name and shows on hover. -->

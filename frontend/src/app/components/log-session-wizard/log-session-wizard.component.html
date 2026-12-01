@@ -205,7 +205,7 @@
                                 @let gameId = selection.game.id;
                                 <li class="rounded-lg border transition" [class]="selection.selected ? 'border-bv-primary' : 'border-bv-border'">
                                     <button type="button" class="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-bv-surface-2" [attr.aria-pressed]="selection.selected" (click)="toggleGame(gameId)">
-                                        <image-background class="block h-12 w-12 shrink-0" [src]="selection.game.imageUrl" [alt]="''" />
+                                        <image-background class="block h-12 w-12 shrink-0" [src]="selection.game.imageUrl" [title]="getGameTitle(selection.game)" [seed]="selection.game.id" [alt]="''" />
                                         <span class="min-w-0 flex-1">
                                             <span class="block font-semibold wrap-anywhere">{{ getGameTitle(selection.game) }}</span>
                                             <span class="block text-xs text-bv-text-muted">@if (selection.game.gameAvgDuration > 0) {<ng-container i18n="Under a game on a game night's page: how long it lasts in minutes, then how many can play">{{ selection.game.gameAvgDuration }} min · {{ selection.game | players }}</ng-container>} @else {{{ selection.game | players }}}</span>
@@ -284,7 +284,7 @@
                                     @for (game of otherGames().slice(0, 8); track game.id) {
                                         <li>
                                             <button type="button" class="flex w-full items-center gap-3 rounded-lg border border-dashed border-bv-border p-2 text-left hover:border-bv-primary/50 hover:bg-bv-surface-2" (click)="addCatalogGame(game)">
-                                                <image-background class="block h-12 w-12 shrink-0" [src]="game.imageUrl" [alt]="''" />
+                                                <image-background class="block h-12 w-12 shrink-0" [src]="game.imageUrl" [title]="getGameTitle(game)" [seed]="game.id" [alt]="''" />
                                                 <span class="min-w-0 flex-1">
                                                     <span class="block font-semibold wrap-anywhere">{{ getGameTitle(game) }}</span>
                                                     <span class="block text-xs text-bv-text-muted">@if (game.gameAvgDuration > 0) {<ng-container i18n="Under a game on a game night's page: how long it lasts in minutes, then how many can play">{{ game.gameAvgDuration }} min · {{ game | players }}</ng-container>} @else {{{ game | players }}}</span>
@@ -360,7 +360,7 @@
                         <ol class="mt-4 space-y-2 border-t border-bv-border pt-4" data-testid="review-plays">
                             @for (play of recordedPlays(); track $index) {
                                 <li class="flex min-w-0 items-center gap-3">
-                                    <image-background class="block h-10 w-10 shrink-0" [src]="playImage(play.gameId)" [alt]="''" />
+                                    <image-background class="block h-10 w-10 shrink-0" [src]="playImage(play.gameId)" [title]="playTitle(play.gameId)" [seed]="play.gameId" [alt]="''" />
                                     <span class="min-w-0">
                                         <span class="block text-sm font-medium wrap-anywhere">{{ playTitle(play.gameId) }}</span>
                                         <span class="block text-xs text-bv-text-muted wrap-anywhere">{{ namesForPlay(play) }}</span>
