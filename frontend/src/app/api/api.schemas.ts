@@ -52,6 +52,7 @@ import type {
     SessionGameBringersUpdatedType,
     SessionGameProposedType,
     SessionGameVotesUpdatedType,
+    SessionNotOwnedGamesUpdatedType,
     SessionPlayedGamesUpdatedType,
     SessionRsvpUpdatedType,
     SessionShortlistUpdatedType,
@@ -728,6 +729,7 @@ export const meetDetailsSchema: z.ZodMiniType<MeetWithAttendeesAndGamesType> = z
     ),
     gameVotes: z._default(z.optional(z.array(gameVotesSchema)), []),
     gameBringers: z._default(z.optional(z.array(gameBringerSchema)), []),
+    notOwnedGameIds: z._default(z.optional(z.array(z.number())), []),
 })
 
 const historyPersonSchema = z.object({
@@ -856,6 +858,11 @@ export const sessionGameProposedSchema: z.ZodMiniType<SessionGameProposedType> =
 export const sessionGameBringersUpdatedSchema: z.ZodMiniType<SessionGameBringersUpdatedType> = z.object({
     sessionId: z.number(),
     gameBringers: z.array(gameBringerSchema),
+})
+
+export const sessionNotOwnedGamesUpdatedSchema: z.ZodMiniType<SessionNotOwnedGamesUpdatedType> = z.object({
+    sessionId: z.number(),
+    notOwnedGameIds: z.array(z.number()),
 })
 
 export const sessionGameVotesUpdatedSchema: z.ZodMiniType<SessionGameVotesUpdatedType> = z.object({

@@ -32,6 +32,7 @@ import {
     SessionGameProposedDto,
     SessionGameVotesUpdatedDto,
     SessionGameBringersUpdatedDto,
+    SessionNotOwnedGamesUpdatedDto,
     SetSessionGameBringerBody,
     SessionPlayedGamesUpdatedDto,
     SessionCreatedDto,
@@ -186,6 +187,32 @@ export class SessionsController {
         @Param('gameId', ParseIntPipe) gameId: number,
     ) {
         return this.sessionsService.setSessionGameVote(request.user.userId, sessionId, gameId, false)
+    }
+
+    @Put(':sessionId/games/:gameId/not-owned')
+    @ApiOperation({ summary: 'Say a played game is nobody’s in the group (a café’s, a borrowed one): the night stops asking who owns it' })
+    @ApiResponse({ status: 200, type: SessionNotOwnedGamesUpdatedDto })
+    @ApiResponse({ status: 400, description: 'Only games played on a finished night.' })
+    @ApiResponse({ status: 403, description: 'Only people who were at the night may answer (ADR-0019).' })
+    markSessionGameNotOwned(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
+    ) {
+        return this.sessionsService.setSessionGameNotOwned(request.user.userId, sessionId, gameId, true)
+    }
+
+    @Delete(':sessionId/games/:gameId/not-owned')
+    @ApiOperation({ summary: 'Take back "nobody’s in the group" for a played game: the night asks who owns it again' })
+    @ApiResponse({ status: 200, type: SessionNotOwnedGamesUpdatedDto })
+    @ApiResponse({ status: 400, description: 'Only games played on a finished night.' })
+    @ApiResponse({ status: 403, description: 'Only people who were at the night may answer (ADR-0019).' })
+    unmarkSessionGameNotOwned(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
+    ) {
+        return this.sessionsService.setSessionGameNotOwned(request.user.userId, sessionId, gameId, false)
     }
 
     @Put(':sessionId/games/:gameId/bringer')

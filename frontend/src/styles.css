@@ -243,6 +243,17 @@ html[data-text-size="larger"] {
     }
 
     /*
+     * Every text box is sized the same way: it grows with what is written,
+     * from about three lines (the placeholder always shows) to about nine,
+     * then scrolls. A drag can only make it taller or shorter within those
+     * limits, never wider than its card. Browsers without field-sizing start
+     * it at the minimum. Leave out `rows` and height utilities: this decides.
+     */
+    textarea.app-input {
+        @apply field-sizing-content min-h-24 max-h-60 resize-y;
+    }
+
+    /*
      * A toggle chip (filters, people, durations). Mark the chosen one with
      * aria-pressed="true": it takes the primary fill, as a selected chip should.
      */

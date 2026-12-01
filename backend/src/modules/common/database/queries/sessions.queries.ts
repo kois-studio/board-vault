@@ -1,5 +1,6 @@
 import { activityStatements, recordInTransaction } from './group-activity.queries.js'
 import { idempotencyStatement } from './idempotency.queries.js'
+import { appendToPlayOrder, BY_PLAY_ORDER, freezePlayOrder } from './play-order.js'
 import { forgetWhoIsNotComing } from './session-cleanup.js'
 import { writePlays } from './session-recording.queries.js'
 
@@ -214,7 +215,7 @@ export class SessionQueries {
                 args: meetIds,
             }),
             this.database.execute({
-                sql: `SELECT meetId, gameId, (SELECT COUNT(*) FROM MeetPlay mp WHERE mp.meetId = MeetGame.meetId AND mp.gameId = MeetGame.gameId) AS plays FROM MeetGame WHERE meetId IN (${ids}) AND gameStatus = 'played' ORDER BY meetId, playOrder ASC, gameId ASC`,
+                sql: `SELECT meetId, gameId, (SELECT COUNT(*) FROM MeetPlay mp WHERE mp.meetId = MeetGame.meetId AND mp.gameId = MeetGame.gameId) AS plays FROM MeetGame WHERE meetId IN (${ids}) AND gameStatus = 'played' ORDER BY meetId, ${BY_PLAY_ORDER}`,
                 args: meetIds,
             }),
             this.database.execute({
@@ -588,6 +589,39 @@ export class SessionQueries {
         })
     }
 
+    /**
+     * The played games someone who was there said nobody in the group owns (#382). Only games still marked played:
+     * an answer for a game taken off the night stays stored and counts again if the game comes back.
+     */
+    async getMeetNotOwnedGameIds(meetId: number): Promise<Array<number>> {
+        const result = await this.database.execute({
+            sql: `
+                SELECT n.gameId FROM MeetGameNotOwned n
+                INNER JOIN MeetGame mg ON mg.meetId = n.meetId AND mg.gameId = n.gameId AND mg.gameStatus = 'played'
+                WHERE n.meetId = ?
+                ORDER BY n.gameId
+            `,
+            args: [meetId],
+        })
+
+        return result.rows.map(row => Number(row[0]))
+    }
+
+    /** One answer per night and game: a second "not ours" keeps the first, with who gave it. */
+    addMeetNotOwnedGame(meetId: number, gameId: number, accountId: number) {
+        return this.database.execute({
+            sql: 'INSERT OR IGNORE INTO MeetGameNotOwned (meetId, gameId, accountId) VALUES (?, ?, ?)',
+            args: [meetId, gameId, accountId],
+        })
+    }
+
+    removeMeetNotOwnedGame(meetId: number, gameId: number) {
+        return this.database.execute({
+            sql: 'DELETE FROM MeetGameNotOwned WHERE meetId = ? AND gameId = ?',
+            args: [meetId, gameId],
+        })
+    }
+
     /** Votes follow the shortlist: a game taken off it loses its votes. */
     deleteMeetGameVotesOffShortlist(meetId: number) {
         return this.database.execute({
@@ -621,7 +655,8 @@ export class SessionQueries {
                 return { applied: false, playedGameIds: [], skippedGameIds: [], playedGameParticipants: [] }
             }
 
-            await transaction.execute({ sql: 'DELETE FROM MeetPlay WHERE meetId = ?', args: [meetId] })
+            // Games already played keep their place before their plays go (#379).
+            await transaction.batch([freezePlayOrder(meetId), { sql: 'DELETE FROM MeetPlay WHERE meetId = ?', args: [meetId] }])
 
             const gameIds = games.map(game => game.gameId)
             const placeholders = gameIds.map(() => '?').join(', ')
@@ -631,7 +666,7 @@ export class SessionQueries {
             await transaction.execute({
                 sql: `
                     UPDATE MeetGame
-                    SET gameStatus = 'skipped'
+                    SET gameStatus = 'skipped', playOrder = NULL
                     WHERE meetId = ? AND gameStatus = 'played' ${keepPlayedCondition}
                 `,
                 args: [meetId, ...gameIds],
@@ -643,10 +678,14 @@ export class SessionQueries {
                     args: [meetId, ...gameIds],
                 })
                 await transaction.batch(
-                    gameIds.map(gameId => ({
-                        sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'played')",
-                        args: [meetId, gameId],
-                    })),
+                    gameIds.flatMap(gameId => [
+                        {
+                            sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'played')",
+                            args: [meetId, gameId],
+                        },
+                        // A game marked now goes after the ones already played, in the order sent.
+                        appendToPlayOrder(meetId, gameId),
+                    ]),
                 )
             }
 
@@ -685,7 +724,7 @@ export class SessionQueries {
             await transaction.execute(deleteOrphanedResults(meetId))
 
             const result = await transaction.execute({
-                sql: "SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ? AND gameStatus IN ('played', 'skipped')",
+                sql: `SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ? AND gameStatus IN ('played', 'skipped') ORDER BY ${BY_PLAY_ORDER}`,
                 args: [meetId],
             })
             const participantResult = await transaction.execute({
@@ -744,7 +783,8 @@ export class SessionQueries {
                 return { applied: false, playedGameIds: [], skippedGameIds: [], playedGameParticipants: [] }
             }
 
-            await transaction.execute({ sql: 'DELETE FROM MeetPlay WHERE meetId = ?', args: [meetId] })
+            // Games already played keep their place before their plays go (#379).
+            await transaction.batch([freezePlayOrder(meetId), { sql: 'DELETE FROM MeetPlay WHERE meetId = ?', args: [meetId] }])
 
             const gameIds = games.map(game => game.gameId)
             const placeholders = gameIds.map(() => '?').join(', ')
@@ -754,7 +794,7 @@ export class SessionQueries {
             await transaction.execute({
                 sql: `
                     UPDATE MeetGame
-                    SET gameStatus = 'skipped'
+                    SET gameStatus = 'skipped', playOrder = NULL
                     WHERE meetId = ? AND gameStatus = 'played' ${keepPlayedCondition}
                 `,
                 args: [meetId, ...gameIds],
@@ -766,10 +806,14 @@ export class SessionQueries {
                     args: [meetId, ...gameIds],
                 })
                 await transaction.batch(
-                    gameIds.map(gameId => ({
-                        sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'played')",
-                        args: [meetId, gameId],
-                    })),
+                    gameIds.flatMap(gameId => [
+                        {
+                            sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'played')",
+                            args: [meetId, gameId],
+                        },
+                        // A game marked now goes after the ones already played, in the order sent.
+                        appendToPlayOrder(meetId, gameId),
+                    ]),
                 )
             }
 
@@ -789,7 +833,7 @@ export class SessionQueries {
             await transaction.execute(deleteOrphanedResults(meetId))
 
             const result = await transaction.execute({
-                sql: "SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ? AND gameStatus IN ('played', 'skipped')",
+                sql: `SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ? AND gameStatus IN ('played', 'skipped') ORDER BY ${BY_PLAY_ORDER}`,
                 args: [meetId],
             })
             const participantResult = await transaction.execute({
@@ -826,7 +870,7 @@ export class SessionQueries {
 
     async getPlayedGameIdsByMeetId(meetId: number): Promise<Array<number>> {
         const resultSet = await this.database.execute({
-            sql: "SELECT gameId FROM MeetGame WHERE meetId = ? AND gameStatus = 'played' ORDER BY playOrder ASC, gameId ASC",
+            sql: `SELECT gameId FROM MeetGame WHERE meetId = ? AND gameStatus = 'played' ORDER BY ${BY_PLAY_ORDER}`,
             args: [meetId],
         })
 
@@ -905,9 +949,9 @@ export class SessionQueries {
                     WHERE ma.meetId = m.id
                 ) AS attendeeStatuses,
                 (
-                    SELECT json_group_array(mg.gameId)
-                    FROM MeetGame mg
-                    WHERE mg.meetId = m.id AND mg.gameStatus = 'played'
+                    -- In the order they were played (#379): an ordered subquery is never flattened into an aggregate.
+                    SELECT json_group_array(gameId)
+                    FROM (SELECT gameId FROM MeetGame WHERE meetId = m.id AND gameStatus = 'played' ORDER BY ${BY_PLAY_ORDER})
                 ) AS playedGames,
                 (
                     SELECT json_group_array(mg.gameId)
@@ -1346,13 +1390,14 @@ export class SessionQueries {
                 })
             }
 
-            for (const game of input.games) {
+            // The games come in the order they were played (#379); the plays, when sent, say the same.
+            for (const [playOrder, game] of input.games.entries()) {
                 statements.push({
                     sql: `
-                        INSERT INTO MeetGame (meetId, gameId, gameStatus)
-                        VALUES (?, ?, 'played')
+                        INSERT INTO MeetGame (meetId, gameId, gameStatus, playOrder)
+                        VALUES (?, ?, 'played', ?)
                     `,
-                    args: [meetId, game.gameId],
+                    args: [meetId, game.gameId, playOrder],
                 })
 
                 for (const accountId of game.participantIds) {
@@ -1625,6 +1670,8 @@ export class SessionQueries {
         const transaction = await this.database.transaction('write')
 
         try {
+            // The games already played keep their place; a game played now goes after them (#379).
+            await transaction.execute(freezePlayOrder(meetId))
             await transaction.execute({
                 sql: `
                     INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus)
@@ -1640,6 +1687,7 @@ export class SessionQueries {
                 `,
                 args: [meetId, gameId],
             })
+            await transaction.execute(appendToPlayOrder(meetId, gameId))
             const result = await transaction.execute({
                 sql: 'INSERT OR IGNORE INTO MeetAccountGame (accountId, meetId, gameId) VALUES (?, ?, ?)',
                 args: [accountId, meetId, gameId],

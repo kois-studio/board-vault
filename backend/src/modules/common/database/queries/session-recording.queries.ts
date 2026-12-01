@@ -1,4 +1,5 @@
 import { activityStatements } from './group-activity.queries.js'
+import { playOrderFromPlays } from './play-order.js'
 
 import type { CorrectSessionBody, PlaySessionGameBody } from '../../../../common/types/session.type.js'
 import type { DatabaseService } from '../database.service.js'
@@ -41,6 +42,8 @@ export async function writePlays(transaction: Transaction, meetId: number, plays
             args: [meetId, result.gameId, result.accountId, result.personId, result.winner ? 1 : 0, result.score],
         })
     }
+    // The plays come in the order they were played, so their games take that order too (#379).
+    statements.push(playOrderFromPlays(meetId))
     await transaction.batch(statements)
 }
 
@@ -55,7 +58,10 @@ export class RecordingQueries {
 
     async getRecordedPlays(meetId: number): Promise<PlaySessionGameBody[]> {
         const result = await this.database.execute({
-            sql: 'SELECT details FROM MeetPlay WHERE meetId = ? ORDER BY position',
+            // Game by game in the order the night shows them (#379), each game's plays in the order they were entered.
+            sql: `SELECT mp.details FROM MeetPlay mp
+                LEFT JOIN MeetGame mg ON mg.meetId = mp.meetId AND mg.gameId = mp.gameId
+                WHERE mp.meetId = ? ORDER BY mg.playOrder IS NULL, mg.playOrder, mp.gameId, mp.position`,
             args: [meetId],
         })
 

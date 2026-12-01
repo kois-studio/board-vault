@@ -556,6 +556,126 @@ describe('LogSessionWizardComponent games step', () => {
         expect(component.sessionDate.hasError('futureDate')).toBe(true)
     })
 
+    describe('the order the games were played in (#379)', () => {
+        // Ticked in this order, which is neither alphabetical nor by catalogue id.
+        const zombicide = game(5, 'Zombicide')
+        const page = () => fixture.nativeElement as HTMLElement
+        const orderRows = () =>
+            [...page().querySelectorAll<HTMLElement>('[data-testid="play-order"] li')].map((row) =>
+                [...row.querySelectorAll(':scope > span')].map((part) => part.textContent?.trim()).join(' '),
+            )
+        const moveButton = (gameId: number, direction: 'earlier' | 'later') =>
+            page().querySelector<HTMLButtonElement>(`[data-play-order="${gameId}"] [data-move="${direction}"]`) as HTMLButtonElement
+        const savedOrder = () => component.recordedPlays().map((play) => play.gameId)
+
+        const tickThree = async () => {
+            await setup([])
+            reachGamesStepWith(['David', 'Bloody'])
+            component.toggleGame(48)
+            component.toggleGame(10)
+            component.addCatalogGame(zombicide)
+            fixture.detectChanges()
+        }
+
+        it('saves the games in the order they were ticked, while the offer stays alphabetical', async () => {
+            await tickThree()
+
+            expect(offeredGames()).toEqual(['Carcassonne', 'Neko Syndicate', 'Zombicide'])
+            expect(savedOrder()).toEqual([48, 10, 5])
+            expect(orderRows()).toEqual(['1 Neko Syndicate', '2 Carcassonne', '3 Zombicide'])
+            // Who came changing rebuilds the offer, never the order.
+            component.toggleAttendee(1)
+            fixture.detectChanges()
+            component.toggleAttendee(1)
+            fixture.detectChanges()
+            expect(savedOrder()).toEqual([48, 5])
+        })
+
+        it('moves a game up or down from the buttons, keeps focus on the moved game and says where it went', async () => {
+            await tickThree()
+            expect(moveButton(48, 'earlier').disabled).toBe(true)
+            expect(moveButton(5, 'later').disabled).toBe(true)
+            expect(moveButton(48, 'earlier').getAttribute('aria-label')).toBe('Move Neko Syndicate earlier')
+
+            moveButton(5, 'earlier').focus()
+            moveButton(5, 'earlier').click()
+            fixture.detectChanges()
+            await fixture.whenStable()
+
+            expect(savedOrder()).toEqual([48, 5, 10])
+            expect(orderRows()).toEqual(['1 Neko Syndicate', '2 Zombicide', '3 Carcassonne'])
+            expect(document.activeElement).toBe(moveButton(5, 'earlier'))
+            expect(page().querySelector('[data-testid="play-order-status"]')?.textContent?.trim()).toBe('Zombicide is now number 2 of 3')
+
+            // At the top the button turns off, so focus goes to the one that still moves it.
+            moveButton(5, 'earlier').click()
+            fixture.detectChanges()
+            await fixture.whenStable()
+            expect(savedOrder()).toEqual([5, 48, 10])
+            expect(document.activeElement).toBe(moveButton(5, 'later'))
+        })
+
+        it('puts a game unticked and ticked again last, and saves that order', async () => {
+            await tickThree()
+            const api = TestBed.inject(Api)
+            vi.mocked(api.createPlaySession).mockReturnValue(of({ sessionId: 99 }) as never)
+            vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+            component.toggleGame(48)
+            component.toggleGame(48)
+            fixture.detectChanges()
+            expect(savedOrder()).toEqual([10, 5, 48])
+
+            component.nextStep()
+            fixture.detectChanges()
+            const review = [...page().querySelectorAll('[data-testid="review-plays"] li span.font-medium')].map((title) =>
+                title.textContent?.trim(),
+            )
+            expect(review).toEqual(['Carcassonne', 'Zombicide', 'Neko Syndicate'])
+            saveButton().click()
+            await fixture.whenStable()
+
+            expect(vi.mocked(api.createPlaySession).mock.calls[0]?.[0].games.map((play) => play.gameId)).toEqual([10, 5, 48])
+        })
+
+        it('shows no order to arrange for a single game', async () => {
+            await setup([])
+            reachGamesStepWith(['David'])
+            component.toggleGame(10)
+            fixture.detectChanges()
+
+            expect(page().querySelector('[data-testid="play-order"]')).toBeNull()
+        })
+
+        it('keeps the order of a night being corrected, not the alphabetical offer', async () => {
+            const recording: SessionRecording = {
+                groupId: 1,
+                sessionDate: '2026-10-03T12:00:00Z',
+                timezone: 'Europe/Madrid',
+                attendeeIds: [1, 6],
+                games: [
+                    { gameId: 48, participantIds: [6] },
+                    { gameId: 10, participantIds: [1, 6] },
+                    { gameId: 48, participantIds: [1] },
+                ],
+                revision: 3,
+            }
+            await setup([], recording)
+            vi.mocked(TestBed.inject(Api).getGameView).mockImplementation(
+                (_user: number, id: number) => of({ gameData: id === 10 ? carcassonne : nekoSyndicate }) as never,
+            )
+            await component.loadRecording()
+            await shelfRead()
+
+            expect(savedOrder()).toEqual([48, 48, 10])
+            component.moveGame(10, -1)
+            expect(component.recordedPlays()).toEqual([
+                { gameId: 10, participantIds: [1, 6] },
+                { gameId: 48, participantIds: [6] },
+                { gameId: 48, participantIds: [1] },
+            ])
+        })
+    })
+
     describe('when Board Vault cannot confirm the night was saved (#246)', () => {
         const maybeSaved = () => new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions', status: 0 })
         const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/

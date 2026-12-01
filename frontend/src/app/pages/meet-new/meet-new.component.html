@@ -169,7 +169,7 @@
                 <section class="rounded-lg border border-bv-border bg-bv-surface p-5 shadow-sm sm:p-6" aria-labelledby="plan-note">
                     <h2 id="plan-note" class="text-lg font-semibold" i18n="Heading of the note section of the plan form">Note <span class="text-sm font-normal text-bv-text-muted">optional</span></h2>
                     <label for="session-notes" class="sr-only" i18n="Label of the note field of the plan form">Note for the group</label>
-                    <textarea id="session-notes" class="app-input mt-3 min-h-20" maxlength="1000" i18n-placeholder="Example in the note field of the plan form" placeholder="For example: at Ana’s place, bring snacks." [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+                    <textarea id="session-notes" class="app-input mt-3" maxlength="1000" i18n-placeholder="Example in the note field of the plan form" placeholder="For example: at Ana’s place, bring snacks." [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
                 </section>
 
                 <!-- Summary -->

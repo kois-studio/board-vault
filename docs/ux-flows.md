@@ -91,6 +91,15 @@ than who was invited. Right after recording a night, "Saved to the group's
 history" opens the page, with links to record who won and to rate what you
 played.
 
+On a finished night, a played game nobody in the group has (on a member's
+shelf, or recorded for a group person) asks "Nobody here has this. Is it
+yours?" under it (#382). Only the people who were there see it: the players
+of ADR-0019. "It's mine" puts it on your shelf, asking which edition when it
+has several; "Not ours" (a café's game, a borrowed one) stops the question for
+that game on that night, for everyone, with Undo. Once someone in the group
+owns the game, the question goes for everyone. Planned and live nights never
+ask, and neither does Home.
+
 The group owner invites from one field on Manage group, by username only
 (#277): the invitation reaches the person's inbox in the app. An email
 address is refused with a note to use their username; Board Vault never
@@ -190,7 +199,19 @@ two letters, lists matching catalogue games under Other games, which can be
 added without first recording ownership. Every selected game starts with all
 attendees as players, individually removable. Played it again adds a separate
 play with its own players. Winners and scores are recorded afterwards on the
-session page, per play. A save is one
+session page, per play.
+
+The night keeps the order its games were played in (#379). In the form, games
+go in the order they are ticked; with two or more, Order played lists them
+after the game lists (so ticking never moves the list under your finger) with
+a number and buttons to move each one earlier or later, and the review step
+lists the plays in that order. A game unticked and ticked again goes last. A
+game played again stays under its game, which takes the place of its first
+play. On a night going on now, a game marked played goes last, and Played
+tonight says so and points to Edit games and players to change the order.
+The night page and History list the games in that order, without numbers,
+and correcting the night loads them in it. Nights recorded before keep
+the order they were shown in. A save is one
 transaction. Failed saves retain choices. Completed recordings open the saved
 session with a one-time "Saved" confirmation linking to the personal ratings,
 and, that once only, an optional ownership entry naming My Games or a

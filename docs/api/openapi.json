@@ -5965,6 +5965,104 @@
         ]
       }
     },
+    "/sessions/{sessionId}/games/{gameId}/not-owned": {
+      "put": {
+        "operationId": "SessionsController_markSessionGameNotOwned",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotOwnedGamesUpdatedDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Only games played on a finished night."
+          },
+          "403": {
+            "description": "Only people who were at the night may answer (ADR-0019)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Say a played game is nobody’s in the group (a café’s, a borrowed one): the night stops asking who owns it",
+        "tags": [
+          "sessions"
+        ]
+      },
+      "delete": {
+        "operationId": "SessionsController_unmarkSessionGameNotOwned",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotOwnedGamesUpdatedDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Only games played on a finished night."
+          },
+          "403": {
+            "description": "Only people who were at the night may answer (ADR-0019)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back \"nobody’s in the group\" for a played game: the night asks who owns it again",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
     "/sessions/{sessionId}/games/{gameId}/bringer": {
       "put": {
         "operationId": "SessionsController_setSessionGameBringer",
@@ -8801,6 +8899,16 @@
             "items": {
               "$ref": "#/components/schemas/MeetGameBringerDto"
             }
+          },
+          "notOwnedGameIds": {
+            "example": [
+              7
+            ],
+            "description": "Played games someone who was there said nobody in the group owns (a café’s, a borrowed one): the night stops asking who owns them (#382).",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
@@ -8822,7 +8930,8 @@
           "playedGamePersonParticipants",
           "gameResults",
           "gameVotes",
-          "gameBringers"
+          "gameBringers",
+          "notOwnedGameIds"
         ]
       },
       "ProblemReportBody": {
@@ -12765,6 +12874,29 @@
         "required": [
           "sessionId",
           "gameVotes"
+        ]
+      },
+      "SessionNotOwnedGamesUpdatedDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "number",
+            "example": 12
+          },
+          "notOwnedGameIds": {
+            "example": [
+              7
+            ],
+            "description": "Played games the night no longer asks an owner for (#382).",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "notOwnedGameIds"
         ]
       },
       "SetSessionGameBringerBody": {

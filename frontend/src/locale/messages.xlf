@@ -203,6 +203,15 @@
         <source>Standings and stats could not be loaded.</source>
       </segment>
     </unit>
+    <unit id="1082890778092666111">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Toast when a game played on a game night could not be added to your shelf</note>
+      </notes>
+      <segment>
+        <source>Could not add it to your shelf. Try again.</source>
+      </segment>
+    </unit>
     <unit id="1083488372659387798">
       <notes>
         <note category="location">src/app/pages/groups/group-edit/group-edit.component.html</note>
@@ -1136,6 +1145,15 @@
         <source>Builds on the group’s shared shelf</source>
       </segment>
     </unit>
+    <unit id="1609405585203817622">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Toast when the answer about who owns a game played on a game night could not be saved</note>
+      </notes>
+      <segment>
+        <source>Could not save your answer. Try again.</source>
+      </segment>
+    </unit>
     <unit id="1611204955714241765">
       <notes>
         <note category="location">src/app/pages/games/game-view/game-view.component.ts</note>
@@ -1363,6 +1381,15 @@
         <source><ph id="0" equiv="actor" disp="actor"/> undid your takeover of <ph id="1" equiv="person" disp="person"/> in <ph id="2" equiv="group" disp="group"/>. You’re in the group as yourself.</source>
       </segment>
     </unit>
+    <unit id="1718902166445648913">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Toast after adding a game played on a game night to your shelf from the question about who owns it; the placeholder is the game title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="title" disp="gameTitle(game)"/> is on your shelf now.</source>
+      </segment>
+    </unit>
     <unit id="1722403458135931707">
       <notes>
         <note category="location">src/app/pages/collection-page/my-games-page/my-games-page.component.html</note>
@@ -1406,6 +1433,15 @@
       </notes>
       <segment>
         <source>Your game nights could not be loaded.</source>
+      </segment>
+    </unit>
+    <unit id="1749195934242050523">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
+        <note category="description">Heading of the order a game night&apos;s games were played in, in the games step of the form that records a game night</note>
+      </notes>
+      <segment>
+        <source>Order played</source>
       </segment>
     </unit>
     <unit id="1773516898174063069">
@@ -2325,6 +2361,15 @@
       </notes>
       <segment>
         <source>Loading plays…</source>
+      </segment>
+    </unit>
+    <unit id="2251002926769380464">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Button that says a game played on a game night is nobody&apos;s in the group, such as a café&apos;s or a borrowed one; the night stops asking who owns it</note>
+      </notes>
+      <segment>
+        <source>Not ours</source>
       </segment>
     </unit>
     <unit id="2251647579667259226">
@@ -4179,6 +4224,15 @@
       </notes>
       <segment>
         <source>Add a game for <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="3187067494364541671">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Accessible name of the button that moves a game one place earlier in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="title" disp="title"/> earlier</source>
       </segment>
     </unit>
     <unit id="318898779291119217">
@@ -8389,6 +8443,15 @@
         <source>Last played by this group</source>
       </segment>
     </unit>
+    <unit id="5153756578167872830">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Toast after saying nobody in the group owns a game played on a game night; the placeholder is the game title</note>
+      </notes>
+      <segment>
+        <source>This game night won’t ask who owns <ph id="0" equiv="title" disp="gameTitle(game)"/> again.</source>
+      </segment>
+    </unit>
     <unit id="5159913659351412884">
       <notes>
         <note category="location">src/app/core/i18n/recommendation-text.ts</note>
@@ -9586,6 +9649,7 @@
     <unit id="5775346636203685655">
       <notes>
         <note category="location">src/app/components/wishlist-toggle/wishlist-toggle.component.ts</note>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
         <note category="description">Button on a toast that reverts what you just did</note>
       </notes>
       <segment>
@@ -10390,6 +10454,15 @@
         <source>Access Denied: You do not have permission to view this page.</source>
       </segment>
     </unit>
+    <unit id="6170814317996700669">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Under Played tonight on a game night going on now, with two or more games marked</note>
+      </notes>
+      <segment>
+        <source>In the order you marked them. To change it, use Edit games and players.</source>
+      </segment>
+    </unit>
     <unit id="6174219018857528884">
       <notes>
         <note category="location">src/app/core/i18n/clerk-localization.ts</note>
@@ -10487,6 +10560,15 @@
       </notes>
       <segment>
         <source>Go back home</source>
+      </segment>
+    </unit>
+    <unit id="6268199726202314420">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
+        <note category="description">Under Order played in the games step of the form that records a game night</note>
+      </notes>
+      <segment>
+        <source>Games go in the order you tick them. Move one up or down if you played it earlier or later.</source>
       </segment>
     </unit>
     <unit id="627299534093480631">
@@ -10934,6 +11016,15 @@
         <source>Invite friends</source>
       </segment>
     </unit>
+    <unit id="6432424850183931512">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Button that adds a game played on a game night, which nobody in the group has, to your shelf</note>
+      </notes>
+      <segment>
+        <source>It’s mine</source>
+      </segment>
+    </unit>
     <unit id="6434338276809295262">
       <notes>
         <note category="location">src/app/components/forms/form-update-display-name/form-update-display-name.component.html</note>
@@ -11126,6 +11217,15 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {Played <ph id="0" equiv="INTERPOLATION"/> time} other {Played <ph id="1" equiv="INTERPOLATION"/> times}}</source>
+      </segment>
+    </unit>
+    <unit id="6548583418232498055">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Accessible name of the button that moves a game one place later in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="title" disp="title"/> later</source>
       </segment>
     </unit>
     <unit id="6558378588786598467">
@@ -12430,6 +12530,15 @@
       </notes>
       <segment>
         <source>Who and when</source>
+      </segment>
+    </unit>
+    <unit id="7175236593171714690">
+      <notes>
+        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
+        <note category="description">Read by screen readers after a game moves in the order a game night&apos;s games were played; the game, its new place and how many games there are</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="title" disp="title"/> is now number <ph id="1" equiv="place" disp="place"/> of <ph id="2" equiv="total" disp="total"/></source>
       </segment>
     </unit>
     <unit id="7176013234817080413">
@@ -15952,6 +16061,15 @@
         <source>Tick the games you played. Everyone who came is marked as a player; untick anyone who sat a game out.</source>
       </segment>
     </unit>
+    <unit id="8855501952487765979">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Accessible name of the question under a played game that nobody in the group owns; the placeholder is the game title</note>
+      </notes>
+      <segment>
+        <source>Who owns <ph id="0" equiv="title" disp="title"/>?</source>
+      </segment>
+    </unit>
     <unit id="8867105318039392701">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.ts</note>
@@ -16278,6 +16396,15 @@
       </notes>
       <segment>
         <source>Recent sessions could not be loaded.</source>
+      </segment>
+    </unit>
+    <unit id="9040593699390893094">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Under a game played on a finished game night that nobody in the group has on their shelf</note>
+      </notes>
+      <segment>
+        <source>Nobody here has this. Is it yours?</source>
       </segment>
     </unit>
     <unit id="904286373243403849">

@@ -159,4 +159,12 @@ export class MeetWithAttendeesAndGames extends MeetDto {
 
     @ApiProperty({ type: [MeetGameBringerDto], description: 'Who brings each shortlisted game; games nobody has claimed are left out.' })
     gameBringers: Array<MeetGameBringerDto>
+
+    @ApiProperty({
+        type: [Number],
+        example: [7],
+        description:
+            'Played games someone who was there said nobody in the group owns (a café’s, a borrowed one): the night stops asking who owns them (#382).',
+    })
+    notOwnedGameIds: Array<number>
 }
