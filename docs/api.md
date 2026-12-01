@@ -263,6 +263,10 @@ are validated server-side. A stale recording receives 409. Individual results
 are saved with `PUT /sessions/:sessionId/plays/:position/results`, also with a
 revision, by any group member. Legacy per-game editors refuse repeated games.
 `POST /sessions/live` creates an active spontaneous night with server time.
+`PUT|DELETE /sessions/:sessionId/games/:gameId/not-owned` says a game played on
+a finished night is nobody's in the group, or takes that back (#382). Players
+only (ADR-0019); anything but a played game of a completed night answers 400.
+`GET /sessions/:sessionId` returns the answered games as `notOwnedGameIds`.
 See [ADR-0022](adr/0022-everyday-play-and-corrections.md).
 
 ## Creating safely twice

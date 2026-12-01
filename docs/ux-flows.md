@@ -91,6 +91,15 @@ than who was invited. Right after recording a night, "Saved to the group's
 history" opens the page, with links to record who won and to rate what you
 played.
 
+On a finished night, a played game nobody in the group has (on a member's
+shelf, or recorded for a group person) asks "Nobody here has this. Is it
+yours?" under it (#382). Only the people who were there see it: the players
+of ADR-0019. "It's mine" puts it on your shelf, asking which edition when it
+has several; "Not ours" (a café's game, a borrowed one) stops the question for
+that game on that night, for everyone, with Undo. Once someone in the group
+owns the game, the question goes for everyone. Planned and live nights never
+ask, and neither does Home.
+
 The group owner invites from one field on Manage group, by username only
 (#277): the invitation reaches the person's inbox in the app. An email
 address is refused with a note to use their username; Board Vault never

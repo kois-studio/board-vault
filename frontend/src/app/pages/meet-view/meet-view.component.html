@@ -259,7 +259,7 @@
                                                     <li>
                                                         <article class="rounded-lg border border-bv-border bg-bv-surface p-4 shadow-sm" [attr.aria-labelledby]="'played-game-' + game.id">
                                                             <div class="flex items-start gap-3">
-                                                                <a [routerLink]="['/games', game.id]" class="shrink-0" [attr.aria-label]="viewLabel(gameTitle(game))">
+                                                                <a [routerLink]="['/games', game.id]" class="shrink-0" [id]="'played-game-link-' + game.id" [attr.aria-label]="viewLabel(gameTitle(game))">
                                                                     <image-background [src]="game.imageUrl" [alt]="gameTitle(game) | coverAlt" class="h-14 w-14" />
                                                                 </a>
                                                                 <div class="min-w-0 flex-1">
@@ -367,6 +367,18 @@
                                                                             <ng-container i18n="Button that opens the form for who won a game">Record who won</ng-container>
                                                                         }
                                                                     </button>
+                                                                }
+
+                                                                <!-- Nobody in the group has it (#382): only you can say it is yours, so everyone who was there is asked. -->
+                                                                @if (asksWhoOwns(game.id)) {
+                                                                    @let answering = ownerAnswer();
+                                                                    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bv-border pt-3" role="group" [attr.aria-label]="whoOwnsLabel(gameTitle(game))" data-testid="who-owns">
+                                                                        <p class="min-w-0 flex-1 basis-48 text-sm text-bv-text-muted" i18n="Under a game played on a finished game night that nobody in the group has on their shelf">Nobody here has this. Is it yours?</p>
+                                                                        <div class="flex shrink-0 flex-wrap gap-2">
+                                                                            <button appButton variant="secondary" size="small" type="button" [disabled]="answering !== null" [loading]="answering?.gameId === game.id && answering?.answer === 'mine'" (click)="claimPlayedGame(game)" i18n="Button that adds a game played on a game night, which nobody in the group has, to your shelf">It’s mine</button>
+                                                                            <button appButton variant="secondary" size="small" type="button" [disabled]="answering !== null" [loading]="answering?.gameId === game.id && answering?.answer === 'not-ours'" (click)="answerNotOwned(game, true)" i18n="Button that says a game played on a game night is nobody's in the group, such as a café's or a borrowed one; the night stops asking who owns it">Not ours</button>
+                                                                        </div>
+                                                                    </div>
                                                                 }
                                                             }
                                                         </article>
