@@ -4,6 +4,7 @@ import { provideRouter, RouteReuseStrategy, Router, withNavigationErrorHandler, 
 import { routes } from './app.routes'
 import { listenForProblems, ProblemErrorHandler } from './core/errors/problem-error-handler'
 import { authInterceptor } from './core/interceptors/auth.interceptor'
+import { rateLimitInterceptor } from './core/interceptors/rate-limit.interceptor'
 import { resilienceInterceptor } from './core/interceptors/resilience.interceptor'
 import { reloadOnChunkFailure } from './core/routing/chunk-recovery'
 import { RemountOnParamChangeStrategy } from './core/routing/remount-on-param-change'
@@ -20,7 +21,11 @@ export const appConfig: ApplicationConfig = {
         provideRouter(routes, withPreloading(SectionPreloadingStrategy), withNavigationErrorHandler(reloadOnChunkFailure)),
         { provide: RouteReuseStrategy, useClass: RemountOnParamChangeStrategy },
         // resilienceInterceptor first: its time limit covers fetching the token, and its one retry goes through the others again.
-        provideHttpClient(withXhr(), withInterceptors([resilienceInterceptor, authInterceptor, usageViewInterceptor])),
+        // rateLimitInterceptor turns a 429 into one calm "slow down" toast (#384).
+        provideHttpClient(
+            withXhr(),
+            withInterceptors([resilienceInterceptor, rateLimitInterceptor, authInterceptor, usageViewInterceptor]),
+        ),
         // Clerk is about 500 KB, and public pages don't need it to render: it loads after the first page paints.
         // Guards and API tokens that need it sooner start it themselves (ClerkService.whenLoaded).
         provideAppInitializer(() => {

@@ -3,6 +3,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
+import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { CreateGroupMembershipRequestBody, GroupMembershipDto } from '../../../common/types/group-membership.type.js'
 
 import { GroupMembershipsService } from './group-memberships.service.js'
@@ -22,7 +24,9 @@ export class GroupMembershipsController {
         return this.groupMembershipsService.getGroupMembershipsByAccountId(request.user.userId)
     }
 
+    @UseGuards(RateLimitGuard)
     @Post('/')
+    @RateLimit(RATE_LIMITS.changeMembership)
     @ApiOperation({ summary: 'Create a new membership', deprecated: true })
     @ApiResponse({ status: 201, description: 'The membership has been succesfully created' })
     async createGroupMembership(@Req() request: { user: { userId: number } }, @Body() membershipDto: CreateGroupMembershipRequestBody) {
@@ -38,8 +42,9 @@ export class GroupMembershipsController {
         return this.groupMembershipsService.getGroupMembershipById(accountId, groupId)
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Delete('/:accountId/:groupId')
+    @RateLimit(RATE_LIMITS.changeMembership)
     @ApiOperation({
         summary: 'Leave a group, as DELETE /dashboard/users/:userId/groups/:groupId/members does',
         deprecated: true,

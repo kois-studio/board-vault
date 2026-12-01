@@ -20,6 +20,7 @@ import { RequestLocale } from '../../../common/decorators/request-locale.decorat
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
 import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { RarelyChangingInterceptor } from '../../../common/http/rarely-changing.interceptor.js'
 import { SuccessDto } from '../../../common/types/auth.type.js'
 import { CollectionActivityDto } from '../../../common/types/collection-activity.type.js'
@@ -138,8 +139,9 @@ export class CollectionController {
         return { isWishlisted }
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Get('/users/:userId/browse/games')
+    @RateLimit(RATE_LIMITS.browseCatalogue)
     @ApiOperation({ summary: 'Browse the catalogue with filters', deprecated: false })
     @ApiResponse({ status: 200, type: BrowseGamesResultDto, description: 'One page of catalogue games matching the filters' })
     async browseCatalogue(
@@ -174,8 +176,9 @@ export class CollectionController {
         return this.collectionService.getReviewsOfUser(userId, locale)
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Post('/users/:userId/reviews/:gameId')
+    @RateLimit(RATE_LIMITS.review)
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Save a game review', deprecated: false })
     @ApiResponse({ status: 200, type: SuccessDto, description: 'The review has been succesfully saved' })

@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { AdminGuard } from '../../../common/guards/admin.guard.js'
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { NoWriteCeiling } from '../../../common/guards/write-ceiling.guard.js'
 import { NavigationBody, PrivacySettingsDto, PrivacySettingsStateDto, UsageReportDto } from '../../../common/types/usage.type.js'
 
 import { UsageService } from './usage.service.js'
@@ -21,6 +22,8 @@ export class UsageController {
     @HttpCode(204)
     @UseGuards(RateLimitGuard)
     @RateLimit(120, 60)
+    // A page view, sent on every page: its own budget is tighter, and it would spend the ceiling meant for changes.
+    @NoWriteCeiling()
     @ApiOperation({ summary: 'Count a page view: the page now shown and the one before, as route templates' })
     @ApiResponse({ status: 204, description: 'Counted, or ignored when the account turned usage statistics off.' })
     async navigation(@Req() request: { user: { userId: number } }, @Body() body: NavigationBody): Promise<void> {

@@ -5,6 +5,7 @@ import { RequestLocale } from '../../../common/decorators/request-locale.decorat
 import { AuthGuard } from '../../../common/guards/auth.guard.js'
 import { UserOwnershipGuard } from '../../../common/guards/ownership.guard.js'
 import { RateLimit, RateLimitGuard } from '../../../common/guards/rate-limit.guard.js'
+import { RATE_LIMITS } from '../../../common/guards/rate-limits.js'
 import { CreateGameProposalBody, GameProposalDto } from '../../../common/types/game-proposal.type.js'
 import { AcceptInvitationResponseDto, InvitationWithExtraData } from '../../../common/types/invitation.type.js'
 import { NotificationDto } from '../../../common/types/notification.type.js'
@@ -48,8 +49,9 @@ export class ProfileController {
         return this.profileService.getUserInvitations(userId)
     }
 
-    @UseGuards(UserOwnershipGuard)
+    @UseGuards(UserOwnershipGuard, RateLimitGuard)
     @Post('/users/:userId/invitations/:invitationId/accept')
+    @RateLimit(RATE_LIMITS.changeMembership)
     @ApiOperation({ summary: 'Accept invitation', deprecated: false })
     @ApiResponse({ status: 200, type: AcceptInvitationResponseDto, description: 'Invitation accepted' })
     @ApiResponse({ status: 404, description: 'Invitation not found' })

@@ -70,6 +70,8 @@ async function bootstrap() {
         // The view header says which screen a request came from, for usage statistics (ADR-0021).
         // Idempotency-Key makes creating a game night safe to send again (#246).
         allowedHeaders: ['Authorization', 'Content-Type', 'X-Board-Vault-View', 'Idempotency-Key'],
+        // A 429 says how long to wait; the app words its notice by it (#384).
+        exposedHeaders: ['Retry-After'],
         credentials: false,
         maxAge: 86400,
     })

@@ -1,6 +1,8 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { APP_GUARD } from '@nestjs/core'
 
+import { WriteCeilingGuard } from './common/guards/write-ceiling.guard.js'
 import { ClerkSessionMiddleware } from './common/middlewares/clerk-session.middleware.js'
 import { LocaleMiddleware } from './common/middlewares/locale.middleware.js'
 import { LoggerMiddleware } from './common/middlewares/logger.middleware.js'
@@ -80,7 +82,8 @@ import { SessionsModule } from './modules/features/sessions/sessions.module.js'
         SessionsModule,
     ],
     controllers: [],
-    providers: [ClerkSessionMiddleware],
+    // The write ceiling runs before each route's own guards (#384).
+    providers: [ClerkSessionMiddleware, { provide: APP_GUARD, useClass: WriteCeilingGuard }],
 })
 export class AppModule implements NestModule {
     configure(consumer: MiddlewareConsumer) {
