@@ -1409,6 +1409,15 @@
         <target>Impossible de charger tes soirées jeux.</target>
       </segment>
     </unit>
+    <unit id="1749195934242050523">
+      <notes>
+        <note category="description">Heading of the order a game night&apos;s games were played in, in the games step of the form that records a game night</note>
+      </notes>
+      <segment state="translated">
+        <source>Order played</source>
+        <target>Ordre des jeux</target>
+      </segment>
+    </unit>
     <unit id="1773516898174063069">
       <notes>
         <note category="description">Label of the mood choice on What to play</note>
@@ -4132,6 +4141,15 @@
       <segment state="translated">
         <source>Add a game for <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></source>
         <target>Ajouter un jeu de <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="3187067494364541671">
+      <notes>
+        <note category="description">Accessible name of the button that moves a game one place earlier in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment state="translated">
+        <source>Move <ph id="0" equiv="title" disp="title"/> earlier</source>
+        <target>Placer <ph id="0" equiv="title" disp="title"/> plus tôt</target>
       </segment>
     </unit>
     <unit id="318898779291119217">
@@ -10269,6 +10287,15 @@
         <target>Accès refusé : tu n’as pas l’autorisation de voir cette page.</target>
       </segment>
     </unit>
+    <unit id="6170814317996700669">
+      <notes>
+        <note category="description">Under Played tonight on a game night going on now, with two or more games marked</note>
+      </notes>
+      <segment state="translated">
+        <source>In the order you marked them. To change it, use Edit games and players.</source>
+        <target>Dans l’ordre où vous les avez marqués. Pour le changer, utilise Modifier les jeux et les personnes.</target>
+      </segment>
+    </unit>
     <unit id="6174219018857528884">
       <notes>
         <note category="description">Password warning in Clerk, the sign-in provider</note>
@@ -10366,6 +10393,15 @@
       <segment state="translated">
         <source>Go back home</source>
         <target>Retour à l’accueil</target>
+      </segment>
+    </unit>
+    <unit id="6268199726202314420">
+      <notes>
+        <note category="description">Under Order played in the games step of the form that records a game night</note>
+      </notes>
+      <segment state="translated">
+        <source>Games go in the order you tick them. Move one up or down if you played it earlier or later.</source>
+        <target>Les jeux suivent l’ordre où tu les coches. Monte ou descends un jeu si vous y avez joué plus tôt ou plus tard.</target>
       </segment>
     </unit>
     <unit id="627299534093480631">
@@ -11003,6 +11039,15 @@
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {Played <ph id="0" equiv="INTERPOLATION"/> time} other {Played <ph id="1" equiv="INTERPOLATION"/> times}}</source>
         <target>{VAR_PLURAL, plural, one {Joué <ph id="0" equiv="INTERPOLATION"/> fois} other {Joué <ph id="1" equiv="INTERPOLATION"/> fois}}</target>
+      </segment>
+    </unit>
+    <unit id="6548583418232498055">
+      <notes>
+        <note category="description">Accessible name of the button that moves a game one place later in the order a game night&apos;s games were played</note>
+      </notes>
+      <segment state="translated">
+        <source>Move <ph id="0" equiv="title" disp="title"/> later</source>
+        <target>Placer <ph id="0" equiv="title" disp="title"/> plus tard</target>
       </segment>
     </unit>
     <unit id="6558378588786598467">
@@ -12280,6 +12325,15 @@
       <segment state="translated">
         <source>Who and when</source>
         <target>Qui et quand</target>
+      </segment>
+    </unit>
+    <unit id="7175236593171714690">
+      <notes>
+        <note category="description">Read by screen readers after a game moves in the order a game night&apos;s games were played; the game, its new place and how many games there are</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="title" disp="title"/> is now number <ph id="1" equiv="place" disp="place"/> of <ph id="2" equiv="total" disp="total"/></source>
+        <target><ph id="0" equiv="title" disp="title"/> est maintenant en position <ph id="1" equiv="place" disp="place"/> sur <ph id="2" equiv="total" disp="total"/></target>
       </segment>
     </unit>
     <unit id="7176013234817080413">

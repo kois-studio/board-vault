@@ -256,9 +256,16 @@ from the client. Pins are filtered to current groups.
 
 `POST /sessions` accepts repeated game entries, each with its own players and
 optional results; actual play needs a catalogue game, not ownership.
-`GET /sessions/:sessionId/recording` returns the ordered plays and a revision.
+The games and plays are sent in the order they were played (#379), and that
+order is kept. `GET /sessions/:sessionId/recording` returns the ordered plays and a revision.
 `PUT /sessions/:sessionId/recording` atomically corrects a recording and requires
-that revision. Group and lifecycle state are preserved; roles and identities
+that revision; the order of its plays becomes the night's order.
+`PATCH /sessions/:sessionId/played-games` keeps the place of the games already
+played, whatever order `playedGameIds` comes in, and puts a newly played game
+last; a game taken off and marked again goes last too. Every played games list
+(the night's `playedGames`, History, the recording) follows that order; a play
+of a game played more than once stays under the game, which takes the place
+of its first play. Group and lifecycle state are preserved; roles and identities
 are validated server-side. A stale recording receives 409. Individual results
 are saved with `PUT /sessions/:sessionId/plays/:position/results`, also with a
 revision, by any group member. Legacy per-game editors refuse repeated games.
