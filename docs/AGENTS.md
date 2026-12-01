@@ -24,6 +24,7 @@ and Upstash.
 | Answer an email to contact@kois.app (a problem, a question, a privacy request) | [how-to/handle-contact-email.md](how-to/handle-contact-email.md) |
 | Production is down or misbehaving | [how-to/recover-production.md](how-to/recover-production.md) |
 | Tag catalogue games that have no tags (after approving proposals) | [how-to/tag-untagged-games.md](how-to/tag-untagged-games.md) (existing tags only, owner OKs the list, nothing to clear) |
+| Find box art for games without artwork | [how-to/source-game-artwork.md](how-to/source-game-artwork.md) (publisher → shop, never BoardGameGeek or AI, a person reviews every image) |
 | Seed or re-run the Wikidata catalogue import, or add local titles (`local-titles.json`) | [how-to/import-wikidata-catalogue.md](how-to/import-wikidata-catalogue.md) (dry run first, backup, owner runs it on shared databases) |
 | Run with local Redis | [how-to/run-with-redis.md](how-to/run-with-redis.md) |
 | Update Playwright screenshots | [how-to/update-screenshots.md](how-to/update-screenshots.md) |

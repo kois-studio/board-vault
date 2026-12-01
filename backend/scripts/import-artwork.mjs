@@ -14,7 +14,9 @@
 //     "Q17271": { "source": "https://…/catan.jpg" } }                 a game by its Wikidata ID (ADR-0030)
 //
 // A Wikidata ID names the same game in every database, so one manifest serves dev and production. Such an
-// entry only fills a game that has no artwork yet; one that has artwork is left alone.
+// entry only fills a game that has no artwork yet; one that has artwork is left alone. A game id fills a game
+// without artwork too (a hand entry with no Wikidata ID, #389), but ids differ between databases: write one
+// manifest per database for those.
 //
 // Production is an owner step: back up first (docs/how-to/add-migration.md, Production rollout).
 import { readFile } from 'node:fs/promises'
@@ -37,6 +39,9 @@ if (!url) {
 
 const client = createClient({ url, ...(url.startsWith('file:') ? {} : { authToken: process.env.TURSO_AUTH_TOKEN }) })
 const wikidataIds = Object.keys(manifest).filter(key => /^Q[1-9]\d*$/.test(key))
+const gameIds = Object.keys(manifest)
+    .filter(key => /^[1-9]\d*$/.test(key) && manifest[key]?.source)
+    .map(Number)
 const games = await client.execute({
     sql: `
         SELECT g.id, g.imageUrl, g.wikidataId, COALESCE(en.title, '') AS title
@@ -44,9 +49,10 @@ const games = await client.execute({
         LEFT JOIN GameEdition en ON en.gameId = g.id AND en.isPrimary = 1
         WHERE (g.imageUrl <> '' AND g.imageUrl NOT LIKE '/artwork/%')
            OR (g.imageUrl = '' AND g.wikidataId IN (${wikidataIds.map(() => '?').join(', ') || 'NULL'}))
+           OR (g.imageUrl = '' AND g.id IN (${gameIds.map(() => '?').join(', ') || 'NULL'}))
         ORDER BY g.id
     `,
-    args: wikidataIds,
+    args: [...wikidataIds, ...gameIds],
 })
 
 const report = { copied: [], removed: [], failed: [] }
