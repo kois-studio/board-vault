@@ -47,7 +47,9 @@ artwork from a third party at runtime.
   licence. Each stored image keeps the address it was copied from.
 - **Takedown.** A rights holder who objects gets the image removed promptly.
   The contact for that is part of the support content due before public
-  launch.
+  launch. Since #386 it is on Help → Game images (`/help#game-images`,
+  linked from the public footer), and the steps are in
+  [handle-contact-email.md](../how-to/handle-contact-email.md#a-game-image).
 
 ## Consequences
 

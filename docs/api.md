@@ -243,7 +243,9 @@ or empty for none. `GET /artwork/<file>` needs no token and is cached for a
 year, because the hash changes with the image. An address with any other
 hash, such as one a page kept from before the artwork changed, answers
 `302` to the current address, cached for five minutes, and never reads the
-image. Admins set artwork by sending
+image. Both answers carry `Vercel-Cache-Tag: artwork,artwork-<gameId>`, so a
+takedown can drop one game's copies from Vercel's CDN
+([handle-contact-email.md](how-to/handle-contact-email.md#a-game-image)). Admins set artwork by sending
 an image address (`PATCH /admin/games/:id`, proposal approval), which the API
 downloads and stores, or by uploading the file
 (`PUT /admin/games/:id/artwork`, image body up to 4 MB).

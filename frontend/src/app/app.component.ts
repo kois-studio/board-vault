@@ -13,8 +13,11 @@ import { UsageService } from './core/services/usage.service'
 import { BootFrameComponent } from './layout/boot-frame/boot-frame.component'
 import { NavigationProgressComponent } from './layout/navigation-progress/navigation-progress.component'
 
-/** Paths search engines may index (#157): the public pages a visitor can open without an account. */
-const INDEXABLE_PATHS = new Set(['/', '/privacy', '/login', '/register'])
+/**
+ * Paths search engines may index (#157): the public pages a visitor can open without an account. Help too, since it
+ * is where a publisher finds who to ask about a game's image (#386).
+ */
+const INDEXABLE_PATHS = new Set(['/', '/privacy', '/help', '/login', '/register'])
 @Component({
     selector: 'app-root',
     imports: [
@@ -138,6 +141,11 @@ export class AppComponent {
                 match: /^\/privacy$/,
                 title: $localize`:Browser tab title of the privacy page:Privacy — Board Vault`,
                 description: $localize`:Search and link preview description of the privacy page:What Board Vault keeps about you, why, who helps run it, and how to ask about it.`,
+            },
+            {
+                match: /^\/help$/,
+                title: $localize`:Browser tab title of the Help page:Help and feedback — Board Vault`,
+                description: $localize`:Search and link preview description of the Help page:Report a problem, ask a question, or ask us to change or remove a game’s image.`,
             },
             {
                 match: /^\/dashboard$/,

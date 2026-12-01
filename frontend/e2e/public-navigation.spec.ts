@@ -81,6 +81,28 @@ test.describe('public navigation', () => {
         await expect(footer.getByRole('link', { name: 'Your groups' })).toHaveCount(0)
     })
 
+    // #386: a publisher finds who to ask about a game's image from any public page.
+    test('takes signed-out visitors from the footer to who owns the game images', async ({ page }) => {
+        await page.goto('/privacy')
+        await page.getByRole('contentinfo').getByRole('link', { name: 'Game images' }).click()
+
+        await expect(page).toHaveURL(/\/help#game-images$/)
+        await expect(page).toHaveTitle('Help and feedback — Board Vault')
+        const section = page.getByRole('region', { name: 'Game images' })
+        await expect(section).toBeInViewport()
+        await expect(section).toBeFocused()
+        await expect(section.getByRole('link', { name: 'contact@kois.app' })).toHaveAttribute(
+            'href',
+            'mailto:contact@kois.app?subject=Board%20Vault%20%C2%B7%20game%20image',
+        )
+        await expect(section.getByRole('link', { name: 'Wikidata' })).toHaveAttribute('href', 'https://www.wikidata.org')
+
+        // Opened from another site or a bookmark, the page starts at the section too.
+        await page.goto('/help#game-images')
+        await expect(page.getByRole('region', { name: 'Game images' })).toBeInViewport()
+        await expect(page.getByRole('heading', { level: 1, name: 'Help and feedback' })).not.toBeInViewport()
+    })
+
     test('does not expose protected dashboard content to signed-out users', async ({ page }) => {
         await page.goto('/dashboard')
 

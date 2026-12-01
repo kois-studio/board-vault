@@ -97,6 +97,8 @@ describe('game artwork (e2e)', () => {
         expect(served.headers['content-type']).toBe('image/webp')
         expect(served.headers['cache-control']).toBe('public, max-age=31536000, immutable')
         expect(served.headers['cdn-cache-control']).toBe('public, max-age=31536000, immutable')
+        // A takedown purges one game's copies from Vercel's CDN by tag (#386).
+        expect(served.headers['vercel-cache-tag']).toBe('artwork,artwork-2')
         expect((await sharp(served.body as Buffer).metadata()).format).toBe('webp')
     })
 
@@ -132,6 +134,7 @@ describe('game artwork (e2e)', () => {
         expect(new URL(old.headers['location']!, `http://api.test${before}`).pathname).toBe(after)
         expect(old.headers['cache-control']).toBe('public, max-age=300')
         expect(old.headers['cdn-cache-control']).toBe('public, max-age=300')
+        expect(old.headers['vercel-cache-tag']).toBe('artwork,artwork-2')
         expect(old.headers['content-type']).not.toBe('image/webp')
     })
 

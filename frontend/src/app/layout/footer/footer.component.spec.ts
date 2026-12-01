@@ -31,8 +31,11 @@ describe('LayoutFooterComponent', () => {
             'Sign in',
             'Create an account',
             'Privacy',
+            'Game images',
             'Help and feedback',
         ])
+        // Publishers find a site through its public pages: who owns the box art, next to Privacy (#386).
+        expect(element().querySelector('a[href="/help#game-images"]')?.textContent?.trim()).toBe('Game images')
         // Help is a page now (#377); the address stays in the text for anyone who wants it.
         expect(element().querySelector('a[href="/help"]')).not.toBeNull()
         expect(element().textContent).toContain('contact@kois.app')

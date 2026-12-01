@@ -12,6 +12,12 @@ const IMMUTABLE = 'public, max-age=31536000, immutable'
 /** An older address of a game whose artwork changed: where today's image is, briefly. */
 const MOVED = 'public, max-age=300'
 
+/**
+ * Vercel's CDN can only be purged by tag (#386): `artwork-<gameId>` lets a takedown remove one game's cached copies
+ * at once (docs/how-to/handle-contact-email.md), `artwork` all of them.
+ */
+export const artworkCacheTags = (gameId: number): string => `artwork,artwork-${gameId}`
+
 /** Public: game artwork shows on public pages and in `<img>` tags, which send no token. */
 @ApiTags('artwork')
 @Controller('artwork')
@@ -30,13 +36,15 @@ export class ArtworkController {
 
         if (!match) throw new BadRequestException('Not an artwork file name.')
 
-        const artwork = await this.artworkService.getForServing(Number(match[1]), match[2]!)
+        const gameId = Number(match[1])
+        const artwork = await this.artworkService.getForServing(gameId, match[2]!)
 
         if (artwork.kind === 'moved') {
             // Only the current address reads the image, so made-up hashes cannot skip the CDN to load the database.
             // Relative, so it resolves next to the address that was asked for.
             response.setHeader('Cache-Control', MOVED)
             response.setHeader('CDN-Cache-Control', MOVED)
+            response.setHeader('Vercel-Cache-Tag', artworkCacheTags(gameId))
             response.redirect(302, artwork.path.slice('/artwork/'.length))
             return
         }
@@ -44,6 +52,7 @@ export class ArtworkController {
         response.setHeader('Cache-Control', IMMUTABLE)
         // Vercel's CDN keeps a copy too, so most requests never reach the function or the database.
         response.setHeader('CDN-Cache-Control', IMMUTABLE)
+        response.setHeader('Vercel-Cache-Tag', artworkCacheTags(gameId))
         response.type(artwork.contentType).setHeader('Content-Length', artwork.bytes.length)
         response.end(artwork.bytes)
     }

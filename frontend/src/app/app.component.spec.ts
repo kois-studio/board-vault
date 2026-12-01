@@ -46,6 +46,21 @@ describe('AppComponent', () => {
         expect(skipLink.getAttribute('href')).toBe('/groups/7#main-content')
     })
 
+    // #386: the public footer sends publishers to Help, so it has its own title and may be indexed.
+    it('names the Help page and lets search engines find it', async () => {
+        TestBed.resetTestingModule()
+        await TestBed.configureTestingModule({
+            imports: [AppComponent],
+            providers: [provideRouter([{ path: 'help', component: EmptyRouteComponent }]), provideLocationMocks()],
+        }).compileComponents()
+        TestBed.createComponent(AppComponent)
+        await TestBed.inject(Router).navigateByUrl('/help#game-images')
+
+        expect(document.title).toBe('Help and feedback — Board Vault')
+        expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow')
+        expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('change or remove a game’s image')
+    })
+
     it('keeps pages that need an account out of search engines', async () => {
         TestBed.resetTestingModule()
         await TestBed.configureTestingModule({

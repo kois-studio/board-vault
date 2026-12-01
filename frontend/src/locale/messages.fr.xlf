@@ -635,6 +635,15 @@
         <target>Enregistrement…</target>
       </segment>
     </unit>
+    <unit id="1315260067632735920">
+      <notes>
+        <note category="description">On the Help page, under Game images; the placeholder is the contact email address</note>
+      </notes>
+      <segment state="translated">
+        <source> If you hold the rights to an image and want it changed or removed, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline wrap-anywhere&quot; [href]=&quot;gameImageLink&quot; data-testid=&quot;help-game-image-mail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> with the game’s name. We remove it within two working days, no questions asked. </source>
+        <target>Si tu détiens les droits d’une image et veux qu’on la modifie ou qu’on la retire, écris à <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline wrap-anywhere&quot; [href]=&quot;gameImageLink&quot; data-testid=&quot;help-game-image-mail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> en indiquant le nom du jeu. On la retire sous deux jours ouvrés, sans poser de questions.</target>
+      </segment>
+    </unit>
     <unit id="1316194950149848003">
       <notes>
         <note category="description">Search and link preview description of the Session page</note>
@@ -2564,6 +2573,15 @@
       <segment state="translated">
         <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
         <target>Voir les soirées où <ph id="0" equiv="title" disp="gameTitle(game)"/> a été joué</target>
+      </segment>
+    </unit>
+    <unit id="2383952584815361150">
+      <notes>
+        <note category="description">Footer link to the Help page section on who owns game box art and how to have it removed</note>
+      </notes>
+      <segment state="translated">
+        <source>Game images</source>
+        <target>Images des jeux</target>
       </segment>
     </unit>
     <unit id="238649539848159335">
@@ -9369,6 +9387,15 @@
         <target>nom_utilisateur</target>
       </segment>
     </unit>
+    <unit id="5734490458854396058">
+      <notes>
+        <note category="description">On the Help page, under Game images</note>
+      </notes>
+      <segment state="translated">
+        <source> Box art belongs to each game’s publisher. Board Vault shows a copy of it only to help you recognise your games; we copy it from the publisher’s own pages or from shops that sell the game, and never make our own versions. </source>
+        <target>La couverture de chaque jeu appartient à son éditeur. Board Vault en affiche une copie uniquement pour t’aider à reconnaître tes jeux ; on la copie depuis les pages de l’éditeur ou de boutiques qui vendent le jeu, et on n’en crée jamais de versions à nous.</target>
+      </segment>
+    </unit>
     <unit id="5737478077982119897">
       <notes>
         <note category="description">Button of the plan form while it saves</note>
@@ -13559,6 +13586,15 @@
         <target>Fermer</target>
       </segment>
     </unit>
+    <unit id="7823794273862064664">
+      <notes>
+        <note category="description">Search and link preview description of the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Report a problem, ask a question, or ask us to change or remove a game’s image.</source>
+        <target>Signale un problème, pose une question ou demande-nous de modifier ou retirer l’image d’un jeu.</target>
+      </segment>
+    </unit>
     <unit id="7826848079555265267">
       <notes>
         <note category="description">Heading of the first landing feature</note>
@@ -14736,6 +14772,15 @@
         <target>Enregistrer la soirée</target>
       </segment>
     </unit>
+    <unit id="8384211646532023613">
+      <notes>
+        <note category="description">On the Help page, under Game images: credit for the open database some game details come from; CC0 is the name of a licence</note>
+      </notes>
+      <segment state="translated">
+        <source> The game details (titles, player counts, playing times) come partly from <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, free to use under CC0. </source>
+        <target>Les infos des jeux (titres, nombre de personnes, durée) viennent en partie de <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, libre d’utilisation sous CC0.</target>
+      </segment>
+    </unit>
     <unit id="8384847486398499567">
       <notes>
         <note category="description">Accessible name of the notice that the person recording a game night is not among its people</note>
@@ -15184,6 +15229,15 @@
       <segment state="translated">
         <source>Pick the group, the day, and who came.</source>
         <target>Choisis le groupe, le jour et qui était là.</target>
+      </segment>
+    </unit>
+    <unit id="8570770440387871314">
+      <notes>
+        <note category="description">Browser tab title of the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Help and feedback — Board Vault</source>
+        <target>Aide et suggestions — Board Vault</target>
       </segment>
     </unit>
     <unit id="8572464073636497356">

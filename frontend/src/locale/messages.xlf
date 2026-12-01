@@ -652,6 +652,15 @@
         <source>Saving…</source>
       </segment>
     </unit>
+    <unit id="1315260067632735920">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images; the placeholder is the contact email address</note>
+      </notes>
+      <segment>
+        <source> If you hold the rights to an image and want it changed or removed, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline wrap-anywhere&quot; [href]=&quot;gameImageLink&quot; data-testid=&quot;help-game-image-mail&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contactEmail }}"/></pc> with the game’s name. We remove it within two working days, no questions asked. </source>
+      </segment>
+    </unit>
     <unit id="1316194950149848003">
       <notes>
         <note category="location">src/app/app.component.ts</note>
@@ -2623,6 +2632,16 @@
       </notes>
       <segment>
         <source>See the nights <ph id="0" equiv="title" disp="gameTitle(game)"/> was played</source>
+      </segment>
+    </unit>
+    <unit id="2383952584815361150">
+      <notes>
+        <note category="location">src/app/layout/footer/footer.component.html</note>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">Footer link to the Help page section on who owns game box art and how to have it removed</note>
+      </notes>
+      <segment>
+        <source>Game images</source>
       </segment>
     </unit>
     <unit id="238649539848159335">
@@ -9528,6 +9547,15 @@
         <source>friend_username</source>
       </segment>
     </unit>
+    <unit id="5734490458854396058">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images</note>
+      </notes>
+      <segment>
+        <source> Box art belongs to each game’s publisher. Board Vault shows a copy of it only to help you recognise your games; we copy it from the publisher’s own pages or from shops that sell the game, and never make our own versions. </source>
+      </segment>
+    </unit>
     <unit id="5737478077982119897">
       <notes>
         <note category="location">src/app/pages/meet-new/meet-new.component.html</note>
@@ -13792,6 +13820,15 @@
         <source>Close</source>
       </segment>
     </unit>
+    <unit id="7823794273862064664">
+      <notes>
+        <note category="location">src/app/app.component.ts</note>
+        <note category="description">Search and link preview description of the Help page</note>
+      </notes>
+      <segment>
+        <source>Report a problem, ask a question, or ask us to change or remove a game’s image.</source>
+      </segment>
+    </unit>
     <unit id="7826848079555265267">
       <notes>
         <note category="location">src/app/pages/landing/landing.component.html</note>
@@ -14998,6 +15035,15 @@
         <source>Save session</source>
       </segment>
     </unit>
+    <unit id="8384211646532023613">
+      <notes>
+        <note category="location">src/app/pages/help/help-page.component.html</note>
+        <note category="description">On the Help page, under Game images: credit for the open database some game details come from; CC0 is the name of a licence</note>
+      </notes>
+      <segment>
+        <source> The game details (titles, player counts, playing times) come partly from <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; href=&quot;https://www.wikidata.org&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;" dispEnd="&lt;/a&gt;">Wikidata</pc>, free to use under CC0. </source>
+      </segment>
+    </unit>
     <unit id="8384847486398499567">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -15454,6 +15500,15 @@
       </notes>
       <segment>
         <source>Pick the group, the day, and who came.</source>
+      </segment>
+    </unit>
+    <unit id="8570770440387871314">
+      <notes>
+        <note category="location">src/app/app.component.ts</note>
+        <note category="description">Browser tab title of the Help page</note>
+      </notes>
+      <segment>
+        <source>Help and feedback — Board Vault</source>
       </segment>
     </unit>
     <unit id="8572464073636497356">

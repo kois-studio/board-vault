@@ -435,7 +435,7 @@ are written without the prefix; the base address adds it.
   `<link rel="alternate" hreflang>`, and `x-default` to `/en/`
   (`AppComponent.updateLanguageAlternates`); its canonical address is its own
   language's. Since the public launch (#157) the public pages (`/`, `/privacy`, `/login`,
-  `/register`) may be indexed; every other page sets `noindex`
+  `/register`, and `/help` since #386) may be indexed; every other page sets `noindex`
   (`INDEXABLE_PATHS` in `app.component.ts`).
 - The language menu next to the inbox (signed out, next to the menu button)
   is [`layout/language-menu/`](../frontend/src/app/layout/language-menu/).

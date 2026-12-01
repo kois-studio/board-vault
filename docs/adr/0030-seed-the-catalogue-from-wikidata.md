@@ -98,7 +98,8 @@ proposals.
 ### Credit
 
 CC0 asks for none. We credit Wikidata anyway in the docs and wherever we
-describe where the catalogue comes from.
+describe where the catalogue comes from: in the app, under Help → Game images
+(`/help#game-images`, #386).
 
 ## Consequences
 
