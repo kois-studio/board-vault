@@ -188,7 +188,9 @@ from screen readers unless it has a `label`.
 - A title kept to one line beside controls (a game in a row with its stars)
   uses `truncate`, and every flex item between the row and the text needs
   `min-w-0`: a flex item is otherwise as wide as its longest line, so the
-  title never cuts and pushes the controls out of the card (#380). Give the
+  title never cuts and pushes the controls out of the card (#380). The
+  element with `truncate` needs nothing more when it is itself the flex item:
+  its `overflow: hidden` already lets it shrink. Give the
   item that holds the title `flex-1` and the controls `shrink-0`, and the
   full title in `title` for hovering. Game titles are not cut in code; people and group names are,
   once, when they arrive (`shortName`), with `truncate` as the safety net.
