@@ -64,6 +64,21 @@ on either.
 5. **Production:** repeat with `board-vault` instead of
    `board-vault-development`.
 
+## Add local titles
+
+`database/scripts/import-local-titles.mjs` adds the titles in
+`database/catalogue/local-titles.json` (#413) as editions of games that are
+already in the catalogue. Run it the same way as the import above: back up,
+dry run on dev, `--apply`, run again, then production. Use
+`-before-local-titles.sql` backups.
+
+- It only adds an edition in a language the game lacks. It never changes
+  or removes a title, and never makes one primary.
+- A title that another game already has is skipped and reported. That
+  usually means the catalogue has the game twice (Spot it! and Dobble were
+  two games). Merge the duplicate first, then run it again.
+- The second run must say `0 to add`.
+
 ## Undo it
 
 Every imported game has a `wikidataId`, and so does every linked one.
