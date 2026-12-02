@@ -15,7 +15,6 @@ describe('ShelfEditionService', () => {
         const api = {
             getGameEditions: vi.fn().mockReturnValue(of(editions)),
             addGameToUserCollection: vi.fn().mockReturnValue(of({ success: true })),
-            setOwnedEdition: vi.fn().mockReturnValue(of({ success: true })),
         }
         TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] })
         return { api, service: TestBed.inject(ShelfEditionService) }
@@ -36,7 +35,7 @@ describe('ShelfEditionService', () => {
 
         await vi.waitFor(() => expect(service.question()).not.toBeNull())
         // Unit tests run in English: the English edition is preselected.
-        expect(service.question()).toMatchObject({ mode: 'add', selectedId: 1, gameTitle: 'Codenames' })
+        expect(service.question()).toMatchObject({ selectedId: 1, gameTitle: 'Codenames' })
         service.question()?.answer({ editionId: 2 })
 
         await expect(added).resolves.toBe(true)
@@ -65,23 +64,5 @@ describe('ShelfEditionService', () => {
         await expect(added).resolves.toBe(true)
         expect(api.getGameEditions).not.toHaveBeenCalled()
         expect(api.addGameToUserCollection).toHaveBeenCalledWith(7, 3, null)
-    })
-
-    it('starts a change on the current edition, saves it, and clears it with null', async () => {
-        const { api, service } = setup(codenames)
-        const changed = service.changeEdition(7, { id: 3 }, 'Codenames', codenames, 2)
-
-        expect(service.question()).toMatchObject({ mode: 'change', selectedId: 2 })
-        service.question()?.answer({ editionId: null })
-
-        await expect(changed).resolves.toBeNull()
-        expect(api.setOwnedEdition).toHaveBeenCalledWith(7, 3, null)
-
-        const cancelled = service.changeEdition(7, { id: 3 }, 'Codenames', codenames, null)
-
-        expect(service.question()).toMatchObject({ selectedId: 1 })
-        service.question()?.answer(null)
-        await expect(cancelled).resolves.toBeUndefined()
-        expect(api.setOwnedEdition).toHaveBeenCalledTimes(1)
     })
 })

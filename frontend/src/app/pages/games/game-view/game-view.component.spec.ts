@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
-import { NEVER, type Observable, of, throwError } from 'rxjs'
+import { NEVER, type Observable, of, Subject, throwError } from 'rxjs'
 import { Api } from '../../../api/api'
 import type { GameCompleteType, GameViewType, HistoryPageOptions, HistoryRecordType, PublicUserType } from '../../../api/api.types'
 import { ToastService } from '../../../components/toast/toast.service'
@@ -119,16 +119,18 @@ describe('GameViewPageComponent plays', () => {
             getUserGamesHistory = vi.fn(serverHistory),
             getUserHistorySummary = vi.fn(nightsWithGame),
             groupsStatus = 'ready' as ResourceStatus,
+            setOwnedEdition = vi.fn((): Observable<unknown> => of({ success: true })),
         } = {},
     ) => {
         const toast = { success: vi.fn(), error: vi.fn() }
+        const refreshUserGames = vi.fn()
         const userHistoryRevision = signal(0)
         const refreshUserGroups = vi.fn()
         await TestBed.configureTestingModule({
             imports: [GameViewPageComponent],
             providers: [
                 provideRouter([]),
-                { provide: Api, useValue: { getGameView, getUserGamesHistory, getUserHistorySummary } },
+                { provide: Api, useValue: { getGameView, getUserGamesHistory, getUserHistorySummary, setOwnedEdition } },
                 {
                     provide: ActivatedRoute,
                     useValue: {
@@ -146,6 +148,7 @@ describe('GameViewPageComponent plays', () => {
                             userGames: signal([]),
                             userWishlist: signal([]),
                             refreshUserGroups,
+                            refreshUserGames,
                         },
                         { userGroups: groupsStatus },
                     ),
@@ -168,6 +171,8 @@ describe('GameViewPageComponent plays', () => {
             getUserHistorySummary,
             userHistoryRevision,
             refreshUserGroups,
+            refreshUserGames,
+            setOwnedEdition,
         }
     }
 
@@ -185,7 +190,24 @@ describe('GameViewPageComponent plays', () => {
         const text = element.textContent?.replace(/\s+/g, ' ') ?? ''
 
         expect(text).toContain('Title in Finnish')
-        expect(text).toContain('Der Stern von Afrika — German')
+        // Its other title is a chip with the language's code, named in full for screen readers and on hover (#412).
+        const chips = [...element.querySelectorAll('[data-testid="also-known-as"] li')]
+        expect(text).toContain('Also known as')
+        // What a screen reader hears: the title, then the language's name.
+        const heard = (chip: Element) =>
+            [...chip.querySelectorAll(':scope > span:not([aria-hidden])')].map((part) => part.textContent).join('')
+        expect(chips.map(heard)).toEqual(['Der Stern von Afrika (German)'])
+        expect(chips[0]?.getAttribute('title')).toBe('German')
+        expect(chips[0]?.querySelector('[lang="de"]')?.textContent).toBe('Der Stern von Afrika')
+        expect(chips[0]?.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('· DE')
+        expect(element.querySelector('[data-testid="also-known-as"] ul')?.getAttribute('aria-labelledby')).toBe('also-known-as')
+    })
+
+    it('shows no "also known as" row for a game known by one title', async () => {
+        const { element } = await setup()
+
+        expect(element.querySelector('[data-testid="also-known-as"]')).toBeNull()
+        expect(element.textContent).not.toContain('Also known as')
     })
 
     it('does not label an English title for an English reader', async () => {
@@ -349,5 +371,176 @@ describe('GameViewPageComponent plays', () => {
         expect(element.querySelector('[role="status"]')?.textContent).toContain('Loading game data…')
         expect(element.querySelector('app-spinner')).toBeNull()
         expect(element.querySelector('#game-title')).toBeNull()
+    })
+
+    describe('your copy’s language (#412)', () => {
+        const editions: GameViewType['editions'] = [
+            { id: 1, languageCode: 'en', title: 'Love Letter', isPrimary: true },
+            { id: 2, languageCode: 'es', title: 'Love Letter', isPrimary: false },
+            { id: 3, languageCode: 'de', title: 'Love Letter', isPrimary: false },
+        ]
+        const owned = (editionId: number | null): GameViewType => ({
+            ...view,
+            editions,
+            ownedGameData: {
+                purchaseDate: null,
+                purchasePrice: null,
+                purchaseNotes: null,
+                editionId,
+                title: 'Love Letter',
+                titleLanguage: editionId === 2 ? 'es' : editionId === 3 ? 'de' : 'en',
+            },
+        })
+        const chips = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>('[data-testid="copy-language"] button')]
+        const pressed = (element: HTMLElement) =>
+            chips(element)
+                .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
+                .map((chip) => chip.textContent?.trim())
+
+        it('offers each language as the box says it, with the one your copy is in chosen', async () => {
+            const { element } = await setup(vi.fn().mockReturnValue(of(owned(2))))
+            const fieldset = element.querySelector('[data-testid="copy-language"]')
+
+            expect(fieldset?.querySelector('legend')?.textContent?.trim()).toBe('Your copy is in:')
+            // The name carries its language; the tooltip, in the page's language, does not.
+            expect(
+                chips(element).map((chip) => [
+                    chip.textContent?.trim(),
+                    chip.querySelector('[lang]')?.getAttribute('lang'),
+                    chip.lang,
+                    chip.title,
+                ]),
+            ).toEqual([
+                ['English', 'en', '', 'English'],
+                ['Español', 'es', '', 'Spanish'],
+                ['Deutsch', 'de', '', 'German'],
+            ])
+            expect(chips(element).every((chip) => chip.classList.contains('app-chip') && chip.type === 'button')).toBe(true)
+            expect(pressed(element)).toEqual(['Español'])
+            // No dialog to open and no word "edition" on the page any more.
+            expect(element.textContent).not.toMatch(/edition/i)
+        })
+
+        it('chooses no chip while the language is not said', async () => {
+            const { element } = await setup(vi.fn().mockReturnValue(of(owned(null))))
+
+            expect(chips(element)).toHaveLength(3)
+            expect(pressed(element)).toEqual([])
+        })
+
+        it('saves a tapped language at once, and Undo puts the one before back', async () => {
+            const { element, fixture, toast, setOwnedEdition, refreshUserGames } = await setup(vi.fn().mockReturnValue(of(owned(2))))
+
+            chips(element)[2]?.click()
+            fixture.detectChanges()
+
+            expect(setOwnedEdition).toHaveBeenCalledWith(1, 18, 3)
+            expect(pressed(element)).toEqual(['Deutsch'])
+            expect(refreshUserGames).toHaveBeenCalled()
+            expect(toast.success).toHaveBeenCalledWith('Your copy is in German.', expect.objectContaining({ label: 'Undo' }))
+
+            toast.success.mock.calls[0]?.[1]?.run()
+            fixture.detectChanges()
+
+            expect(setOwnedEdition).toHaveBeenLastCalledWith(1, 18, 2)
+            expect(pressed(element)).toEqual(['Español'])
+        })
+
+        it('clears the language when the chosen chip is tapped again, with Undo', async () => {
+            const { element, fixture, toast, setOwnedEdition } = await setup(vi.fn().mockReturnValue(of(owned(2))))
+
+            chips(element)[1]?.click()
+            fixture.detectChanges()
+
+            expect(setOwnedEdition).toHaveBeenCalledWith(1, 18, null)
+            expect(pressed(element)).toEqual([])
+            expect(toast.success).toHaveBeenCalledWith('Your copy’s language is no longer set.', expect.objectContaining({ label: 'Undo' }))
+
+            toast.success.mock.calls[0]?.[1]?.run()
+            fixture.detectChanges()
+
+            expect(setOwnedEdition).toHaveBeenLastCalledWith(1, 18, 2)
+            expect(pressed(element)).toEqual(['Español'])
+        })
+
+        it('keeps the stored language and locks the chips while it saves, keeping them focusable', async () => {
+            const answer = new Subject<unknown>()
+            const setOwnedEdition = vi.fn((): Observable<unknown> => answer)
+            const { element, fixture } = await setup(vi.fn().mockReturnValue(of(owned(2))), undefined, { setOwnedEdition })
+
+            chips(element)[0]?.click()
+            fixture.detectChanges()
+
+            expect(pressed(element)).toEqual(['Español'])
+            expect(chips(element).every((chip) => chip.getAttribute('aria-disabled') === 'true' && !chip.disabled)).toBe(true)
+            expect(chips(element)[0]?.getAttribute('aria-busy')).toBe('true')
+
+            // A second tap while it saves is ignored.
+            chips(element)[2]?.click()
+            expect(setOwnedEdition).toHaveBeenCalledTimes(1)
+
+            answer.next({ success: true })
+            answer.complete()
+            fixture.detectChanges()
+
+            expect(pressed(element)).toEqual(['English'])
+            expect(chips(element).some((chip) => chip.hasAttribute('aria-disabled') || chip.hasAttribute('aria-busy'))).toBe(false)
+        })
+
+        it('says next to the chips when saving fails, keeping the stored language so trying again is one tap', async () => {
+            const setOwnedEdition = vi.fn((): Observable<unknown> => throwError(() => new HttpErrorResponse({ status: 500 })))
+            const { element, fixture, toast } = await setup(vi.fn().mockReturnValue(of(owned(2))), undefined, { setOwnedEdition })
+
+            chips(element)[0]?.click()
+            fixture.detectChanges()
+
+            expect(pressed(element)).toEqual(['Español'])
+            expect(element.querySelector('[data-testid="copy-language"] [role="alert"]')?.textContent).toContain(
+                'Your copy’s language could not be saved. Try again.',
+            )
+            expect(toast.success).not.toHaveBeenCalled()
+
+            setOwnedEdition.mockReturnValue(of({ success: true }))
+            chips(element)[0]?.click()
+            fixture.detectChanges()
+
+            expect(pressed(element)).toEqual(['English'])
+            expect(element.querySelector('[data-testid="copy-language"] [role="alert"]')).toBeNull()
+        })
+
+        it('says so under the chips when Undo fails, keeping the language just saved', async () => {
+            const setOwnedEdition = vi.fn((): Observable<unknown> => of({ success: true }))
+            const { element, fixture, toast } = await setup(vi.fn().mockReturnValue(of(owned(2))), undefined, { setOwnedEdition })
+
+            chips(element)[0]?.click()
+            fixture.detectChanges()
+            setOwnedEdition.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })))
+            toast.success.mock.calls[0]?.[1]?.run()
+            fixture.detectChanges()
+
+            expect(setOwnedEdition).toHaveBeenLastCalledWith(1, 18, 2)
+            expect(pressed(element)).toEqual(['English'])
+            expect(element.querySelector('[data-testid="copy-language"] [role="alert"]')).not.toBeNull()
+        })
+
+        it('does nothing on Undo once the game is off My Games', async () => {
+            const { element, fixture, toast, component, setOwnedEdition } = await setup(vi.fn().mockReturnValue(of(owned(2))))
+
+            chips(element)[0]?.click()
+            fixture.detectChanges()
+            component.gameView$.update((game) => (game ? { ...game, ownedGameData: null } : game))
+            toast.success.mock.calls[0]?.[1]?.run()
+
+            expect(setOwnedEdition).toHaveBeenCalledTimes(1)
+        })
+
+        it('asks nothing for a game in one language, or one you do not own', async () => {
+            const single = await setup(vi.fn().mockReturnValue(of({ ...owned(1), editions: editions.slice(0, 1) })))
+            expect(single.element.querySelector('[data-testid="copy-language"]')).toBeNull()
+            TestBed.resetTestingModule()
+
+            const notOwned = await setup(vi.fn().mockReturnValue(of({ ...view, editions })))
+            expect(notOwned.element.querySelector('[data-testid="copy-language"]')).toBeNull()
+        })
     })
 })

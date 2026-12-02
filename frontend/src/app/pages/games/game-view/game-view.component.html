@@ -31,11 +31,22 @@
           @if (unfamiliarTitleLanguage(game.gameData); as lang) {
             <p class="mt-1 text-sm text-bv-text-muted" i18n="Under a game's title that is in a language other than the reader's and English; the placeholder is a language name, such as Finnish">Title in {{ languageName(lang) }}</p>
           }
-          <!-- Its titles in other editions, such as Codenames under Código Secreto (ADR-0025), each with its language. -->
-          @for (other of otherTitles(game.gameData); track other.lang) {
-            <p class="mt-1 text-secondary">
-              <span [attr.lang]="other.lang">{{ other.title }}</span> — <span class="text-sm text-bv-text-muted">{{ languageName(other.lang) }}</span>
-            </p>
+          <!-- Its titles in its other languages (ADR-0025), such as Codenames under Código Secreto: one row of chips (#412). -->
+          @let others = otherTitles(game.gameData);
+          @if (others.length) {
+            <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm" data-testid="also-known-as">
+              <span id="also-known-as" class="text-bv-text-muted" i18n="Before the row of a game's titles in other languages, on its page, such as Citadelles under Ciudadelas">Also known as</span>
+              <ul class="flex min-w-0 flex-wrap gap-1.5" aria-labelledby="also-known-as">
+                @for (other of others; track other.lang) {
+                  <li class="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-bv-border bg-bv-surface px-2.5 py-0.5" [title]="languageName(other.lang)">
+                    <span class="truncate" [attr.lang]="other.lang">{{ other.title }}</span>
+                    <!-- The short code for the eye, the language's name for screen readers and on hover. -->
+                    <span class="shrink-0 text-xs font-semibold text-bv-text-muted" aria-hidden="true">· {{ other.lang | uppercase }}</span>
+                    <span class="sr-only">&#32;({{ languageName(other.lang) }})</span>
+                  </li>
+                }
+              </ul>
+            </div>
           }
 
           <ul class="mt-4 flex flex-wrap gap-2 text-sm" i18n-aria-label="Accessible name of the list of a game's length and player count on its page" aria-label="Game facts">
@@ -107,17 +118,33 @@
                 <app-icon name="circle-check" [size]="16" aria-hidden="true" /> <ng-container i18n="Badge on a game page when the game is on My Games">In your games</ng-container>
               </span>
               <button appButton variant="secondary" size="small" (click)="removeFromCollection()" [loading]="PREVENT_SPAM.isLoadingRemoveFromCollection" i18n="Button on a game page that takes it off My Games">Remove</button>
-              <!-- Which edition your copy is, for a game that has several (ADR-0025). -->
+              <!-- Which language your copy is in, for a game published in several (ADR-0025, #412): one tap saves it, and no
+                   chip chosen means not said. Each language is named as the box says it. Locked with aria-disabled while it
+                   saves, not disabled, so the chip keeps keyboard focus. -->
               @if (game.editions.length > 1) {
-                <p class="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
-                  <span i18n="Label before the title of the edition of a game you own, on the game page">Your copy:</span>
-                  @if (game.ownedGameData.editionId !== null) {
-                    <span class="font-medium text-bv-text" [attr.lang]="game.ownedGameData.titleLanguage">{{ game.ownedGameData.title }}</span>
-                  } @else {
-                    <span class="font-medium text-bv-text" i18n="Shown on the game page when you have not said which edition of the game you own">Edition not set</span>
+                <fieldset class="w-full min-w-0" data-testid="copy-language">
+                  <legend class="text-sm text-secondary" i18n="Before the row of languages on a game page, to say which one your copy of the game is in">Your copy is in:</legend>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    @for (edition of game.editions; track edition.id) {
+                      <button
+                        type="button"
+                        class="app-chip aria-disabled:cursor-wait aria-disabled:opacity-60"
+                        [ngClass]="{ 'motion-safe:animate-pulse': copyLanguageSaving()?.chip === edition.id }"
+                        [attr.aria-busy]="copyLanguageSaving()?.chip === edition.id ? 'true' : null"
+                        [title]="languageName(edition.languageCode)"
+                        [attr.aria-pressed]="game.ownedGameData.editionId === edition.id"
+                        [attr.aria-disabled]="copyLanguageSaving() ? 'true' : null"
+                        (click)="chooseCopyLanguage(edition.id)"
+                      >
+                        <!-- lang on the name only: the tooltip is in the page's language. -->
+                        <span [attr.lang]="edition.languageCode">{{ languageEndonym(edition.languageCode) }}</span>
+                      </button>
+                    }
+                  </div>
+                  @if (copyLanguageFailed()) {
+                    <p class="mt-2 text-sm text-bv-danger" role="alert" i18n="Error under the row of languages on a game page when saving which one your copy is in failed">Your copy’s language could not be saved. Try again.</p>
                   }
-                  <button type="button" class="font-medium text-bv-primary underline-offset-2 hover:underline" [disabled]="PREVENT_SPAM.isLoadingChangeEdition" (click)="changeEdition()" i18n="Button on the game page that asks again which edition of the game you own">Change edition</button>
-                </p>
+                </fieldset>
               }
             } @else {
               <button appButton icon="plus-lg" (click)="addToCollection()" [loading]="PREVENT_SPAM.isLoadingAddToCollection" i18n="Button on a game page that adds it to My Games">I own this game</button>

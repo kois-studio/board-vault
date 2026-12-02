@@ -610,7 +610,7 @@
     </unit>
     <unit id="1307312122579659057">
       <notes>
-        <note category="description">Choice in the edition chooser for someone who does not know or does not want to say which edition they own</note>
+        <note category="description">Choice when adding a game published in several languages to My Games, for someone who does not know or does not want to say which language their copy is in</note>
       </notes>
       <segment state="translated">
         <source>I’m not sure</source>
@@ -1517,15 +1517,6 @@
         <target>Rivedi i giochi e le preferenze registrati per <ph id="0" equiv="INTERPOLATION" disp="{{ claimablePerson.person.displayName }}"/>, poi collega quello storico al tuo account.</target>
       </segment>
     </unit>
-    <unit id="1824005036025311052">
-      <notes>
-        <note category="description">Button on the game page that asks again which edition of the game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>Change edition</source>
-        <target>Cambia edizione</target>
-      </segment>
-    </unit>
     <unit id="1830554030016307335">
       <notes>
         <note category="description">Quick date button when planning a game night, the coming Saturday</note>
@@ -1803,6 +1794,15 @@
       <segment state="translated">
         <source>About Board Vault</source>
         <target>Informazioni su Board Vault</target>
+      </segment>
+    </unit>
+    <unit id="1949800099101277248">
+      <notes>
+        <note category="description">Label of the list of languages to choose from when adding a game published in several languages to My Games</note>
+      </notes>
+      <segment state="translated">
+        <source>Languages</source>
+        <target>Lingue</target>
       </segment>
     </unit>
     <unit id="1952866642416799668">
@@ -2198,7 +2198,7 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="description">Button that closes the edition chooser without saving</note>
+        <note category="description">Button that closes the question of which language your copy is in, without adding the game</note>
       </notes>
       <segment state="translated">
         <source>Cancel</source>
@@ -3653,6 +3653,15 @@
         <target>Apri il gioco</target>
       </segment>
     </unit>
+    <unit id="2873334231815267754">
+      <notes>
+        <note category="description">Toast after saying which language your copy of a game is in, on its page; the placeholder is a language name in the reader&apos;s language, such as Spanish</note>
+      </notes>
+      <segment state="translated">
+        <source>Your copy is in <ph id="0" equiv="language" disp="language"/>.</source>
+        <target>La tua copia è in <ph id="0" equiv="language" disp="language"/>.</target>
+      </segment>
+    </unit>
     <unit id="2874252575916172948">
       <notes>
         <note category="description">Button that confirms deleting your account</note>
@@ -4086,15 +4095,6 @@
       <segment state="translated">
         <source>Nothing marked yet. Tap a game below when the group starts playing it.</source>
         <target>Ancora niente di segnato. Tocca un gioco qui sotto quando il gruppo inizia a giocarci.</target>
-      </segment>
-    </unit>
-    <unit id="3111885274191005376">
-      <notes>
-        <note category="description">Confirmation after changing which edition of a game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>Edition saved</source>
-        <target>Edizione salvata</target>
       </segment>
     </unit>
     <unit id="3117578262676715596">
@@ -5480,7 +5480,7 @@
     </unit>
     <unit id="3768927257183755959">
       <notes>
-        <note category="description">Button that saves the edition chosen in the edition chooser for a game already in My Games</note>
+        <note category="description">Button that saves your new display name</note>
       </notes>
       <segment state="translated">
         <source>Save</source>
@@ -6000,6 +6000,15 @@
       <segment state="translated">
         <source>Done</source>
         <target>Fatto</target>
+      </segment>
+    </unit>
+    <unit id="3973164113170023772">
+      <notes>
+        <note category="description">Toast after clearing which language your copy of a game is in, on its page</note>
+      </notes>
+      <segment state="translated">
+        <source>Your copy’s language is no longer set.</source>
+        <target>La lingua della tua copia non è più indicata.</target>
       </segment>
     </unit>
     <unit id="3976710906062238438">
@@ -6912,15 +6921,6 @@
         <target>Nessuno dei tuoi giochi corrisponde a questi filtri.</target>
       </segment>
     </unit>
-    <unit id="4406973836784974418">
-      <notes>
-        <note category="description">Label of the list of editions in the edition chooser</note>
-      </notes>
-      <segment state="translated">
-        <source>Editions</source>
-        <target>Edizioni</target>
-      </segment>
-    </unit>
     <unit id="4409631049692082621">
       <notes>
         <note category="description">Account settings, when the username you chose in the sign-in panel belongs to another Board Vault account; the placeholders are the new username and the one your groups still see</note>
@@ -7056,6 +7056,15 @@
         <target> Queste informazioni provengono dai membri del gruppo. Board Vault le conserva, insieme alle serate di gioco delle persone che hanno eliminato il proprio account, per il legittimo interesse dei gruppi a organizzare i loro giochi e a mantenere una memoria condivisa (GDPR, articolo 6, paragrafo 1, lettera f)). </target>
       </segment>
     </unit>
+    <unit id="4480521814023221216">
+      <notes>
+        <note category="description">Hint when adding a game published in several languages to My Games: the game&apos;s title on your shelf follows the language you pick</note>
+      </notes>
+      <segment state="translated">
+        <source>Your copy shows the game’s title in that language.</source>
+        <target>La tua copia mostra il titolo del gioco in quella lingua.</target>
+      </segment>
+    </unit>
     <unit id="4494622777389770517">
       <notes>
         <note category="description">History card on the Play page: the last recorded game night; group name, then a day such as Yesterday</note>
@@ -7085,7 +7094,7 @@
     </unit>
     <unit id="4501800346302358695">
       <notes>
-        <note category="description">Button that adds the game to My Games with the edition chosen in the edition chooser</note>
+        <note category="description">Button that adds the game to My Games with the language chosen for your copy</note>
       </notes>
       <segment state="translated">
         <source>Add to My Games</source>
@@ -7883,6 +7892,15 @@
       <segment state="translated">
         <source>Hasn’t answered</source>
         <target>Nessuna risposta</target>
+      </segment>
+    </unit>
+    <unit id="4890994288905192100">
+      <notes>
+        <note category="description">Heading of the question asked when adding to My Games a game published in several languages</note>
+      </notes>
+      <segment state="translated">
+        <source> Which language is your copy in? </source>
+        <target>In che lingua è la tua copia?</target>
       </segment>
     </unit>
     <unit id="4893176640275242151">
@@ -11516,6 +11534,15 @@
         <target>Riapri</target>
       </segment>
     </unit>
+    <unit id="6729794047053095485">
+      <notes>
+        <note category="description">Before the row of languages on a game page, to say which one your copy of the game is in</note>
+      </notes>
+      <segment state="translated">
+        <source>Your copy is in:</source>
+        <target>La tua copia è in:</target>
+      </segment>
+    </unit>
     <unit id="6729998653808208029">
       <notes>
         <note category="description">Button on the page of a person of a group that starts undoing a takeover</note>
@@ -11659,6 +11686,15 @@
       <segment state="translated">
         <source>Played by <ph id="0" equiv="names" disp="names"/></source>
         <target>Giocato da <ph id="0" equiv="names" disp="names"/></target>
+      </segment>
+    </unit>
+    <unit id="6817946065782234841">
+      <notes>
+        <note category="description">Error under the row of languages on a game page when saving which one your copy is in failed</note>
+      </notes>
+      <segment state="translated">
+        <source>Your copy’s language could not be saved. Try again.</source>
+        <target>Impossibile salvare la lingua della tua copia. Riprova.</target>
       </segment>
     </unit>
     <unit id="6818417212441598328">
@@ -13731,15 +13767,6 @@
         <target>Amministrazione</target>
       </segment>
     </unit>
-    <unit id="7846220163732677832">
-      <notes>
-        <note category="description">Shown on the game page when you have not said which edition of the game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>Edition not set</source>
-        <target>Edizione non indicata</target>
-      </segment>
-    </unit>
     <unit id="7846643244803883224">
       <notes>
         <note category="description">Button on Browse that hides the tag filters</note>
@@ -13891,15 +13918,6 @@
       <segment state="translated">
         <source>You’re all caught up.</source>
         <target>Sei in pari con tutto.</target>
-      </segment>
-    </unit>
-    <unit id="7894133274112638816">
-      <notes>
-        <note category="description">Hint in the edition chooser: your copy shows the title of the edition you pick</note>
-      </notes>
-      <segment state="translated">
-        <source>Your copy shows the title of the edition you pick.</source>
-        <target>La tua copia mostra il titolo dell’edizione che scegli.</target>
       </segment>
     </unit>
     <unit id="7894945541928150283">
@@ -14943,15 +14961,6 @@
         <target>Le impostazioni di accesso non sono disponibili finché l’autenticazione non ha finito di caricarsi.</target>
       </segment>
     </unit>
-    <unit id="8419322791833950146">
-      <notes>
-        <note category="description">Heading of the question asked when adding a game that has several editions to My Games, or changing the edition of one</note>
-      </notes>
-      <segment state="translated">
-        <source> Which edition do you own? </source>
-        <target>Quale edizione hai?</target>
-      </segment>
-    </unit>
     <unit id="8421971980013015956">
       <notes>
         <note category="description">Label on a game proposal: the notes you wrote</note>
@@ -15969,15 +15978,6 @@
         <target>Solo conteggi con uno pseudonimo, nel nostro database. Niente cookie, niente pubblicità, niente condiviso.</target>
       </segment>
     </unit>
-    <unit id="8873512080778685444">
-      <notes>
-        <note category="description">Label before the title of the edition of a game you own, on the game page</note>
-      </notes>
-      <segment state="translated">
-        <source>Your copy:</source>
-        <target>La tua copia:</target>
-      </segment>
-    </unit>
     <unit id="8878700331247603166">
       <notes>
         <note category="description">Heading on the privacy page</note>
@@ -16229,15 +16229,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="actor" disp="actor"/> took <ph id="1" equiv="removed" disp="removed"/> off the shortlist of a game night</source>
         <target><ph id="0" equiv="actor" disp="actor"/> ha tolto <ph id="1" equiv="removed" disp="removed"/> dalla preselezione di una serata di gioco</target>
-      </segment>
-    </unit>
-    <unit id="9006031073990985776">
-      <notes>
-        <note category="description">Error after failing to save which edition of a game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>Could not save the edition. Try again.</source>
-        <target>Impossibile salvare l’edizione. Riprova.</target>
       </segment>
     </unit>
     <unit id="9014138025274858717">
@@ -16661,6 +16652,15 @@
       <segment state="translated">
         <source>You rated <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/games/&apos;, activity.gameData.id]&quot; class=&quot;font-medium hover:underline&quot; [attr.lang]=&quot;titleLanguage(activity.gameData)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ activity.gameData | gameTitle }}"/></pc> with <ph id="2" equiv="INTERPOLATION_1" disp="{{ formatStars(stars) }}"/> stars</source>
         <target>Hai valutato <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/games/&apos;, activity.gameData.id]&quot; class=&quot;font-medium hover:underline&quot; [attr.lang]=&quot;titleLanguage(activity.gameData)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ activity.gameData | gameTitle }}"/></pc> con <ph id="2" equiv="INTERPOLATION_1" disp="{{ formatStars(stars) }}"/> stelle</target>
+      </segment>
+    </unit>
+    <unit id="930387475202850674">
+      <notes>
+        <note category="description">Before the row of a game&apos;s titles in other languages, on its page, such as Citadelles under Ciudadelas</note>
+      </notes>
+      <segment state="translated">
+        <source>Also known as</source>
+        <target>Noto anche come</target>
       </segment>
     </unit>
     <unit id="931255636742351800">
