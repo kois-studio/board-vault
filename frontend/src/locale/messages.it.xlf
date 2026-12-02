@@ -430,6 +430,15 @@
         <target>Immagine del gioco</target>
       </segment>
     </unit>
+    <unit id="1226754453753496972">
+      <notes>
+        <note category="description">After sending a game proposal for a game you want</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your wishlist now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
+        <target>È già nella tua lista dei desideri, in attesa di revisione. Ti avviseremo quando sarà su Board Vault.</target>
+      </segment>
+    </unit>
     <unit id="1227732393340087049">
       <notes>
         <note category="description">A game whose title is unknown</note>
@@ -724,6 +733,15 @@
       <segment state="translated">
         <source>Loading game data…</source>
         <target>Caricamento dei dati del gioco…</target>
+      </segment>
+    </unit>
+    <unit id="1371348494977738385">
+      <notes>
+        <note category="description">Legend of the choice of where a proposed game goes for you: your shelf, your wishlist, or neither</note>
+      </notes>
+      <segment state="translated">
+        <source>Where it goes for you</source>
+        <target>Dove va per te</target>
       </segment>
     </unit>
     <unit id="1376605090191242753">
@@ -1248,15 +1266,6 @@
       <segment state="translated">
         <source>Attended</source>
         <target>Presenti</target>
-      </segment>
-    </unit>
-    <unit id="1669279593123198178">
-      <notes>
-        <note category="description">Second step beside the game proposal form</note>
-      </notes>
-      <segment state="translated">
-        <source>You get a notification when it’s ready.</source>
-        <target>Riceverai una notifica quando è pronto.</target>
       </segment>
     </unit>
     <unit id="167090221720253484">
@@ -2284,6 +2293,15 @@
       <segment state="translated">
         <source>Not you? Choose someone else</source>
         <target>Non sei tu? Scegli un’altra persona</target>
+      </segment>
+    </unit>
+    <unit id="2222151201036178340">
+      <notes>
+        <note category="description">Third step beside the game proposal form</note>
+      </notes>
+      <segment state="translated">
+        <source>You get a notification when it’s reviewed, and it stays where you put it.</source>
+        <target>Ricevi una notifica quando viene revisionato, e resta dove l’hai messo.</target>
       </segment>
     </unit>
     <unit id="2222649520035707506">
@@ -3572,15 +3590,6 @@
         <target>Tieni questo gioco</target>
       </segment>
     </unit>
-    <unit id="2854819459348670622">
-      <notes>
-        <note category="description">Third step beside the game proposal form</note>
-      </notes>
-      <segment state="translated">
-        <source>It goes on your shelf or wishlist, as you chose in the form.</source>
-        <target>Va nel tuo scaffale o nella tua lista dei desideri, come hai scelto nel modulo.</target>
-      </segment>
-    </unit>
     <unit id="2859556292535744186">
       <notes>
         <note category="description">Plan form&apos;s shortlist when no game matches the search; the placeholder is the search</note>
@@ -3642,6 +3651,15 @@
       <segment state="translated">
         <source>Added to <ph id="0" equiv="group" disp="this.acquisitionGroupName()"/>’s acquisition board.</source>
         <target>Aggiunto alla lista dei giochi da comprare di <ph id="0" equiv="group" disp="this.acquisitionGroupName()"/>.</target>
+      </segment>
+    </unit>
+    <unit id="2889410806022947987">
+      <notes>
+        <note category="description">Notification, after the sentence saying your game proposal was rejected and why</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s no longer on your wishlist.</source>
+        <target>Non è più nella tua lista dei desideri.</target>
       </segment>
     </unit>
     <unit id="2890427814644571852">
@@ -4485,16 +4503,6 @@
         <target>Impossibile caricare le tue valutazioni.</target>
       </segment>
     </unit>
-    <unit id="3321646088739641540">
-      <notes>
-        <note category="description">Hint of the I own it option; once approved, the game is added to your shelf</note>
-        <note category="meaning">proposal goes to your shelf</note>
-      </notes>
-      <segment state="translated">
-        <source>Added to your shelf</source>
-        <target>Viene aggiunto al tuo scaffale</target>
-      </segment>
-    </unit>
     <unit id="3327436126923190989">
       <notes>
         <note category="description">A game night&apos;s suggestions when nobody is coming</note>
@@ -5235,15 +5243,6 @@
         <target>Controlla la connessione e riprova.</target>
       </segment>
     </unit>
-    <unit id="3662446197393052618">
-      <notes>
-        <note category="description">After sending a game proposal for a game you want</note>
-      </notes>
-      <segment state="translated">
-        <source>We’ll add it to Board Vault and let you know when it’s ready. It will be on your wishlist.</source>
-        <target>Lo aggiungeremo a Board Vault e ti avviseremo quando sarà pronto. Sarà nella tua lista dei desideri.</target>
-      </segment>
-    </unit>
     <unit id="3665532287194445682">
       <notes>
         <note category="description">Link on a group card on Home to the group&apos;s settings, shown to its owner while the group is small</note>
@@ -5840,6 +5839,15 @@
         <target>Apri la serata registrata · <ph id="0" equiv="games" disp="games"/></target>
       </segment>
     </unit>
+    <unit id="3926777025606083161">
+      <notes>
+        <note category="description">After sending a game proposal for a game you own</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your shelf now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
+        <target>È già sul tuo scaffale, in attesa di revisione. Ti avviseremo quando sarà su Board Vault.</target>
+      </segment>
+    </unit>
     <unit id="3927530562026845922">
       <notes>
         <note category="description">Heading after sending a game proposal</note>
@@ -6353,15 +6361,6 @@
       <segment state="translated">
         <source>Expires <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></source>
         <target>Scade il <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></target>
-      </segment>
-    </unit>
-    <unit id="4146876926005730922">
-      <notes>
-        <note category="description">Legend of the choice of where a proposed game goes for you once an admin approves it</note>
-      </notes>
-      <segment state="translated">
-        <source>When it is approved</source>
-        <target>Quando viene approvato</target>
       </segment>
     </unit>
     <unit id="415153707465395556">
@@ -7174,6 +7173,15 @@
         <target>Cerca</target>
       </segment>
     </unit>
+    <unit id="458131931106441969">
+      <notes>
+        <note category="description">Notification, after the sentence saying your game proposal was rejected and why</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s no longer on your shelf.</source>
+        <target>Non è più sul tuo scaffale.</target>
+      </segment>
+    </unit>
     <unit id="4585046924996496645">
       <notes>
         <note category="description">Button that opens the form to correct a recorded game night</note>
@@ -7557,7 +7565,7 @@
     </unit>
     <unit id="4755372391778025124">
       <notes>
-        <note category="description">First step beside the game proposal form</note>
+        <note category="description">Second step beside the game proposal form</note>
       </notes>
       <segment state="translated">
         <source>We find the exact game and add it to the catalogue.</source>
@@ -9360,6 +9368,15 @@
         <target><ph id="0" equiv="count" disp="count"/> persone scelte l’hanno già scartato</target>
       </segment>
     </unit>
+    <unit id="5715738741978169387">
+      <notes>
+        <note category="description">Above Submit in the game proposal form when you already have the most proposals waiting for review; the placeholder is that number</note>
+      </notes>
+      <segment state="translated">
+        <source>You have <ph id="0" equiv="INTERPOLATION" disp="{{ pendingLimitReached() }}"/> games waiting for review. You can propose more once some are reviewed.</source>
+        <target>Hai <ph id="0" equiv="INTERPOLATION" disp="{{ pendingLimitReached() }}"/> giochi in attesa di revisione. Potrai proporne altri quando alcuni saranno stati revisionati.</target>
+      </segment>
+    </unit>
     <unit id="5717709206625308138">
       <notes>
         <note category="description">Error on the form that records a game night with a date in the future</note>
@@ -9532,6 +9549,16 @@
         <target>Annulla</target>
       </segment>
     </unit>
+    <unit id="5782063455857720136">
+      <notes>
+        <note category="description">Hint of the I want it option; the game is on your wishlist at once, marked as waiting for review</note>
+        <note category="meaning">proposal goes to your wishlist</note>
+      </notes>
+      <segment state="translated">
+        <source>On your wishlist now, waiting for review</source>
+        <target>Subito nella tua lista dei desideri, in attesa di revisione</target>
+      </segment>
+    </unit>
     <unit id="5784854363980125837">
       <notes>
         <note category="description">Under an unticked game on the page where you take over a person prepared for you in a group</note>
@@ -9602,6 +9629,15 @@
       <segment state="translated">
         <source> Mark all read </source>
         <target>Segna tutto come letto</target>
+      </segment>
+    </unit>
+    <unit id="5823052133512250195">
+      <notes>
+        <note category="description">First step beside the game proposal form</note>
+      </notes>
+      <segment state="translated">
+        <source>It goes on your shelf or wishlist at once, as you choose, marked waiting for review. Only you see it there.</source>
+        <target>Va subito sul tuo scaffale o nella tua lista dei desideri, come scegli, segnato come in attesa di revisione. Lo vedi solo tu.</target>
       </segment>
     </unit>
     <unit id="5836279243069136253">
@@ -10933,15 +10969,6 @@
         <target>Cosa conserva Board Vault su di te, perché, chi aiuta a farlo funzionare e come chiedere informazioni.</target>
       </segment>
     </unit>
-    <unit id="6446188738856919841">
-      <notes>
-        <note category="description">After sending a game proposal for a game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>We’ll add it to Board Vault and let you know when it’s ready. It will be on your shelf.</source>
-        <target>Lo aggiungeremo a Board Vault e ti avviseremo quando sarà pronto. Sarà sul tuo scaffale.</target>
-      </segment>
-    </unit>
     <unit id="6448615403698753117">
       <notes>
         <note category="description">Toast when the games you played could not load</note>
@@ -10958,6 +10985,15 @@
       <segment state="translated">
         <source>Loading your history…</source>
         <target>Caricamento del tuo storico…</target>
+      </segment>
+    </unit>
+    <unit id="6451731416160927958">
+      <notes>
+        <note category="description">Notification, after the sentence saying your proposed game is already in Board Vault</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your shelf now.</source>
+        <target>Ora è sul tuo scaffale.</target>
       </segment>
     </unit>
     <unit id="6457958166742902367">
@@ -11003,6 +11039,16 @@
       <segment state="translated">
         <source>Could not archive this group person.</source>
         <target>Impossibile archiviare questa persona del gruppo.</target>
+      </segment>
+    </unit>
+    <unit id="6478097825286086332">
+      <notes>
+        <note category="description">Hint of the I own it option; the game is on your shelf at once, marked as waiting for review</note>
+        <note category="meaning">proposal goes to your shelf</note>
+      </notes>
+      <segment state="translated">
+        <source>On your shelf now, waiting for review</source>
+        <target>Subito sul tuo scaffale, in attesa di revisione</target>
       </segment>
     </unit>
     <unit id="6505214317212036405">
@@ -11931,6 +11977,15 @@
         <target>Non è chiaro</target>
       </segment>
     </unit>
+    <unit id="7003139768410398800">
+      <notes>
+        <note category="description">Under the Waiting for review heading on My Games</note>
+      </notes>
+      <segment state="translated">
+        <source>Games you proposed for your shelf. They stay here once approved; only you see them until then.</source>
+        <target>Giochi che hai proposto per il tuo scaffale. Restano qui una volta approvati; fino ad allora li vedi solo tu.</target>
+      </segment>
+    </unit>
     <unit id="7003228241320150400">
       <notes>
         <note category="description">Accessible name of an icon in the avatar editor; the placeholder is its position in the list</note>
@@ -12796,6 +12851,15 @@
       <segment state="translated">
         <source>Send invite</source>
         <target>Invia invito</target>
+      </segment>
+    </unit>
+    <unit id="7420382295989467041">
+      <notes>
+        <note category="description">Above Submit in the game proposal form when you already have the most proposals waiting for review, without the number</note>
+      </notes>
+      <segment state="translated">
+        <source>You have too many games waiting for review. You can propose more once some are reviewed.</source>
+        <target>Hai troppi giochi in attesa di revisione. Potrai proporne altri quando alcuni saranno stati revisionati.</target>
       </segment>
     </unit>
     <unit id="7424648109330778916">
@@ -13862,16 +13926,6 @@
         <target><ph id="0" equiv="person" disp="actor"/> ha tolto cosa pensa <ph id="1" equiv="groupPerson" disp="person"/> di <ph id="2" equiv="game" disp="game"/>, in <ph id="3" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
-    <unit id="7909005689793842207">
-      <notes>
-        <note category="description">Hint of the I want it option; once approved, the game is added to your wishlist</note>
-        <note category="meaning">proposal goes to your wishlist</note>
-      </notes>
-      <segment state="translated">
-        <source>Added to your wishlist</source>
-        <target>Viene aggiunto alla tua lista dei desideri</target>
-      </segment>
-    </unit>
     <unit id="7911280533836118986">
       <notes>
         <note category="description">On History; the placeholder is a game title and how many game nights it was played in</note>
@@ -14734,6 +14788,15 @@
       <segment state="translated">
         <source>Open the group</source>
         <target>Apri il gruppo</target>
+      </segment>
+    </unit>
+    <unit id="8357142324654293388">
+      <notes>
+        <note category="description">Notification, after the sentence saying your proposed game is already in Board Vault</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your wishlist now.</source>
+        <target>Ora è nella tua lista dei desideri.</target>
       </segment>
     </unit>
     <unit id="8368816822381115913">
@@ -15942,6 +16005,15 @@
         <target>1 h 30</target>
       </segment>
     </unit>
+    <unit id="8935546076890968436">
+      <notes>
+        <note category="description">Heading above the games you proposed that are waiting for review, on My Games and the Wishlist</note>
+      </notes>
+      <segment state="translated">
+        <source>Waiting for review</source>
+        <target>In attesa di revisione</target>
+      </segment>
+    </unit>
     <unit id="8938331027934073927">
       <notes>
         <note category="description">Button on a notification</note>
@@ -16076,6 +16148,15 @@
       <segment state="translated">
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Usage statistics:</pc> which pages you open and which features you use, under a pseudonym instead of your name, never what you write. You can turn them off in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">Settings → Privacy</pc>. </source>
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Statistiche di utilizzo:</pc> quali pagine apri e quali funzioni usi, sotto uno pseudonimo invece del tuo nome, mai ciò che scrivi. Puoi disattivarle in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">Impostazioni → Privacy</pc>. </target>
+      </segment>
+    </unit>
+    <unit id="8988084508482611822">
+      <notes>
+        <note category="description">Under the Waiting for review heading on the Wishlist</note>
+      </notes>
+      <segment state="translated">
+        <source>Games you proposed for your wishlist. They stay here once approved; only you see them until then.</source>
+        <target>Giochi che hai proposto per la tua lista dei desideri. Restano qui una volta approvati; fino ad allora li vedi solo tu.</target>
       </segment>
     </unit>
     <unit id="8990201165371153225">

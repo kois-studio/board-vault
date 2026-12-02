@@ -3,6 +3,7 @@ import { Transform, Type } from 'class-transformer'
 import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator'
 
 import { IsArtworkUrl } from '../validators/is-artwork-url.js'
+import { IsPlainName } from '../validators/is-plain-name.js'
 
 import { UserPublicDto } from './user.type.js'
 
@@ -24,6 +25,8 @@ export class ProposalOtherTitleDto {
     @IsString()
     @IsNotEmpty()
     @MaxLength(200)
+    // A proposed title goes on the proposer's shelf at once (#385), so it follows the rules for names (#350).
+    @IsPlainName()
     title: string
 }
 
@@ -129,7 +132,8 @@ export class GameProposalDto {
     @ApiProperty({
         enum: ['shelf', 'wishlist'],
         nullable: true,
-        description: 'Where the approved game goes for the proposer: their shelf, their wishlist, or neither.',
+        description:
+            'Where the game goes for the proposer: their shelf, their wishlist, or neither. While pending, the proposal itself is the entry there, seen only by the proposer; approval keeps it there (#385).',
     })
     addTo: GameProposalAddTo | null
 }
@@ -144,6 +148,8 @@ export class CreateGameProposalBody {
     @IsString()
     @IsNotEmpty()
     @MaxLength(200)
+    // A proposed title goes on the proposer's shelf at once (#385), so it follows the rules for names (#350).
+    @IsPlainName()
     title: string
 
     @ApiProperty({
@@ -232,7 +238,8 @@ export class CreateGameProposalBody {
     @ApiProperty({
         enum: ['shelf', 'wishlist'],
         required: false,
-        description: 'On approval, add the game to your shelf (you own it) or your wishlist. Leave out for neither.',
+        description:
+            'Put the game on your shelf (you own it) or your wishlist at once, waiting for review; approval keeps it there and a duplicate moves it to the existing game (#385). Leave out for neither.',
     })
     @IsOptional()
     @IsIn(['shelf', 'wishlist'])

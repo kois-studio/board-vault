@@ -46,8 +46,8 @@ const PAGES: Array<{ path: string; lists: Array<string> }> = [
     // Reviews: each recent night on Home asks you to rate its games, unless you already have.
     { path: '/dashboard', lists: ['games', 'groups', 'history', 'historySummary', 'meets', 'reviews'] },
     { path: '/collection', lists: ['collectionActivity', 'games', 'reviews', 'wishlist'] },
-    { path: '/collection/games', lists: ['games'] },
-    { path: '/collection/wishlist', lists: ['wishlist'] },
+    { path: '/collection/games', lists: ['games', 'proposals'] },
+    { path: '/collection/wishlist', lists: ['proposals', 'wishlist'] },
     { path: '/submissions', lists: ['proposalStats', 'proposals'] },
     { path: '/play', lists: ['groups', 'history', 'historySummary', 'meets'] },
     { path: '/you', lists: ['games', 'groups', 'historySummary', 'reviews', 'stats'] },

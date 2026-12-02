@@ -74,17 +74,18 @@ describe('ProposeGamePageComponent', () => {
     })
 
     // #325: the page says what happens next, for where the game goes, and the form sends no toast over it.
+    // #385: the game is there at once, waiting for review.
     it.each([
-        ['shelf', 'It will be on your shelf.'],
-        ['wishlist', 'It will be on your wishlist.'],
-    ] as const)('says the approved game goes to your %s', async (addTo, sentence) => {
+        ['shelf', 'It’s on your shelf now, waiting for review.'],
+        ['wishlist', 'It’s on your wishlist now, waiting for review.'],
+    ] as const)('says the proposed game is on your %s at once', async (addTo, sentence) => {
         const fixture = await setup()
 
         fixture.componentInstance.onProposalSubmitted(addTo)
         fixture.detectChanges()
 
         const text = fixture.nativeElement.textContent as string
-        expect(text).toContain('let you know when it’s ready')
+        expect(text).toContain('let you know when it’s in Board Vault')
         expect(text).toContain(sentence)
     })
 

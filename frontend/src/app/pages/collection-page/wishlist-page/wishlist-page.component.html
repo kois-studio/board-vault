@@ -18,6 +18,8 @@
             <p class="mt-2 text-sm" i18n="Under an error when a page could not load">Check your connection and try again.</p>
             <button appButton class="mt-4" icon="arrow-repeat" (click)="retryWishlist()" i18n="Button under an error">Retry</button>
         </div>
+    } @else if (userWishlist$().length === 0 && pendingOnWishlist().length > 0) {
+        <app-pending-proposals [proposals]="pendingOnWishlist()" place="wishlist" />
     } @else if (userWishlist$().length === 0) {
         <!-- no data -->
         <section class="rounded-2xl border border-dashed border-bv-border p-8 text-center" aria-labelledby="empty-wishlist-heading">
@@ -27,6 +29,9 @@
             <a appButton class="mt-5" routerLink="/collection/browse" i18n="Button in the empty state of the Wishlist page that opens Browse">Browse games</a>
         </section>
     } @else {
+        @if (pendingOnWishlist().length > 0) {
+            <app-pending-proposals [proposals]="pendingOnWishlist()" place="wishlist" />
+        }
         <section class="grid grid-cols-2 gap-4 py-6 sm:grid-cols-3 lg:grid-cols-5">
             @for (game of userWishlist$(); track game.id) {
                 <div class="relative flex flex-col">

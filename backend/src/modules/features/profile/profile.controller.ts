@@ -83,11 +83,12 @@ export class ProfileController {
     @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
     @ApiOperation({ summary: 'Create a new game proposal', deprecated: false })
     @ApiResponse({ status: 201, type: GameProposalDto, description: 'Game proposal created' })
-    @ApiResponse({ status: 400, description: 'Invalid proposal data' })
+    @ApiResponse({ status: 400, description: 'Invalid proposal data, or a title with characters a name cannot have (#350, #385)' })
     @ApiResponse({
         status: 409,
         description:
-            'The catalogue already has a game with this title (any edition, normalized): `code` GAME_ALREADY_IN_CATALOGUE, with `context.gameId` and `context.gameTitle` (#345)',
+            'The catalogue already has a game with this title (any edition, normalized): `code` GAME_ALREADY_IN_CATALOGUE, with `context.gameId` and `context.gameTitle` (#345). ' +
+            'Or 20 proposals of yours already wait for review: `code` TOO_MANY_PENDING_PROPOSALS, with `context.pendingLimit` (#385)',
     })
     async createGameProposal(
         @Param('userId', ParseIntPipe) userId: number,

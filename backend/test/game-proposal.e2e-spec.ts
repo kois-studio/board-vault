@@ -141,7 +141,7 @@ describe('proposing a game (e2e)', () => {
         expect(Number(untouched.rows[0]?.[0])).toBe(0)
     })
 
-    it('adds nothing for a rejected or duplicate proposal', async () => {
+    it('adds nothing for a rejected proposal, and for a duplicate only the existing game it asked for', async () => {
         const rejected = await propose('Rejected game', 'shelf')
         const duplicate = await propose('Duplicate game', 'wishlist')
         const before = await database.execute('SELECT (SELECT COUNT(*) FROM OwnedGame) + (SELECT COUNT(*) FROM WishlistedGame)')
@@ -167,7 +167,14 @@ describe('proposing a game (e2e)', () => {
         })
 
         expect(statuses.rows.map(row => row.status)).toEqual(['rejected', 'duplicate'])
-        expect(Number(after.rows[0]?.[0])).toBe(Number(before.rows[0]?.[0]))
+        // The duplicate's wishlist entry moved to the existing game (#385); the rejection added nothing.
+        expect(Number(after.rows[0]?.[0])).toBe(Number(before.rows[0]?.[0]) + 1)
+        const moved = await database.execute({
+            sql: 'SELECT 1 FROM WishlistedGame WHERE accountId = 2 AND gameId = ?',
+            args: [Number(existing.rows[0]?.id)],
+        })
+
+        expect(moved.rows).toHaveLength(1)
     })
 
     describe('reviewing a proposal', () => {
@@ -477,5 +484,183 @@ describe('proposing a game (e2e)', () => {
         // A title that only contains a catalogue title is a different game.
         await send('Azul: Summer Pavilion').expect(201)
         expect(Number((await database.execute('SELECT COUNT(*) FROM GameProposal WHERE submittedBy = 2')).rows[0]?.[0])).toBe(before + 1)
+    })
+
+    // #385: a proposed game is on the proposer's shelf or wishlist at once, as the pending proposal itself.
+    describe('a proposed game waiting for review', () => {
+        const asMember = { Authorization: `Bearer ${sessionFor('user_member')}` }
+
+        async function newGame(title: string): Promise<number> {
+            const game = await database.execute(
+                "INSERT INTO Game (imageUrl, gameAvgDuration, minPlayers, maxPlayers) VALUES ('', 45, 2, 5) RETURNING id",
+            )
+            const gameId = Number(game.rows[0]?.id)
+
+            await database.execute({
+                sql: "INSERT INTO GameEdition (gameId, languageCode, title, normalizedTitle, isPrimary) VALUES (?, 'en', ?, ?, 1)",
+                args: [gameId, title, title.toLowerCase().replaceAll(' ', '-')],
+            })
+            return gameId
+        }
+
+        it('is the proposer’s pending proposal, and nowhere in the catalogue for anyone', async () => {
+            const proposalId = await propose('Glorious Pending Quest', 'shelf')
+
+            const mine = await request(app.getHttpServer()).get('/profile/users/2/proposals').set(asProposer).expect(200)
+
+            expect(mine.body).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({ id: proposalId, status: 'pending', addTo: 'shelf', title: 'Glorious Pending Quest' }),
+                ]),
+            )
+            // No game exists for it: Browse and search list nothing, for the proposer or anyone else.
+            for (const [userId, headers] of [
+                [2, asProposer],
+                [4, asMember],
+            ] as const) {
+                const browse = await request(app.getHttpServer())
+                    .get(`/collection/users/${userId}/browse/games`)
+                    .query({ search: 'Glorious Pending' })
+                    .set(headers)
+                    .expect(200)
+
+                expect(JSON.stringify(browse.body)).not.toContain('Glorious Pending Quest')
+            }
+            const games = await database.execute("SELECT COUNT(*) FROM GameEdition WHERE title = 'Glorious Pending Quest'")
+
+            expect(Number(games.rows[0]?.[0])).toBe(0)
+            // Other people can't read the proposer's proposals.
+            await request(app.getHttpServer()).get('/profile/users/2/proposals').set(asMember).expect(403)
+        })
+
+        it('moves to the existing game on the shelf when it is a duplicate, off the wishlist, and says so', async () => {
+            const existingId = await newGame('Shelf Twin')
+
+            await database.execute({ sql: 'INSERT INTO WishlistedGame (accountId, gameId) VALUES (2, ?)', args: [existingId] })
+            const proposalId = await propose('Shelf Twin Deluxe', 'shelf')
+
+            await request(app.getHttpServer())
+                .post(`/admin/proposals/${proposalId}/duplicate`)
+                .set(asAdmin)
+                .send({ duplicateOfGameId: existingId })
+                .expect(201)
+
+            const owned = await database.execute({ sql: 'SELECT 1 FROM OwnedGame WHERE accountId = 2 AND gameId = ?', args: [existingId] })
+            const wished = await database.execute({
+                sql: 'SELECT 1 FROM WishlistedGame WHERE accountId = 2 AND gameId = ?',
+                args: [existingId],
+            })
+            const activity = await database.execute({
+                sql: 'SELECT actionType FROM CollectionActivity WHERE accountId = 2 AND gameId = ? ORDER BY id',
+                args: [existingId],
+            })
+            const message = await database.execute({
+                sql: "SELECT message FROM Notification WHERE type = 'game_proposal_duplicate' AND json_extract(data, '$.proposalId') = ?",
+                args: [proposalId],
+            })
+            const [notification] = await notificationsFor('game_proposal_duplicate', proposalId)
+
+            expect(owned.rows).toHaveLength(1)
+            expect(wished.rows).toHaveLength(0)
+            expect(activity.rows.map(row => row.actionType)).toEqual(['added', 'unwishlisted'])
+            expect(notification?.data).toEqual(expect.objectContaining({ duplicateOfGameId: existingId, placedOn: 'shelf' }))
+            expect(String(message.rows[0]?.message)).toContain('It is on your shelf now.')
+        })
+
+        it('keeps a duplicate already on the shelf as it is, and wishes for nothing the proposer owns', async () => {
+            const ownedId = await newGame('Owned Twin')
+
+            await database.execute({ sql: 'INSERT INTO OwnedGame (accountId, gameId) VALUES (2, ?)', args: [ownedId] })
+            // An old, inconsistent wishlist row for a game already owned: the shelf duplicate clears it.
+            await database.execute({ sql: 'INSERT INTO WishlistedGame (accountId, gameId) VALUES (2, ?)', args: [ownedId] })
+            const onShelf = await propose('Owned Twin Again', 'shelf')
+            const onWishlist = await propose('Owned Twin Wished', 'wishlist')
+
+            for (const proposalId of [onShelf, onWishlist]) {
+                await request(app.getHttpServer())
+                    .post(`/admin/proposals/${proposalId}/duplicate`)
+                    .set(asAdmin)
+                    .send({ duplicateOfGameId: ownedId })
+                    .expect(201)
+            }
+
+            const rows = await database.execute({
+                sql: 'SELECT (SELECT COUNT(*) FROM OwnedGame WHERE gameId = ?), (SELECT COUNT(*) FROM WishlistedGame WHERE gameId = ?)',
+                args: [ownedId, ownedId],
+            })
+            const [shelfNotice] = await notificationsFor('game_proposal_duplicate', onShelf)
+            const [wishNotice] = await notificationsFor('game_proposal_duplicate', onWishlist)
+
+            expect([Number(rows.rows[0]?.[0]), Number(rows.rows[0]?.[1])]).toEqual([1, 0])
+            expect(shelfNotice?.data['placedOn']).toBe('shelf')
+            expect(wishNotice?.data).not.toHaveProperty('placedOn')
+            // A proposal already reviewed is not reviewed again: no second notification, nothing moves.
+            await request(app.getHttpServer())
+                .post(`/admin/proposals/${onShelf}/duplicate`)
+                .set(asAdmin)
+                .send({ duplicateOfGameId: ownedId })
+                .expect(404)
+            expect(await notificationsFor('game_proposal_duplicate', onShelf)).toHaveLength(1)
+        })
+
+        it('leaves the shelf when rejected, and the notification says where it was', async () => {
+            const proposalId = await propose('Rejected Shelf Game', 'shelf')
+
+            await request(app.getHttpServer())
+                .post(`/admin/proposals/${proposalId}/reject`)
+                .set(asAdmin)
+                .send({ reviewNotes: 'Not a board game' })
+                .expect(201)
+
+            const mine = await request(app.getHttpServer()).get('/profile/users/2/proposals').set(asProposer).expect(200)
+            const [notification] = await notificationsFor('game_proposal_rejected', proposalId)
+
+            expect(mine.body.find((proposal: { id: number }) => proposal.id === proposalId)).toEqual(
+                expect.objectContaining({ status: 'rejected' }),
+            )
+            expect(notification?.data).toEqual(expect.objectContaining({ reviewNotes: 'Not a board game', addTo: 'shelf' }))
+            const message = await database.execute({
+                sql: "SELECT message FROM Notification WHERE type = 'game_proposal_rejected' AND json_extract(data, '$.proposalId') = ?",
+                args: [proposalId],
+            })
+
+            // The reason gets its full stop before the sentence that follows it.
+            expect(String(message.rows[0]?.message)).toBe(
+                'Your game proposal "Rejected Shelf Game" was rejected: Not a board game. It is no longer on your shelf.',
+            )
+        })
+
+        it('allows 20 waiting at once per account, and one more once one is reviewed', async () => {
+            const send = (title: string) =>
+                request(app.getHttpServer()).post('/profile/users/4/proposals').set(asMember).send({ title, addTo: 'shelf' })
+            const ids: Array<number> = []
+
+            for (let index = 1; index <= 20; index++) ids.push(Number((await send(`Member game ${index}`).expect(201)).body.id))
+
+            const refused = await send('Member game 21').expect(409)
+            const pending = await database.execute("SELECT COUNT(*) FROM GameProposal WHERE submittedBy = 4 AND status = 'pending'")
+
+            expect(refused.body).toEqual(
+                expect.objectContaining({ statusCode: 409, code: 'TOO_MANY_PENDING_PROPOSALS', context: { pendingLimit: 20 } }),
+            )
+            expect(Number(pending.rows[0]?.[0])).toBe(20)
+
+            await request(app.getHttpServer())
+                .post(`/admin/proposals/${ids[0]}/reject`)
+                .set(asAdmin)
+                .send({ reviewNotes: 'No.' })
+                .expect(201)
+            await send('Member game 21').expect(201)
+        })
+
+        it('takes titles by the rules for names', async () => {
+            const send = (body: Record<string, unknown>) =>
+                request(app.getHttpServer()).post('/profile/users/2/proposals').set(asProposer).send(body)
+
+            await send({ title: '████████' }).expect(400)
+            await send({ title: 'Quiet​game' }).expect(400)
+            await send({ title: 'Plain title', otherTitles: [{ languageCode: 'de', title: '━━━━━━' }] }).expect(400)
+            await send({ title: 'Ticket to Ride: Europe – 15th Anniversary™ 🚂' }).expect(201)
+        })
     })
 })

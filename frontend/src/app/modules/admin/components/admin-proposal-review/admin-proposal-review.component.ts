@@ -270,8 +270,9 @@ export class AdminProposalReviewComponent implements OnInit {
     }
 
     public addToText(addTo: AdminGameProposalType['addTo']): string {
-        if (addTo === 'shelf') return 'Owns it: goes on their shelf'
-        if (addTo === 'wishlist') return 'Wants it: goes on their wishlist'
+        // Already on their shelf or wishlist, waiting for this review (#385): a duplicate moves it to the existing game.
+        if (addTo === 'shelf') return 'Owns it: on their shelf, waiting for review'
+        if (addTo === 'wishlist') return 'Wants it: on their wishlist, waiting for review'
         return 'Catalogue only'
     }
 

@@ -87,18 +87,22 @@ export type NotificationDataMap = {
         proposalId: number
         submittedBy: number
     }
-    // Your game proposal "{gameTitle}" was rejected: {reviewNotes}
+    // Your game proposal "{gameTitle}" was rejected: {reviewNotes} It is no longer on your {addTo}.
     [NotificationTypeEnum.GAME_PROPOSAL_REJECTED]: {
         gameTitle: string
         proposalId: number
         reviewNotes: string
+        /** Where it waited for review (#385); missing when it was proposed for neither. */
+        addTo?: 'shelf' | 'wishlist'
     }
-    // Your game proposal "{gameTitle}" is already in Board Vault as "{duplicateOfTitle}"
+    // Your game proposal "{gameTitle}" is already in Board Vault as "{duplicateOfTitle}". It is on your {placedOn} now. {reviewNotes}
     [NotificationTypeEnum.GAME_PROPOSAL_DUPLICATE]: {
         gameTitle: string
         proposalId: number
         duplicateOfGameId: number
         duplicateOfTitle: string
+        /** Where the existing game is for the proposer now (#385); missing when it went nowhere. */
+        placedOn?: 'shelf' | 'wishlist'
         reviewNotes?: string
     }
 }

@@ -58,14 +58,14 @@
           <dl class="mt-6 grid grid-cols-2 gap-3 sm:max-w-md">
             <div class="rounded-2xl border border-bv-border p-4">
               <dt class="text-xs font-semibold uppercase tracking-wide text-secondary" i18n="Heading of the average rating of a game in your groups, on its page">Your groups</dt>
-              <dd class="mt-1 flex items-baseline gap-1">
+              <dd class="mt-1 flex flex-wrap items-baseline gap-x-1">
                 <span class="text-2xl font-bold">{{ outOfFive(game.ratingData.avgGroupsRating?.review) }}</span>
                 <span class="text-sm text-secondary" i18n="After a game's average rating: out of 5, then how many ratings it comes from">{game.ratingData.avgGroupsRating?.count ?? 0, plural, one {/ 5 · {{ game.ratingData.avgGroupsRating?.count ?? 0 }} rating} other {/ 5 · {{ game.ratingData.avgGroupsRating?.count ?? 0 }} ratings}}</span>
               </dd>
             </div>
             <div class="rounded-2xl border border-bv-border p-4">
               <dt class="text-xs font-semibold uppercase tracking-wide text-secondary" i18n="Heading of the average rating of a game among everyone on Board Vault, on its page">Everyone</dt>
-              <dd class="mt-1 flex items-baseline gap-1">
+              <dd class="mt-1 flex flex-wrap items-baseline gap-x-1">
                 <span class="text-2xl font-bold">{{ outOfFive(game.ratingData.avgGlobalRating?.review) }}</span>
                 <span class="text-sm text-secondary" i18n="After a game's average rating: out of 5, then how many ratings it comes from">{game.ratingData.avgGlobalRating?.count ?? 0, plural, one {/ 5 · {{ game.ratingData.avgGlobalRating?.count ?? 0 }} rating} other {/ 5 · {{ game.ratingData.avgGlobalRating?.count ?? 0 }} ratings}}</span>
               </dd>

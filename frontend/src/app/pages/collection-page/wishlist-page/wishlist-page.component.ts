@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import type { GameCompleteType } from '../../../api/api.types'
 import { CardGameComponent } from '../../../components/card-game/card-game.component'
+import { PendingProposalsComponent, pendingProposalsFor } from '../../../components/pending-proposals/pending-proposals.component'
 import { SkeletonCardGameComponent } from '../../../components/skeletons/skeleton-card-game/skeleton-card-game.component'
 import { ToastService } from '../../../components/toast/toast.service'
 import { ButtonComponent } from '../../../components/ui/button/button.component'
@@ -18,6 +19,7 @@ import { gameTitle } from '../../../core/utils/gameTitle'
     imports: [
         GameTitlePipe,
         CardGameComponent,
+        PendingProposalsComponent,
         ContainerWrapperComponent,
         RouterLink,
         PageHeaderComponent,
@@ -34,7 +36,7 @@ export class WishlistPageComponent {
     private readonly toastService = inject(ToastService)
 
     constructor() {
-        this.dataService.use(['wishlist'])
+        this.dataService.use(['wishlist', 'proposals'])
     }
 
     // --------------------------------------------------------------------------
@@ -45,6 +47,8 @@ export class WishlistPageComponent {
     public readonly userWishlist$ = this.dataService.userWishlist
     public readonly wishlistError = computed(() => this.dataService.userWishlistState().status === 'error')
     public readonly isLoadingWishlist = computed(() => isFirstLoad(this.dataService.userWishlistState()))
+    /** Games you proposed for your wishlist, waiting for review (#385). */
+    public readonly pendingOnWishlist = computed(() => pendingProposalsFor(this.dataService.userProposals(), 'wishlist'))
 
     // --------------------------------------------------------------------------
     //        Component props

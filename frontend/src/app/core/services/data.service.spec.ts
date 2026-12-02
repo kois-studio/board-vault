@@ -324,6 +324,36 @@ describe('DataService inbox', () => {
         expect(service.userInvitations()).toEqual([{ id: 5 }])
         expect(toast.error).not.toHaveBeenCalled()
     })
+
+    // #385: a reviewed proposal's "waiting for review" entry turns into a game, moves, or leaves; the lists follow together.
+    it('reads your proposals, shelf and wishlist again when a look brings a proposal review', () => {
+        let answer: Array<ReturnType<typeof notification>> = [notification(1)]
+        const api = {
+            getUserNotifications: vi.fn(() => of(answer)),
+            getUserInvitations: vi.fn(() => of([])),
+            getUserProposals: vi.fn(() => of([])),
+            getUserGames: vi.fn(() => of([])),
+            getUserWishlist: vi.fn(() => of([])),
+        }
+        const { service } = setup(api)
+        service.currentUser.set({ id: 1 } as never)
+        TestBed.tick()
+        const calls = () => [api.getUserProposals, api.getUserGames, api.getUserWishlist].map((mock) => mock.mock.calls.length)
+        const before = calls()
+
+        // Something else arriving reads nothing again.
+        answer = [notification(1), notification(2)]
+        service.refreshInbox()
+        expect(calls()).toEqual(before)
+
+        answer = [...answer, { ...notification(3), type: 'game_proposal_rejected', data: { gameTitle: 'Azul 2', proposalId: 4 } as never }]
+        service.refreshInbox()
+        expect(calls()).toEqual(before.map((count) => count + 1))
+
+        // The same review again is not news.
+        service.refreshInbox()
+        expect(calls()).toEqual(before.map((count) => count + 1))
+    })
 })
 
 describe('DataService while Board Vault cannot be reached (#241)', () => {
