@@ -144,4 +144,23 @@ test.describe('public navigation', () => {
         await expect(page.getByRole('heading', { name: 'New accounts are paused for now' })).toBeVisible()
         await expect(page.getByRole('heading', { name: /Join your Board Vault group/i })).toHaveCount(0)
     })
+
+    test('fits a narrow phone with large text: no sideways scroll, suggestion cards keep their badges (#409)', async ({ page }) => {
+        for (const width of [320, 360]) {
+            await page.setViewportSize({ width, height: 780 })
+            await page.goto('/')
+            // What Android's large text does: the root font size at 130 %.
+            await page.evaluate(() => (document.documentElement.style.fontSize = '130%'))
+            await showLandingSamples(page)
+
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+            const spilled = await page.locator('app-recommendation-card article').evaluateAll((cards) =>
+                cards.flatMap((card) => {
+                    const edge = card.getBoundingClientRect().right + 0.5
+                    return [...card.querySelectorAll('*')].filter((element) => element.getBoundingClientRect().right > edge).map((element) => element.textContent?.trim())
+                }),
+            )
+            expect(spilled).toEqual([])
+        }
+    })
 })
