@@ -4,8 +4,14 @@ type Tree = { [key: string]: unknown }
 const at = (tree: unknown, path: string): unknown => path.split('.').reduce<unknown>((node, key) => (node as Tree | undefined)?.[key], tree)
 
 describe('clerkLocalization', () => {
-    it('gives English only our own names, as before', async () => {
+    it('gives English only our own text: the panel names and a password found in a data breach', async () => {
         expect(await clerkLocalization('en')).toEqual({
+            signIn: { passwordPwned: { title: 'Password compromised' }, passwordCompromised: { title: 'Password compromised' } },
+            unstable__errors: {
+                form_password_pwned__sign_in:
+                    "This password has appeared in a data breach on another site and can't be used. Reset your password or sign in another way.",
+                form_password_pwned: "This password has appeared in a data breach and can't be used. Please choose another one.",
+            },
             userProfile: {
                 navbar: { title: 'Sign-in', description: 'Manage how you sign in to Board Vault.', account: 'Sign-in' },
                 start: { headerTitle__account: 'Sign-in details' },
@@ -70,6 +76,48 @@ describe('clerkLocalization', () => {
 
         expect(at(bundle, 'unstable__errors.zxcvbn.notEnough')).toEqual(expect.any(String))
         expect(at(french, 'unstable__errors.zxcvbn.notEnough')).toBe(at(bundle, 'unstable__errors.zxcvbn.notEnough'))
+    })
+
+    it('says what a password found in a data breach means, over what Clerk’s bundles say (#406)', async () => {
+        const signInError = 'unstable__errors.form_password_pwned__sign_in'
+        // Unit tests run untranslated, so ours reads as the English source in every language.
+        const ours = {
+            [signInError]:
+                "This password has appeared in a data breach on another site and can't be used. Reset your password or sign in another way.",
+            'unstable__errors.form_password_pwned':
+                "This password has appeared in a data breach and can't be used. Please choose another one.",
+            'signIn.passwordPwned.title': 'Password compromised',
+            'signIn.passwordCompromised.title': 'Password compromised',
+        }
+        // Clerk's Spanish: "already in use on another service".
+        expect(at(await CLERK_BUNDLES.es(), signInError)).toBe('La contraseña ya está en uso en otro servicio.')
+
+        for (const locale of ['es', 'fr', 'de', 'it'] as const) {
+            const bundle = await CLERK_BUNDLES[locale]()
+            const localization = await clerkLocalization(locale)
+            // Each bundle translates the error, and ours wins.
+            expect(at(bundle, signInError)).toEqual(expect.any(String))
+            for (const [key, text] of Object.entries(ours)) expect(at(localization, key)).toBe(text)
+        }
+    })
+
+    it('fills the screens that confirm it’s you before a new password is saved, which no bundle translates', async () => {
+        const fills = {
+            'reverification.passwordPwned.title': 'Password compromised',
+            'reverification.passwordPwned.subtitle__saveNewPassword':
+                "Your current password was found in a data breach. Confirm it's you to save your new password.",
+            'reverification.passwordCompromised.title': 'Password compromised',
+            'reverification.passwordCompromised.subtitle__saveNewPassword':
+                "Your current password can't be used anymore. Confirm it's you to save your new password.",
+        }
+        for (const locale of ['es', 'fr', 'de', 'it'] as const) {
+            const bundle = await CLERK_BUNDLES[locale]()
+            const localization = await clerkLocalization(locale)
+            for (const [key, text] of Object.entries(fills)) {
+                expect(at(bundle, key)).toBeUndefined()
+                expect(at(localization, key)).toBe(text)
+            }
+        }
     })
 
     it('falls back to Clerk’s English with our names when the bundle cannot load', async () => {

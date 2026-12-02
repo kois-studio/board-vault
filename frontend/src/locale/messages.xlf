@@ -824,6 +824,15 @@
         <source><ph id="0" equiv="count" disp="wins"/> wins</source>
       </segment>
     </unit>
+    <unit id="1396415318955325775">
+      <notes>
+        <note category="location">src/app/core/i18n/clerk-localization.ts</note>
+        <note category="description">Error from Clerk, the sign-in provider, when choosing a new password that appeared in a data breach</note>
+      </notes>
+      <segment>
+        <source>This password has appeared in a data breach and can&apos;t be used. Please choose another one.</source>
+      </segment>
+    </unit>
     <unit id="1402424875650013710">
       <notes>
         <note category="location">src/app/core/i18n/clerk-localization.ts</note>
@@ -5999,6 +6008,15 @@
         <source>Your recent game nights could not be loaded.</source>
       </segment>
     </unit>
+    <unit id="3941596653518521587">
+      <notes>
+        <note category="location">src/app/core/i18n/clerk-localization.ts</note>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one appeared in a data breach</note>
+      </notes>
+      <segment>
+        <source>Your current password was found in a data breach. Confirm it&apos;s you to save your new password.</source>
+      </segment>
+    </unit>
     <unit id="3942808527420438984">
       <notes>
         <note category="location">src/app/pages/group-view/group-view.component.html</note>
@@ -7782,6 +7800,15 @@
         <source>I won’t bring it</source>
       </segment>
     </unit>
+    <unit id="478513218583344631">
+      <notes>
+        <note category="location">src/app/core/i18n/clerk-localization.ts</note>
+        <note category="description">In Clerk, the sign-in provider, before saving a new password, when the current one can no longer be used</note>
+      </notes>
+      <segment>
+        <source>Your current password can&apos;t be used anymore. Confirm it&apos;s you to save your new password.</source>
+      </segment>
+    </unit>
     <unit id="4792123205739798415">
       <notes>
         <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
@@ -8337,6 +8364,15 @@
       </notes>
       <segment>
         <source>Settings — Board Vault</source>
+      </segment>
+    </unit>
+    <unit id="5089249230026819591">
+      <notes>
+        <note category="location">src/app/core/i18n/clerk-localization.ts</note>
+        <note category="description">Error from Clerk, the sign-in provider, when signing in with a password that appeared in a data breach; a button to reset the password and other ways to sign in follow it</note>
+      </notes>
+      <segment>
+        <source>This password has appeared in a data breach on another site and can&apos;t be used. Reset your password or sign in another way.</source>
       </segment>
     </unit>
     <unit id="509269551649874958">

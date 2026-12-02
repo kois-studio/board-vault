@@ -16,10 +16,28 @@ export const CLERK_BUNDLES: Record<Exclude<Locale, 'en'>, () => Promise<ClerkLoc
     it: () => import('@clerk/localizations/it-IT').then((module) => module.itIT),
 }
 
-/** Clerk's panel calls its first page "Profile"; in Board Vault, Profile is how groups see you. */
+/** The title of Clerk's screens for a password found in a data breach. */
+function passwordCompromisedTitle(): string {
+    return $localize`:Title in Clerk, the sign-in provider, when a password appeared in a data breach:Password compromised`
+}
+
+/**
+ * Our text, which wins over Clerk's bundles:
+ * - Clerk's panel calls its first page "Profile"; in Board Vault, Profile is how groups see you.
+ * - A password found in a data breach (#406). Clerk's Spanish said it was "already in use on another
+ *   service", and its languages differ in what they say, so every language says the same here, English too.
+ */
 function overrides(): Tree {
     const signIn = $localize`:Clerk account panel title|Name of the panel from Clerk, the sign-in provider, that manages the username, email address, and password:Sign-in`
     return {
+        signIn: {
+            passwordPwned: { title: passwordCompromisedTitle() },
+            passwordCompromised: { title: passwordCompromisedTitle() },
+        },
+        unstable__errors: {
+            form_password_pwned__sign_in: $localize`:Error from Clerk, the sign-in provider, when signing in with a password that appeared in a data breach; a button to reset the password and other ways to sign in follow it:This password has appeared in a data breach on another site and can't be used. Reset your password or sign in another way.`,
+            form_password_pwned: $localize`:Error from Clerk, the sign-in provider, when choosing a new password that appeared in a data breach:This password has appeared in a data breach and can't be used. Please choose another one.`,
+        },
         userProfile: {
             navbar: {
                 title: signIn,
@@ -55,15 +73,23 @@ function fills(): Tree {
             start: {
                 titleCombined: $localize`:Title of the sign-in panel from Clerk, the sign-in provider; the placeholder is Board Vault:Continue to ${applicationName}:applicationName:`,
             },
-            passwordCompromised: {
-                title: $localize`:Title in Clerk, the sign-in provider, when a password appeared in a data breach:Password compromised`,
-            },
             passwordUntrusted: {
                 title: $localize`:Title in Clerk, the sign-in provider, when a password can no longer be trusted:Password untrusted`,
             },
             protectCheck,
         },
         signUp: { protectCheck },
+        // Confirming it's you before a new password is saved, when the current one is no longer safe.
+        reverification: {
+            passwordPwned: {
+                title: passwordCompromisedTitle(),
+                subtitle__saveNewPassword: $localize`:In Clerk, the sign-in provider, before saving a new password, when the current one appeared in a data breach:Your current password was found in a data breach. Confirm it's you to save your new password.`,
+            },
+            passwordCompromised: {
+                title: passwordCompromisedTitle(),
+                subtitle__saveNewPassword: $localize`:In Clerk, the sign-in provider, before saving a new password, when the current one can no longer be used:Your current password can't be used anymore. Confirm it's you to save your new password.`,
+            },
+        },
         userProfile: {
             emailAddressPage: {
                 formHint: $localize`:Hint when adding an email address in the account panel from Clerk, the sign-in provider:You'll need to verify this email address before it can be added to your account.`,
