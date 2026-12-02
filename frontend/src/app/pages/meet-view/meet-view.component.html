@@ -590,7 +590,7 @@
                                                     @if (meet.plannedGames.includes(gameId)) {
                                                         <p class="mt-3 flex items-center gap-1.5 text-sm font-medium text-bv-success"><app-icon name="check" [size]="16" aria-hidden="true" /> <ng-container i18n="On a suggested game already on the game night's shortlist">On the shortlist</ng-container></p>
                                                     } @else if (canProposeGames) {
-                                                        <button appButton variant="secondary" size="small" type="button" class="mt-3" icon="plus" [disabled]="isUpdatingShortlist" (click)="addSuggestionToShortlist(gameId)" i18n="Button that puts a suggested game on the game night's shortlist">Add to shortlist</button>
+                                                        <button appButton variant="secondary" size="small" type="button" class="mt-3 max-w-full" icon="plus" [disabled]="isUpdatingShortlist" (click)="addSuggestionToShortlist(gameId)" i18n="Button that puts a suggested game on the game night's shortlist">Add to shortlist</button>
                                                     }
                                                 </app-recommendation-card>
                                             </li>
