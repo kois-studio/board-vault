@@ -1214,7 +1214,13 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
 
     const setup = async (
         { list, error = false, loading = false }: Groups,
-        answers: { details?: Observable<MeetWithAttendeesAndGamesType>; group?: Observable<Group>; recording?: Observable<unknown> } = {},
+        answers: {
+            details?: Observable<MeetWithAttendeesAndGamesType>
+            group?: Observable<Group>
+            recording?: Observable<unknown>
+            /** Games whose read on its own fails. */
+            unreadableGames?: Array<number>
+        } = {},
     ) => {
         const api = {
             getSessionDetailsById: vi.fn().mockReturnValue(answers.details ?? of(night())),
@@ -1223,6 +1229,23 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
             getGroupPeople: vi.fn().mockReturnValue(of({ people: [] })),
             getGroupPersonCatalog: vi.fn().mockReturnValue(of([])),
             getRecommendations: vi.fn().mockReturnValue(of({ recommendations: [] })),
+            // A game read on its own: one no one in the group has.
+            getGameView: vi.fn(
+                (_userId: number, gameId: number): Observable<unknown> =>
+                    answers.unreadableGames?.includes(gameId)
+                        ? down()
+                        : of({
+                              gameData: {
+                                  id: gameId,
+                                  title: 'Azul',
+                                  titleTranslations: { en: 'Azul' },
+                                  imageUrl: '',
+                                  gameAvgDuration: 45,
+                                  minPlayers: 2,
+                                  maxPlayers: 4,
+                              },
+                          }),
+            ),
         }
         // The groups as DataService holds them (#256): a refresh keeps what is listed, a failure keeps it too.
         const groups = new ResourceSignal<Array<Group>>([])
@@ -1299,6 +1322,77 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
         expect(api.getGroupOverview).not.toHaveBeenCalled()
         expect(api.getGroupPeople).not.toHaveBeenCalled()
         expect(text()).toContain('Loading session…')
+    })
+
+    describe('a shortlisted game no one in the group has any more', () => {
+        // Azul (42) is on the shortlist with a vote, but its owner took it off their shelf: no one in the group has it.
+        const shortlisted = () => of({ ...night(), plannedGames: [42], gameVotes: [{ gameId: 42, accountIds: [1] }] })
+
+        it('stays on the shortlist and in its count, as a game nobody coming owns', async () => {
+            const { component, api, text } = await setup({ list: [group(7, 'Thursday group')] }, { details: shortlisted() })
+
+            expect(api.getGameView).toHaveBeenCalledTimes(1)
+            expect(api.getGameView).toHaveBeenCalledWith(1, 42)
+            expect(component.plannedGames.map((game) => game.id)).toEqual([42])
+            expect(component.sessionStats.find((stat) => stat.label === 'Shortlisted')?.value).toBe(1)
+            expect(text()).toContain('Azul')
+            expect(text()).toContain('Nobody coming owns it')
+            expect(text()).not.toContain('No games shortlisted yet.')
+        })
+
+        it('reads nothing more when the group still has every shortlisted game', async () => {
+            const thursday = group(7, 'Thursday group')
+            const owned = {
+                ...thursday,
+                members: thursday.members.map((member) => ({
+                    ...member,
+                    games: [{ id: 42, title: 'Azul', titleTranslations: { en: 'Azul' } }] as never,
+                })),
+            }
+            const { component, api } = await setup({ list: [owned] }, { details: shortlisted() })
+
+            expect(api.getGameView).not.toHaveBeenCalled()
+            expect(component.plannedGames.map((game) => game.id)).toEqual([42])
+        })
+
+        it('still shows the night when that game cannot be read', async () => {
+            const { component, api, text, header } = await setup(
+                { list: [group(7, 'Thursday group')] },
+                { details: shortlisted(), unreadableGames: [42] },
+            )
+
+            expect(api.getGameView).toHaveBeenCalledWith(1, 42)
+            expect(header()).not.toBeNull()
+            expect(component.detailsState().status).toBe('ready')
+            expect(text()).toContain('Thursday group')
+            expect(component.plannedGames).toEqual([])
+        })
+
+        it('keeps the games it could read when another cannot be read', async () => {
+            const details = of({ ...night(), plannedGames: [42, 43] })
+            const { component } = await setup({ list: [group(7, 'Thursday group')] }, { details, unreadableGames: [43] })
+
+            expect(component.plannedGames.map((game) => game.id)).toEqual([42])
+        })
+
+        it('reads a game shortlisted and played once, and says when a played one cannot be read', async () => {
+            const recording = of({
+                sessionId: 59,
+                revision: 1,
+                groupId: 7,
+                sessionDate: '2026-12-14T17:00:00.000Z',
+                timezone: 'Europe/Madrid',
+                games: [{ gameId: 42 }, { gameId: 44 }],
+            })
+            const { component, api } = await setup(
+                { list: [group(7, 'Thursday group')] },
+                { details: shortlisted(), recording, unreadableGames: [44] },
+            )
+
+            expect(api.getGameView.mock.calls.filter(([, gameId]) => gameId === 42)).toHaveLength(1)
+            expect(component.plannedGames.map((game) => game.id)).toEqual([42])
+            expect(component.recordingError).toBe(true)
+        })
     })
 
     it('shows the header as soon as the night arrives, and the rest once its group, people and plays have', async () => {

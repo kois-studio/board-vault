@@ -209,7 +209,8 @@ export class MeetViewComponent {
 
     /**
      * Three waves at most (#258): the night and its plays, which need only the address; then its group, people,
-     * catalogue and suggestions, which need its group; then, rarely, a played game no one in the group has.
+     * catalogue and suggestions, which need its group; then, rarely, a shortlisted or played game no one in the
+     * group has.
      * The header shows as soon as the night arrives, the rest once its group has, and the played games once the
      * plays have (#260). A Retry keeps the header on screen while the night is asked for again.
      */
@@ -252,6 +253,11 @@ export class MeetViewComponent {
 
             // After getting group data, index all reviews by gameId
             this.#indexReviews(groupData)
+            // A shortlisted game no one in the group has any more (its owner took it off their shelf) stays on the
+            // shortlist, as nobody's. Rare: read before the shortlist shows, so it does not grow under the reader.
+            // If it cannot be read, the shortlist shows without it, as it did before.
+            await this.#addGamesOutsideGroup(meetData.plannedGames, current).catch(() => undefined)
+            if (!current()) return
             this.detailsState.set(readyState(true))
             this.changeDetector.markForCheck()
 
@@ -300,17 +306,35 @@ export class MeetViewComponent {
         if (!recording || !current()) return
         this.recording = recording
         try {
-            const known = new Set(this.totalGames.map((game) => game.id))
-            const missing = [...new Set(recording.games.map((play) => play.gameId))].filter((id) => !known.has(id))
-            const accountId = this.userData?.id
-            if (accountId && missing.length > 0) {
-                const games = await Promise.all(missing.map((id) => firstValueFrom(this.api.getGameView(accountId, id))))
-                if (!current()) return
-                this.groupPersonCatalog.push(...games.map((game) => game.gameData))
-            }
+            await this.#addGamesOutsideGroup(
+                recording.games.map((play) => play.gameId),
+                current,
+            )
         } catch {
             if (current()) this.recordingError = true
         }
+    }
+
+    /**
+     * Reads the details of the games the night names that no one in the group has, so they still show: played on
+     * the night, or shortlisted and then taken off their owner's shelf. The ones read still show when another
+     * cannot be read; then it rejects.
+     */
+    async #addGamesOutsideGroup(gameIds: Array<number>, current: () => boolean): Promise<void> {
+        const missingFrom = (ids: Array<number>) => {
+            const known = new Set(this.totalGames.map((game) => game.id))
+            return [...new Set(ids)].filter((id) => !known.has(id))
+        }
+        const missing = missingFrom(gameIds)
+        const accountId = this.userData?.id
+        if (!accountId || missing.length === 0) return
+        const reads = await Promise.allSettled(missing.map((id) => firstValueFrom(this.api.getGameView(accountId, id))))
+        if (!current()) return
+        const games = reads.flatMap((read) => (read.status === 'fulfilled' ? [read.value.gameData] : []))
+        // Another read (the Retry next to the plays) may have added some meanwhile.
+        const stillMissing = new Set(missingFrom(games.map((game) => game.id)))
+        this.groupPersonCatalog = [...this.groupPersonCatalog, ...games.filter((game) => stillMissing.has(game.id))]
+        if (games.length < missing.length) throw new Error('Some games of the night could not be read')
     }
 
     /** Retry next to the plays: reads them again, unless the night is loaded again meanwhile. */
