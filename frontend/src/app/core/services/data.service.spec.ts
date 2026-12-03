@@ -1350,6 +1350,66 @@ describe('DataService lists loaded when shown (#263)', () => {
         expect(service.userGroups().map((group) => group.id)).toEqual([7])
     })
 
+    describe('the game nights of a group you leave or delete', () => {
+        const night = (id: number, groupId: number) => ({ id, groupId, status: 'active', meetDate: '2026-12-03T19:00:00.000Z' })
+
+        for (const what of ['leave', 'delete'] as const) {
+            it(`takes them off Home at once when you ${what} it, then reads your nights again`, async () => {
+                const { service, signIn, open, calls } = setup({
+                    getUserMeets: () => of(calls['getUserMeets'] === 1 ? [night(1, 7), night(2, 8)] : [night(2, 8)]),
+                    leaveGroup: () => of({}),
+                    deleteGroup: () => of({}),
+                })
+                signIn()
+                open(['meets'])
+                expect(service.userMeets().map((meet) => meet.id)).toEqual([1, 2])
+
+                await firstValueFrom(what === 'leave' ? service.leaveGroup(7) : service.deleteGroup(7))
+
+                expect(service.userMeets().map((meet) => meet.id)).toEqual([2])
+                expect(calls['getUserMeets']).toBe(2)
+            })
+        }
+
+        it('takes them off at once while no page shows them, and reads them when one does', async () => {
+            const held = new Subject<Array<ReturnType<typeof night>>>()
+            const { service, signIn, open, calls } = setup({
+                getUserMeets: () => (calls['getUserMeets'] === 1 ? of([night(1, 7), night(2, 8)]) : held),
+                leaveGroup: () => of({}),
+            })
+            signIn()
+            open(['meets']).destroy()
+
+            await firstValueFrom(service.leaveGroup(7))
+
+            // Left from the group's own page: Home is not open, so nothing is read yet.
+            expect(service.userMeets().map((meet) => meet.id)).toEqual([2])
+            expect(calls['getUserMeets']).toBe(1)
+
+            open(['meets'])
+            expect(calls['getUserMeets']).toBe(2)
+            // While they load again, the group you left stays off.
+            expect(service.userMeets().map((meet) => meet.id)).toEqual([2])
+            held.next([night(2, 8)])
+            held.complete()
+            expect(service.userMeetsState().status).toBe('ready')
+        })
+
+        it('keeps them when leaving fails', async () => {
+            const { service, signIn, open, calls } = setup({
+                getUserMeets: () => of([night(1, 7), night(2, 8)]),
+                leaveGroup: () => throwError(() => new HttpErrorResponse({ status: 500 })),
+            })
+            signIn()
+            open(['meets'])
+
+            await expect(firstValueFrom(service.leaveGroup(7))).rejects.toBeInstanceOf(HttpErrorResponse)
+
+            expect(service.userMeets().map((meet) => meet.id)).toEqual([1, 2])
+            expect(calls['getUserMeets']).toBe(1)
+        })
+    })
+
     it('drops a quiet read still on its way at sign-out', () => {
         let answer: Observable<unknown> = of([{ id: 1 }])
         const { service, signIn, open } = setup({ getUserGames: () => answer })

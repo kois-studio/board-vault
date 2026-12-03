@@ -1257,13 +1257,16 @@ export class DataService {
     }
 
     /**
-     * A group you left or deleted: off your groups, its shelf forgotten and off every group's games (#316). Nothing is
-     * read again: the other groups did not change.
+     * A group you left or deleted: off your groups, its shelf forgotten and off every group's games (#316). The other
+     * groups did not change, so they are not read again. Its game nights go too, at once, so Home no longer offers
+     * one that now answers 404; your nights are then read again, as the server lists them without that group.
      */
     private dropGroup(groupId: number): void {
         this.userGroups.update((groups) => groups.filter((group) => group.id !== groupId))
         this.shelves.delete(groupId)
         this.groupsWithShelves.value.update((groups) => groups.filter((group) => group.id !== groupId))
+        this.userMeets.update((meets) => meets.filter((meet) => meet.groupId !== groupId))
+        this.cache.invalidate('meets')
     }
 
     /** Your groups or ratings have changed: shelves are read again, and the pages showing them follow. */
