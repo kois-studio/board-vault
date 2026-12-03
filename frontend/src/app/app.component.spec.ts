@@ -73,6 +73,40 @@ describe('AppComponent', () => {
         expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow, noarchive')
     })
 
+    it('titles the 404 page as such, even under an address that starts like a page', async () => {
+        TestBed.resetTestingModule()
+        await TestBed.configureTestingModule({
+            imports: [AppComponent],
+            providers: [
+                provideRouter([
+                    { path: 'games/:gameId', canMatch: [() => false], component: EmptyRouteComponent },
+                    { path: '**', component: EmptyRouteComponent },
+                ]),
+                provideLocationMocks(),
+            ],
+        }).compileComponents()
+        TestBed.createComponent(AppComponent)
+        const router = TestBed.inject(Router)
+
+        await router.navigateByUrl('/games/abc')
+        expect(document.title).toBe('Page not found — Board Vault')
+
+        await router.navigateByUrl('/collection')
+        expect(document.title).toBe('Page not found — Board Vault')
+    })
+
+    it('keeps a page’s own title when it matched', async () => {
+        TestBed.resetTestingModule()
+        await TestBed.configureTestingModule({
+            imports: [AppComponent],
+            providers: [provideRouter([{ path: 'games/:gameId', component: EmptyRouteComponent }]), provideLocationMocks()],
+        }).compileComponents()
+        TestBed.createComponent(AppComponent)
+        await TestBed.inject(Router).navigateByUrl('/games/4')
+
+        expect(document.title).toBe('Game details — Board Vault')
+    })
+
     // it(`should have the 'frontend' title`, () => {
     //     const fixture = TestBed.createComponent(AppComponent);
     //     const app = fixture.componentInstance;

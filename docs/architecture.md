@@ -310,6 +310,11 @@ An error never leaves a page without a way on (#244):
   the first page was still waiting for, saves included, then belongs to the
   page that was left; nothing typed or loaded for it carries over. The group
   page is not marked: it follows its address itself, for the group switcher.
+- An address whose id is not one (`/games/abc`, `/sessions/0`,
+  `/groups/x/edit`) shows the 404 page, titled as such: every route with ids in
+  its address takes `canMatch: [idsInAddress]` (`core/routing`), so none of
+  those pages opens to wait for something that cannot exist. An id that is one
+  but names nothing (`/games/999999`) still reaches its page, which asks for it.
 - Taking over a person prepared for you tells two failures apart. "Not there
   for you" (a 403 or 404, or a person you can't claim) still offers joining as
   a new person. Board Vault not answering offers only Retry, since joining as

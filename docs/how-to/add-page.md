@@ -10,7 +10,11 @@
 2. **Register the route** in `frontend/src/app/app.routes.ts` with
    `loadComponent`. A page of Home, Collection or Play listed in
    `layout/app-sections.ts` also loads ahead once you are signed in (#264);
-   any other page loads when it is opened. Signed-in pages use `canActivate: [AuthOnlyGuard]`. Use
+   any other page loads when it is opened. Signed-in pages use `canActivate: [AuthOnlyGuard]`. A
+   route with ids in its address (`games/:gameId`) also takes `canMatch: [idsInAddress]`
+   (`core/routing`), so `/games/abc` shows the 404 page instead of a page that
+   never loads; a test fails without it. A redirect cannot take it: the page it
+   leads to does. Use
    `LayoutCompleteComponent` for browsing and `LayoutBasicComponent` for a
    focused action, inside that layout's parent, never after the not-found
    wildcard at the end. Both parents carry `SHOWS_AUTH_HANDOFF`, so a

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 import { AdminGuard } from './core/guards/admin.guard'
 import { AuthOnlyGuard, SHOWS_AUTH_HANDOFF } from './core/guards/auth.guard'
 import { GuestOnlyGuard } from './core/guards/auth-redirect.guard'
+import { idsInAddress } from './core/routing/ids-in-address'
 import { remountOnParamChange } from './core/routing/remount-on-param-change'
 import { FOCUSED_LAYOUT } from './core/services/account-pending.service'
 import { LayoutBasicComponent } from './layout/layout-basic/layout-basic.component'
@@ -105,6 +106,7 @@ export const routes: Routes = [
             },
             {
                 path: 'games/:gameId',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/games/game-view/game-view.component').then((m) => m.GameViewPageComponent),
                 canActivate: [AuthOnlyGuard],
                 // Another game (Similar games, a notification) gets a page of its own: no copy details or rating carried over.
@@ -149,11 +151,13 @@ export const routes: Routes = [
             },
             {
                 path: 'groups/:groupId',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/group-view/group-view.component').then((m) => m.GroupViewComponent),
                 canActivate: [AuthOnlyGuard],
             },
             {
                 path: 'groups/:groupId/members/:accountId',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/group-person/group-person-page.component').then((m) => m.GroupPersonPageComponent),
                 canActivate: [AuthOnlyGuard],
                 // A shelf notification may lead to someone in another group, whose games this page has not loaded.
@@ -162,18 +166,21 @@ export const routes: Routes = [
             {
                 // "Who are you in this group?" (#278), before `people/:personId`: someone who joined picks who they are, or says they are new.
                 path: 'groups/:groupId/people/choose',
+                canMatch: [idsInAddress],
                 loadComponent: () =>
                     import('./pages/group-person-choose/group-person-choose.component').then((m) => m.GroupPersonChooseComponent),
                 canActivate: [AuthOnlyGuard],
             },
             {
                 path: 'groups/:groupId/people/:personId',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/group-person/group-person-page.component').then((m) => m.GroupPersonPageComponent),
                 canActivate: [AuthOnlyGuard],
                 data: remountOnParamChange,
             },
             {
                 path: 'sessions/:sessionId',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/meet-view/meet-view.component').then((m) => m.MeetViewComponent),
                 canActivate: [AuthOnlyGuard],
                 // Another night (a notification opened from this page) gets a page of its own.
@@ -240,6 +247,7 @@ export const routes: Routes = [
             }, // 'group/new' would break in 'group/:groupId'
             {
                 path: 'groups/:groupId/sessions/new',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/meet-new/meet-new.component').then((m) => m.MeetNewComponent),
                 canActivate: [AuthOnlyGuard],
             },
@@ -250,23 +258,27 @@ export const routes: Routes = [
             },
             {
                 path: 'groups/:groupId/edit',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/groups/group-edit/group-edit.component').then((m) => m.GroupEditComponent),
                 canActivate: [AuthOnlyGuard],
             },
             {
                 path: 'groups/:groupId/people/:personId/claim',
+                canMatch: [idsInAddress],
                 loadComponent: () =>
                     import('./pages/group-person-claim/group-person-claim.component').then((m) => m.GroupPersonClaimComponent),
                 canActivate: [AuthOnlyGuard],
             },
             {
                 path: 'groups/:groupId/leave',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/groups/group-action-redirect.component').then((m) => m.GroupActionRedirectComponent),
                 data: { target: 'leave' },
                 canActivate: [AuthOnlyGuard],
             },
             {
                 path: 'groups/:groupId/delete',
+                canMatch: [idsInAddress],
                 loadComponent: () => import('./pages/groups/group-action-redirect.component').then((m) => m.GroupActionRedirectComponent),
                 data: { target: 'delete' },
                 canActivate: [AuthOnlyGuard],

@@ -58,7 +58,7 @@ export class AppComponent {
 
     private updateDocumentMetadata(url: string): void {
         const path = url.split(/[?#]/)[0] || '/'
-        const metadata = this.getPageMetadata(path)
+        const metadata = this.getPageMetadata(path, this.showsPageNotFound())
         // Under the language's prefix (`<base href="/es/">`): `/login` is `/es/login`.
         const canonicalUrl = `${this.getPublicSiteOrigin()}${this.getBasePath()}${path.slice(1)}`
 
@@ -117,90 +117,102 @@ export class AppComponent {
         return origin && origin !== 'null' ? origin : 'https://board-vault.com'
     }
 
-    private getPageMetadata(path: string): { title: string; description: string } {
-        const page = [
-            {
-                match: /^\/$/,
-                title: $localize`:Browser tab title of the landing page:Board Vault — Game night, remembered`,
-                description: $localize`:Search and link preview description of the landing page:A private workspace for recurring board-game groups to decide, play, and remember together.`,
-            },
-            {
-                match: /^\/login$/,
-                title: $localize`:Browser tab title of the Sign in page:Sign in — Board Vault`,
-                description: $localize`:Search and link preview description of the Sign in page:Securely sign in to your private Board Vault group workspace.`,
-            },
-            {
-                match: /^\/register$/,
-                title: $localize`:Browser tab title of the sign-up page:Create your account — Board Vault`,
-                description: $localize`:Search and link preview description of the sign-up page:Create your free Board Vault account and put your games on one tidy shelf.`,
-            },
-            {
-                match: /^\/privacy$/,
-                title: $localize`:Browser tab title of the privacy page:Privacy — Board Vault`,
-                description: $localize`:Search and link preview description of the privacy page:What Board Vault keeps about you, why, who helps run it, and how to ask about it.`,
-            },
-            {
-                match: /^\/help$/,
-                title: $localize`:Browser tab title of the Help page:Help and feedback — Board Vault`,
-                description: $localize`:Search and link preview description of the Help page:Report a problem, ask a question or share an idea, and see where the game images come from.`,
-            },
-            {
-                match: /^\/dashboard$/,
-                title: $localize`:Browser tab title of the Home page:Home — Board Vault`,
-                description: $localize`:Search and link preview description of the Home page:See what your group should do next, from one focused workspace.`,
-            },
-            {
-                match: /^\/submissions$/,
-                title: $localize`:Browser tab title of the My submissions page:My submissions — Board Vault`,
-                description: $localize`:Search and link preview description of the My submissions page:Propose games for the shared catalogue and follow their review.`,
-            },
-            {
-                match: /^\/create-group$/,
-                title: $localize`:Browser tab title of the Create a group page:Create a group — Board Vault`,
-                description: $localize`:Search and link preview description of the Create a group page:Start a private board-game group and invite the people you play with.`,
-            },
-            {
-                match: /^\/groups(?:\/|$)/,
-                title: $localize`:Browser tab title of the Groups page:Groups — Board Vault`,
-                description: $localize`:Search and link preview description of the Groups page:Move between your private board-game groups and their shared history.`,
-            },
-            {
-                match: /^\/collection(?:\/|$)/,
-                title: $localize`:Browser tab title of the Collection page:Collection — Board Vault`,
-                description: $localize`:Search and link preview description of the Collection page:Keep your private shelf, wishlist, reviews, and group game context together.`,
-            },
-            {
-                match: /^\/games\//,
-                title: $localize`:Browser tab title of the Game details page:Game details — Board Vault`,
-                description: $localize`:Search and link preview description of the Game details page:Review a game in the context of your private collection and group history.`,
-            },
-            {
-                match: /^\/play(?:\/|$)/,
-                title: $localize`:Browser tab title of the Play page:Play — Board Vault`,
-                description: $localize`:Search and link preview description of the Play page:Choose, plan, and remember the games your group plays together.`,
-            },
-            {
-                match: /^\/sessions\//,
-                title: $localize`:Browser tab title of the Session page:Session — Board Vault`,
-                description: $localize`:Search and link preview description of the Session page:Review a private group session, attendance, games, and memories.`,
-            },
-            {
-                match: /^\/you$/,
-                title: $localize`:Browser tab title of your own page:Your page — Board Vault`,
-                description: $localize`:Search and link preview description of your own page:Your game nights, wins and favourite games across all your groups. Only you see it.`,
-            },
-            {
-                match: /^\/settings(?:\/|$)/,
-                title: $localize`:Browser tab title of the Settings page:Settings — Board Vault`,
-                description: $localize`:Search and link preview description of the Settings page:Manage your Board Vault account and security settings.`,
-            },
-            {
-                // Administration stays English (ADR-0024).
-                match: /^\/admin(?:\/|$)/,
-                title: 'Admin — Board Vault',
-                description: 'Operator tools for maintaining the Board Vault workspace.',
-            },
-        ].find((candidate) => candidate.match.test(path))
+    /**
+     * Whether the address matched no page, so the 404 page shows: `/games/abc`, or an address
+     * under a page's own, such as `/games/1/x`. It is titled as the 404 page, not as the page its start looks like.
+     */
+    private showsPageNotFound(): boolean {
+        let route = this.router.routerState.snapshot.root
+        while (route.firstChild) route = route.firstChild
+        return route.routeConfig?.path === '**'
+    }
+
+    private getPageMetadata(path: string, notFound: boolean): { title: string; description: string } {
+        const page = notFound
+            ? undefined
+            : [
+                  {
+                      match: /^\/$/,
+                      title: $localize`:Browser tab title of the landing page:Board Vault — Game night, remembered`,
+                      description: $localize`:Search and link preview description of the landing page:A private workspace for recurring board-game groups to decide, play, and remember together.`,
+                  },
+                  {
+                      match: /^\/login$/,
+                      title: $localize`:Browser tab title of the Sign in page:Sign in — Board Vault`,
+                      description: $localize`:Search and link preview description of the Sign in page:Securely sign in to your private Board Vault group workspace.`,
+                  },
+                  {
+                      match: /^\/register$/,
+                      title: $localize`:Browser tab title of the sign-up page:Create your account — Board Vault`,
+                      description: $localize`:Search and link preview description of the sign-up page:Create your free Board Vault account and put your games on one tidy shelf.`,
+                  },
+                  {
+                      match: /^\/privacy$/,
+                      title: $localize`:Browser tab title of the privacy page:Privacy — Board Vault`,
+                      description: $localize`:Search and link preview description of the privacy page:What Board Vault keeps about you, why, who helps run it, and how to ask about it.`,
+                  },
+                  {
+                      match: /^\/help$/,
+                      title: $localize`:Browser tab title of the Help page:Help and feedback — Board Vault`,
+                      description: $localize`:Search and link preview description of the Help page:Report a problem, ask a question or share an idea, and see where the game images come from.`,
+                  },
+                  {
+                      match: /^\/dashboard$/,
+                      title: $localize`:Browser tab title of the Home page:Home — Board Vault`,
+                      description: $localize`:Search and link preview description of the Home page:See what your group should do next, from one focused workspace.`,
+                  },
+                  {
+                      match: /^\/submissions$/,
+                      title: $localize`:Browser tab title of the My submissions page:My submissions — Board Vault`,
+                      description: $localize`:Search and link preview description of the My submissions page:Propose games for the shared catalogue and follow their review.`,
+                  },
+                  {
+                      match: /^\/create-group$/,
+                      title: $localize`:Browser tab title of the Create a group page:Create a group — Board Vault`,
+                      description: $localize`:Search and link preview description of the Create a group page:Start a private board-game group and invite the people you play with.`,
+                  },
+                  {
+                      match: /^\/groups(?:\/|$)/,
+                      title: $localize`:Browser tab title of the Groups page:Groups — Board Vault`,
+                      description: $localize`:Search and link preview description of the Groups page:Move between your private board-game groups and their shared history.`,
+                  },
+                  {
+                      match: /^\/collection(?:\/|$)/,
+                      title: $localize`:Browser tab title of the Collection page:Collection — Board Vault`,
+                      description: $localize`:Search and link preview description of the Collection page:Keep your private shelf, wishlist, reviews, and group game context together.`,
+                  },
+                  {
+                      match: /^\/games\//,
+                      title: $localize`:Browser tab title of the Game details page:Game details — Board Vault`,
+                      description: $localize`:Search and link preview description of the Game details page:Review a game in the context of your private collection and group history.`,
+                  },
+                  {
+                      match: /^\/play(?:\/|$)/,
+                      title: $localize`:Browser tab title of the Play page:Play — Board Vault`,
+                      description: $localize`:Search and link preview description of the Play page:Choose, plan, and remember the games your group plays together.`,
+                  },
+                  {
+                      match: /^\/sessions\//,
+                      title: $localize`:Browser tab title of the Session page:Session — Board Vault`,
+                      description: $localize`:Search and link preview description of the Session page:Review a private group session, attendance, games, and memories.`,
+                  },
+                  {
+                      match: /^\/you$/,
+                      title: $localize`:Browser tab title of your own page:Your page — Board Vault`,
+                      description: $localize`:Search and link preview description of your own page:Your game nights, wins and favourite games across all your groups. Only you see it.`,
+                  },
+                  {
+                      match: /^\/settings(?:\/|$)/,
+                      title: $localize`:Browser tab title of the Settings page:Settings — Board Vault`,
+                      description: $localize`:Search and link preview description of the Settings page:Manage your Board Vault account and security settings.`,
+                  },
+                  {
+                      // Administration stays English (ADR-0024).
+                      match: /^\/admin(?:\/|$)/,
+                      title: 'Admin — Board Vault',
+                      description: 'Operator tools for maintaining the Board Vault workspace.',
+                  },
+              ].find((candidate) => candidate.match.test(path))
 
         return (
             page ?? {
