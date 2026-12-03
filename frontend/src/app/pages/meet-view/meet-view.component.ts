@@ -45,6 +45,7 @@ import { isSaveOutcomeUnknown } from '../../core/utils/apiUnavailable'
 import { gameTitle } from '../../core/utils/gameTitle'
 import { canTakePart } from '../../core/utils/groupPeople'
 import { formatWinners, nameWithStanding } from '../../core/utils/historyParticipants'
+import { isNotFound } from '../../core/utils/notFound'
 import { rsvpToast } from '../../core/utils/rsvp'
 import { downloadSessionIcs, googleCalendarUrl } from '../../core/utils/sessionCalendar'
 import { relativeDay, type SessionDateParts, sessionDate, sessionDateParts, upcomingState } from '../../core/utils/sessionTiming'
@@ -104,6 +105,8 @@ export class MeetViewComponent {
     public readonly isLoading = signal(true)
     /** The night itself could not be loaded: the page says so instead of anything else. */
     public readonly loadError = signal(false)
+    /** The night is not there for you (404): deleted, or of a group you are not in. Retry would not help. */
+    public readonly notFound = signal(false)
     /**
      * The night's group, its people and catalogue (#260): everything under the header waits on them, with a skeleton
      * in its shape, and says so under the header when they could not be loaded.
@@ -220,6 +223,7 @@ export class MeetViewComponent {
         let nightArrived = false
         if (!this.meetData) this.isLoading.set(true)
         this.loadError.set(false)
+        this.notFound.set(false)
         this.detailsState.set(loadingState())
         this.recordingState.set(loadingState())
         try {
@@ -271,6 +275,7 @@ export class MeetViewComponent {
             if (!current()) return
             // The night is on screen: only what waits on its group says it failed. Otherwise the whole page does.
             if (nightArrived) this.detailsState.set({ status: 'error', value: undefined, error })
+            else if (isNotFound(error)) this.notFound.set(true)
             else this.loadError.set(true)
         } finally {
             if (current()) {

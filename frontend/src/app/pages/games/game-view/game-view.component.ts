@@ -28,6 +28,7 @@ import { ShelfEditionService } from '../../../core/services/shelf-edition.servic
 import { gameTitle, gameTitleLanguage, otherGameTitles } from '../../../core/utils/gameTitle'
 import { HistoryPager } from '../../../core/utils/historyPager'
 import { mergeHistoryParticipants } from '../../../core/utils/historyParticipants'
+import { isNotFound } from '../../../core/utils/notFound'
 import { playerRange } from '../../../core/utils/plural'
 
 /** Nights listed at first on the game page; each "Show more plays" reads PLAYS_MORE older ones (#252). */
@@ -146,6 +147,8 @@ export class GameViewPageComponent {
     // A signal, not a field: the load can start inside an effect, where a plain field change is never rendered.
     public readonly isLoadingGameData = signal(true)
     public readonly gameLoadError = signal(false)
+    /** Board Vault has no such game (404): Retry would not help, so the page says so and offers Browse. */
+    public readonly gameNotFound = signal(false)
     // ownership form
     public ownershipFormGroup = new FormGroup({
         purchaseDate: new FormControl<string | null>(null, []),
@@ -211,6 +214,7 @@ export class GameViewPageComponent {
         window.scrollTo(0, 0)
         this.isLoadingGameData.set(true)
         this.gameLoadError.set(false)
+        this.gameNotFound.set(false)
 
         this.api.getGameView(userId, gameId).subscribe({
             next: (game) => {
@@ -225,8 +229,12 @@ export class GameViewPageComponent {
                     })
                 }
             },
-            error: () => {
+            error: (error: unknown) => {
                 this.isLoadingGameData.set(false)
+                if (isNotFound(error)) {
+                    this.gameNotFound.set(true)
+                    return
+                }
                 this.gameLoadError.set(true)
                 // The page says it failed; while Board Vault cannot be reached the banner says why, so no toast (#241).
                 if (!this.connectivity.isDegraded())

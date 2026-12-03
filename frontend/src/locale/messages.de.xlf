@@ -2431,6 +2431,15 @@
         <target>In der Gruppe bleiben</target>
       </segment>
     </unit>
+    <unit id="2277278124088992814">
+      <notes>
+        <note category="description">Button on a game night&apos;s page that is not there for you, to the list of game nights</note>
+      </notes>
+      <segment state="translated">
+        <source>See your game nights</source>
+        <target>Deine Spieleabende ansehen</target>
+      </segment>
+    </unit>
     <unit id="2284798004334031026">
       <notes>
         <note category="description">On a suggested game&apos;s card; the placeholder is the date the group last played it</note>
@@ -4690,6 +4699,15 @@
       <segment state="translated">
         <source>Search the games</source>
         <target>Spiele durchsuchen</target>
+      </segment>
+    </unit>
+    <unit id="3414649442734703227">
+      <notes>
+        <note category="description">Under the heading of a game page for a game Board Vault does not have</note>
+      </notes>
+      <segment state="translated">
+        <source>The link may be wrong, or the game may have been removed.</source>
+        <target>Vielleicht ist der Link falsch, oder das Spiel wurde entfernt.</target>
       </segment>
     </unit>
     <unit id="3419681791450150574">
@@ -7812,6 +7830,15 @@
         <target>Der Status des Abends konnte nicht aktualisiert werden.</target>
       </segment>
     </unit>
+    <unit id="4847610727152237706">
+      <notes>
+        <note category="description">Heading of a game page for a game Board Vault does not have</note>
+      </notes>
+      <segment state="translated">
+        <source>This game is not in Board Vault.</source>
+        <target>Dieses Spiel ist nicht in Board Vault.</target>
+      </segment>
+    </unit>
     <unit id="4852581505820292099">
       <notes>
         <note category="description">Prompt on Home to rate a game you played; the placeholder is the game title</note>
@@ -9556,6 +9583,15 @@
       <segment state="translated">
         <source>Removing…</source>
         <target>Wird entfernt…</target>
+      </segment>
+    </unit>
+    <unit id="5752475158089136654">
+      <notes>
+        <note category="description">A game night&apos;s page when Board Vault says it is not there for you</note>
+      </notes>
+      <segment state="translated">
+        <source>This game night is not available.</source>
+        <target>Dieser Spieleabend ist nicht verfügbar.</target>
       </segment>
     </unit>
     <unit id="5753650434702082739">
@@ -14986,6 +15022,15 @@
       <segment state="translated">
         <source>My submissions — Board Vault</source>
         <target>Meine Vorschläge — Board Vault</target>
+      </segment>
+    </unit>
+    <unit id="8431654423628116199">
+      <notes>
+        <note category="description">Under the heading of a game night&apos;s page that is not there for you</note>
+      </notes>
+      <segment state="translated">
+        <source>It may have been deleted, or it belongs to a group you are not in.</source>
+        <target>Er wurde vielleicht gelöscht, oder er gehört zu einer Gruppe, in der du nicht bist.</target>
       </segment>
     </unit>
     <unit id="8434869956563357505">

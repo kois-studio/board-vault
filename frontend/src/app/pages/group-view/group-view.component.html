@@ -1,10 +1,10 @@
-<app-page-header [titleText]="pageTitle()" [showActionButton]="true">
+<app-page-header [titleText]="pageTitle()" [showActionButton]="isLoadingGroups() || !!groupData$()">
     <ng-container i18n="Line under the title of the group page">The next game night, what you have played, and the games you can bring.</ng-container>
 
     @if (isGroupOwnerComputed()) {
-        <button appButton class="action-button" icon="gear-fill" (click)="onClickEditGroup()" i18n="Button at the top of the group page, for its owner">Manage group</button>
+        <button appButton class="action-button" icon="gear-fill" [disabled]="!groupData$()" (click)="onClickEditGroup()" i18n="Button at the top of the group page, for its owner">Manage group</button>
     } @else {
-        <button appButton class="action-button" icon="calendar-plus" (click)="onClickNewMeet()" i18n="Button at the top of the group page">Plan a game night</button>
+        <button appButton class="action-button" icon="calendar-plus" [disabled]="!groupData$()" (click)="onClickNewMeet()" i18n="Button at the top of the group page">Plan a game night</button>
     }
 </app-page-header>
 

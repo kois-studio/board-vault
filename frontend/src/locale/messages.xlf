@@ -2481,6 +2481,15 @@
         <source>Keep group access</source>
       </segment>
     </unit>
+    <unit id="2277278124088992814">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Button on a game night&apos;s page that is not there for you, to the list of game nights</note>
+      </notes>
+      <segment>
+        <source>See your game nights</source>
+      </segment>
+    </unit>
     <unit id="2284798004334031026">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
@@ -4778,6 +4787,15 @@
       </notes>
       <segment>
         <source>Search the games</source>
+      </segment>
+    </unit>
+    <unit id="3414649442734703227">
+      <notes>
+        <note category="location">src/app/pages/games/game-view/game-view.component.html</note>
+        <note category="description">Under the heading of a game page for a game Board Vault does not have</note>
+      </notes>
+      <segment>
+        <source>The link may be wrong, or the game may have been removed.</source>
       </segment>
     </unit>
     <unit id="3419681791450150574">
@@ -7946,6 +7964,15 @@
         <source>Could not update the session status.</source>
       </segment>
     </unit>
+    <unit id="4847610727152237706">
+      <notes>
+        <note category="location">src/app/pages/games/game-view/game-view.component.html</note>
+        <note category="description">Heading of a game page for a game Board Vault does not have</note>
+      </notes>
+      <segment>
+        <source>This game is not in Board Vault.</source>
+      </segment>
+    </unit>
     <unit id="4852581505820292099">
       <notes>
         <note category="location">src/app/components/rating-follow-up/rating-follow-up.component.ts</note>
@@ -9716,6 +9743,15 @@
       </notes>
       <segment>
         <source>Removing…</source>
+      </segment>
+    </unit>
+    <unit id="5752475158089136654">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">A game night&apos;s page when Board Vault says it is not there for you</note>
+      </notes>
+      <segment>
+        <source>This game night is not available.</source>
       </segment>
     </unit>
     <unit id="5753650434702082739">
@@ -13352,6 +13388,7 @@
     <unit id="7541099966485792493">
       <notes>
         <note category="location">src/app/pages/collection-page/wishlist-page/wishlist-page.component.html</note>
+        <note category="location">src/app/pages/games/game-view/game-view.component.html</note>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>
         <note category="description">Button in the empty state of the Wishlist page that opens Browse</note>
       </notes>
@@ -15250,6 +15287,15 @@
       </notes>
       <segment>
         <source>My submissions — Board Vault</source>
+      </segment>
+    </unit>
+    <unit id="8431654423628116199">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Under the heading of a game night&apos;s page that is not there for you</note>
+      </notes>
+      <segment>
+        <source>It may have been deleted, or it belongs to a group you are not in.</source>
       </segment>
     </unit>
     <unit id="8434869956563357505">

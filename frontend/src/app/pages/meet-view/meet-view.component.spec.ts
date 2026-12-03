@@ -1516,6 +1516,17 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
         expect(text()).not.toContain('This session could not be loaded.')
     })
 
+    it('keeps the night on screen when only its group answers 404: the night is there, so it is not "not available"', async () => {
+        const goneGroup = throwError(() => new HttpErrorResponse({ status: 404, url: '/dashboard/users/1/group-overviews/7' }))
+        const { component, text, header } = await setup({ list: [] }, { group: goneGroup })
+
+        expect(component.notFound()).toBe(false)
+        expect(component.loadError()).toBe(false)
+        expect(component.detailsState().status).toBe('error')
+        expect(header()).not.toBeNull()
+        expect(text()).not.toContain('This game night is not available.')
+    })
+
     it('keeps the header when the night’s group could not be loaded, says so under it, and Retry asks for both again', async () => {
         const { component, api, text, header, retry, settle, refreshUserGroups } = await setup({ list: [] }, { group: down() })
 
@@ -1537,6 +1548,27 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
         expect(refreshUserGroups).not.toHaveBeenCalled()
         expect(component.loaded).toBe(true)
         expect(component.loadError()).toBe(false)
+    })
+
+    it('heads the page that could not load, so it has a heading', async () => {
+        const { fixture } = await setup({ list: [group(7, 'Thursday group')] }, { details: down() })
+
+        const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')
+        expect(alert?.querySelector('h1')?.textContent?.trim()).toBe('This session could not be loaded.')
+    })
+
+    it('says a night that is not there for you is not available, with a way to your nights and no Retry', async () => {
+        const missing = throwError(() => new HttpErrorResponse({ status: 404, url: '/sessions/59' }))
+        const { component, fixture, text, retry, api } = await setup({ list: [group(7, 'Thursday group')] }, { details: missing })
+        const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')
+
+        expect(component.notFound()).toBe(true)
+        expect(component.loadError()).toBe(false)
+        expect(alert?.querySelector('h1')?.textContent?.trim()).toBe('This game night is not available.')
+        expect(alert?.querySelector('a')?.getAttribute('href')).toBe('/play/upcoming-sessions')
+        expect(text()).not.toContain('Check your connection')
+        expect(retry()).toBeUndefined()
+        expect(api.getGroupOverview).not.toHaveBeenCalled()
     })
 
     it('asks for the night’s group afresh on Retry, even when it is listed', async () => {

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
 import { BehaviorSubject, type Observable, of, Subject, throwError } from 'rxjs'
 import { Api } from '../../api/api'
 import type { ResourceStatus } from '../../core/async/resource-state'
@@ -470,6 +470,24 @@ describe('GroupViewComponent page layout', () => {
         await component.setGroupPersonOwnership(person, 42, event)
 
         expect(api['updateGroupPersonOwnership']).toHaveBeenCalledWith(1, 3, 42, 'rejected')
+    })
+
+    it('offers no group action for a group that is not there for you, and keeps it for one that is', async () => {
+        const elsewhere = await render(7, { ...group, id: 2 })
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate')
+        const element = elsewhere.nativeElement as HTMLElement
+
+        expect(element.textContent).toContain('This group is not available.')
+        expect(element.textContent).not.toContain('Plan a game night')
+        expect(element.textContent).not.toContain('Manage group')
+        // Even if asked, nothing leads to /groups/undefined/...
+        elsewhere.componentInstance.onClickNewMeet()
+        elsewhere.componentInstance.onClickEditGroup()
+        expect(navigate).not.toHaveBeenCalled()
+
+        TestBed.resetTestingModule()
+        const own = await render(7)
+        expect((own.nativeElement as HTMLElement).textContent).toContain('Plan a game night')
     })
 
     describe("for a member who is not one of the group's people yet (#278)", () => {

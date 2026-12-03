@@ -364,6 +364,33 @@ describe('GameViewPageComponent plays', () => {
         })
     })
 
+    describe('a game Board Vault does not have', () => {
+        const missing = () => throwError(() => new HttpErrorResponse({ status: 404, url: '/collection/users/1/games/999999' }))
+
+        it('says so, with a way to Browse and no Retry, toast or connection advice', async () => {
+            const { component, fixture, toast } = await setup(vi.fn().mockReturnValue(missing()))
+            fixture.detectChanges()
+            const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')
+
+            expect(component.gameNotFound()).toBe(true)
+            expect(component.gameLoadError()).toBe(false)
+            expect(alert?.querySelector('h1')?.textContent?.trim()).toBe('This game is not in Board Vault.')
+            expect(alert?.textContent).not.toContain('Check your connection')
+            expect(alert?.querySelector('button')).toBeNull()
+            expect(alert?.querySelector('a')?.getAttribute('href')).toBe('/collection/browse')
+            expect(toast.error).not.toHaveBeenCalled()
+        })
+
+        it('is not asked for again when Board Vault answers again', async () => {
+            const getGameView = vi.fn().mockReturnValue(missing())
+            await setup(getGameView)
+
+            TestBed.inject(ConnectivityService).retry()
+
+            expect(getGameView).toHaveBeenCalledTimes(1)
+        })
+    })
+
     it('shows the page in its shape while the game loads, not a spinner (#261)', async () => {
         const { element } = await setup(vi.fn().mockReturnValue(NEVER))
 

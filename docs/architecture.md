@@ -319,6 +319,12 @@ An error never leaves a page without a way on (#244):
   for you" (a 403 or 404, or a person you can't claim) still offers joining as
   a new person. Board Vault not answering offers only Retry, since joining as
   new would change who you are in the group.
+- A game or game night Board Vault answers 404 for (`isNotFound()`,
+  `core/utils/notFound.ts`) says it is not there, with a way on (Browse, your
+  game nights) and no Retry, toast, or connection advice: asking again would
+  not change it. Any other failure still says "Check your connection" and
+  offers Retry. The group page offers no group action (Plan a game night,
+  Manage group) for a group that is not there for you.
 - Browse asks for the next page without moving to it. When that page fails,
   the games already shown stay, and a message under them offers Try again for
   that page only; Load More comes back once it loads. A new search or filter

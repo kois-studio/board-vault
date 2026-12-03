@@ -4,6 +4,12 @@
     <span class="sr-only" i18n="While a game page loads">Loading game data…</span>
     <app-skeleton-game-page />
   </div>
+} @else if (gameNotFound()) {
+  <div class="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 text-center text-secondary" role="alert">
+    <h1 class="text-xl font-semibold" i18n="Heading of a game page for a game Board Vault does not have">This game is not in Board Vault.</h1>
+    <p i18n="Under the heading of a game page for a game Board Vault does not have">The link may be wrong, or the game may have been removed.</p>
+    <a appButton icon="search" routerLink="/collection/browse" i18n="Button on a game page for a game Board Vault does not have, to Browse">Browse games</a>
+  </div>
 } @else if (gameLoadError()) {
   <div class="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 text-center text-secondary" role="alert">
     <h1 class="text-xl font-semibold" i18n="Error on a game page">Game data could not be loaded.</h1>

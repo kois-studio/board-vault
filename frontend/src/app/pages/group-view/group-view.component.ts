@@ -1162,7 +1162,9 @@ export class GroupViewComponent {
     }
 
     onClickEditGroup() {
-        this.router.navigate(['/groups', this.groupData$()?.id, 'edit'])
+        // Only once the group is known: never /groups/undefined/edit.
+        const groupId = this.groupData$()?.id
+        if (groupId) this.router.navigate(['/groups', groupId, 'edit'])
     }
 
     onClickLeaveGroup() {
@@ -1191,7 +1193,8 @@ export class GroupViewComponent {
     }
 
     onClickNewMeet(): void {
-        this.router.navigate(['/groups', this.groupData$()?.id, 'sessions', 'new'])
+        const groupId = this.groupData$()?.id
+        if (groupId) this.router.navigate(['/groups', groupId, 'sessions', 'new'])
     }
 
     onGoBack() {

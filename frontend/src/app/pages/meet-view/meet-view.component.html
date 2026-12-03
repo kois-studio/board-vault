@@ -5,10 +5,18 @@
             <app-skeleton-session-page aria-hidden="true" />
         </div>
     </container-wrapper>
+} @else if (notFound()) {
+    <container-wrapper>
+        <div class="p-8 text-center text-bv-text-muted" role="alert">
+            <h1 class="text-lg font-medium text-bv-text" i18n="A game night's page when Board Vault says it is not there for you">This game night is not available.</h1>
+            <p class="mb-4 mt-2 text-sm" i18n="Under the heading of a game night's page that is not there for you">It may have been deleted, or it belongs to a group you are not in.</p>
+            <a appButton routerLink="/play/upcoming-sessions" i18n="Button on a game night's page that is not there for you, to the list of game nights">See your game nights</a>
+        </div>
+    </container-wrapper>
 } @else if (loadError()) {
     <container-wrapper>
         <div class="p-8 text-center text-bv-text-muted" role="alert">
-            <p class="text-lg font-medium" i18n="A game night's page when it could not load">This session could not be loaded.</p>
+            <h1 class="text-lg font-medium" i18n="A game night's page when it could not load">This session could not be loaded.</h1>
             <p class="mb-4 mt-2 text-sm" i18n="A game night's page when it could not load, under the heading">Check your connection or access and try again.</p>
             <button appButton type="button" icon="arrow-repeat" (click)="retryLoad()" i18n="Button that loads a game night again">Retry</button>
         </div>
