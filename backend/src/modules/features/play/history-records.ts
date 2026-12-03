@@ -5,7 +5,6 @@ import type { MeetDto } from '../../../common/types/meet.type.js'
 import type { DatabaseService } from '../../common/database/database.service.js'
 import type { GameTitlesService } from '../../core/game-titles/game-titles.service.js'
 import type { GamesService } from '../../core/games/games.service.js'
-import type { MeetAccountGamesService } from '../../core/meet-account-games/meet-account-games.service.js'
 import type { UsersService } from '../../core/users/users.service.js'
 
 export type HistoryRecordSources = {
@@ -15,7 +14,6 @@ export type HistoryRecordSources = {
     usersService: UsersService
     /** The reader's interface language, for the titles of the games. */
     locale: Locale
-    meetAccountGamesService?: MeetAccountGamesService
 }
 
 /**

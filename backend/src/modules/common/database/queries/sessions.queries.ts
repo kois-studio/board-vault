@@ -6,7 +6,6 @@ import { writePlays } from './session-recording.queries.js'
 
 import type { GroupActivityEntry } from '../../../../common/types/group-activity.type.js'
 import type { PlaySessionGameBody } from '../../../../common/types/session.type.js'
-import type { MeetAccountGameQueryOptions } from '../../../../modules/core/meet-account-games/meet-account-games.types.js'
 import type { DatabaseService } from '../database.service.js'
 import type { IdempotencyRecord } from './idempotency.queries.js'
 import type { InStatement } from '@libsql/client'
@@ -1587,45 +1586,6 @@ export class SessionQueries {
             `,
             args: [meetId, groupId],
         })
-    }
-
-    queryMeetAccountGame(options: MeetAccountGameQueryOptions) {
-        // Build SELECT clause
-        let selectClause = '*'
-
-        if (options.select && options.select.length > 0) {
-            selectClause = options.select.join(', ')
-        }
-
-        if (options.distinct) {
-            selectClause = `DISTINCT ${selectClause}`
-        }
-
-        // Build WHERE clause
-        const whereConditions: string[] = []
-        const args: number[] = []
-
-        if (options.where) {
-            if (options.where.meetId !== undefined) {
-                whereConditions.push('meetId = ?')
-                args.push(options.where.meetId)
-            }
-
-            if (options.where.accountId !== undefined) {
-                whereConditions.push('accountId = ?')
-                args.push(options.where.accountId)
-            }
-
-            if (options.where.gameId !== undefined) {
-                whereConditions.push('gameId = ?')
-                args.push(options.where.gameId)
-            }
-        }
-
-        const whereClause = whereConditions.length > 0 ? ` WHERE ${whereConditions.join(' AND ')}` : ''
-        const sql = `SELECT ${selectClause} FROM MeetAccountGame${whereClause}`
-
-        return this.database.execute({ sql, args })
     }
 
     async getPlayedGameParticipantIds(

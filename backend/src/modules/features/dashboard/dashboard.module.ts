@@ -8,7 +8,6 @@ import { GamesModule } from '../../core/games/games.module.js'
 import { GamesOwnedModule } from '../../core/games-owned/games-owned.module.js'
 import { GroupMembershipsModule } from '../../core/group-memberships/group-memberships.module.js'
 import { GroupsModule } from '../../core/groups/groups.module.js'
-import { MeetAccountGamesModule } from '../../core/meet-account-games/meet-account-games.module.js'
 import { MeetsModule } from '../../core/meets/meets.module.js'
 import { NotificationsModule } from '../../core/notifications/notifications.module.js'
 import { UsersModule } from '../../core/users/users.module.js'
@@ -27,7 +26,6 @@ import { DashboardService } from './dashboard.service.js'
         GamesModule,
         ReviewsModule,
         MeetsModule,
-        MeetAccountGamesModule,
         GameTitlesModule,
         NotificationsModule,
     ],

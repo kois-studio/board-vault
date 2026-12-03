@@ -6,7 +6,6 @@ import { toIsoDate } from '../../../common/utils/stored-date.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 import { GameTitlesService } from '../../core/game-titles/game-titles.service.js'
 import { GamesService } from '../../core/games/games.service.js'
-import { MeetAccountGamesService } from '../../core/meet-account-games/meet-account-games.service.js'
 import { MeetsService } from '../../core/meets/meets.service.js'
 import { UsersService } from '../../core/users/users.service.js'
 
@@ -46,7 +45,6 @@ export class PlayService {
         private readonly databaseService: DatabaseService,
         private readonly gamesService: GamesService,
         private readonly meetsService: MeetsService,
-        private readonly meetAccountGamesService: MeetAccountGamesService,
         private readonly gameTitlesService: GameTitlesService,
     ) {}
 
@@ -548,7 +546,6 @@ export class PlayService {
             gameTitlesService: this.gameTitlesService,
             usersService: this.usersService,
             locale,
-            meetAccountGamesService: this.meetAccountGamesService,
         })
     }
 

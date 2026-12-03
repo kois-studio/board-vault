@@ -29,9 +29,6 @@ describe('DashboardService group history', () => {
                 },
             ]),
         }
-        const meetAccountGames = {
-            getDistinctAccountIdsByMeetIdAndGameId: vi.fn().mockResolvedValue([]),
-        }
         const empty = new Map()
         const database = {
             getHistoryDetailsByMeetIds: vi.fn().mockResolvedValue({
@@ -54,7 +51,6 @@ describe('DashboardService group history', () => {
             {} as never,
             meets as never,
             { withTitles: vi.fn(async (games: Array<unknown>) => games) } as never,
-            meetAccountGames as never,
             {} as never,
         )
 
@@ -71,7 +67,6 @@ describe('DashboardService group creation', () => {
         const service = new DashboardService(
             {} as never,
             fakeDatabase(database),
-            {} as never,
             {} as never,
             {} as never,
             {} as never,
@@ -147,7 +142,6 @@ const createGroupsService = () => {
         reviews as never,
         {} as never,
         translations as never,
-        {} as never,
         {} as never,
     )
     // Every lookup the group endpoints may make; each must run once per request, never once per group or person.
@@ -291,7 +285,6 @@ describe('DashboardService leaving and removing', () => {
             {} as never,
             fakeDatabase({ leaveGroup }),
             groups as never,
-            {} as never,
             {} as never,
             {} as never,
             {} as never,

@@ -9,7 +9,6 @@ import { GamesService } from '../../core/games/games.service.js'
 import { GamesOwnedService } from '../../core/games-owned/games-owned.service.js'
 import { GroupMembershipsService } from '../../core/group-memberships/group-memberships.service.js'
 import { GroupsService } from '../../core/groups/groups.service.js'
-import { MeetAccountGamesService } from '../../core/meet-account-games/meet-account-games.service.js'
 import { MeetsService } from '../../core/meets/meets.service.js'
 import { ActivityNotifier } from '../../core/notifications/activity-notifier.service.js'
 import { ReviewsService } from '../../core/reviews/reviews.service.js'
@@ -43,7 +42,6 @@ export class DashboardService {
         private readonly reviewsService: ReviewsService,
         private readonly meetsService: MeetsService,
         private readonly gameTitlesService: GameTitlesService,
-        private readonly meetAccountGamesService: MeetAccountGamesService,
         private readonly activityNotifier: ActivityNotifier,
     ) {}
 
@@ -226,7 +224,6 @@ export class DashboardService {
             gameTitlesService: this.gameTitlesService,
             usersService: this.usersService,
             locale,
-            meetAccountGamesService: this.meetAccountGamesService,
         })
     }
 

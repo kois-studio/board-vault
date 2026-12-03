@@ -5,7 +5,6 @@ import { PlayService } from './play.service.js'
 import type { DatabaseService } from '../../common/database/database.service.js'
 import type { GameTitlesService } from '../../core/game-titles/game-titles.service.js'
 import type { GamesService } from '../../core/games/games.service.js'
-import type { MeetAccountGamesService } from '../../core/meet-account-games/meet-account-games.service.js'
 import type { MeetsService } from '../../core/meets/meets.service.js'
 import type { UsersService } from '../../core/users/users.service.js'
 
@@ -46,7 +45,6 @@ describe('PlayService history', () => {
             database,
             { getGamesByIds: vi.fn().mockResolvedValue(new Map([[42, { id: 42, imageUrl: 'image' }]])) } as unknown as GamesService,
             meets as unknown as MeetsService,
-            {} as unknown as MeetAccountGamesService,
             titledGames,
         )
 
@@ -115,7 +113,6 @@ describe('PlayService history', () => {
             database,
             { getGamesByIds: vi.fn().mockResolvedValue(new Map([[42, { id: 42, imageUrl: 'image' }]])) } as unknown as GamesService,
             meets as unknown as MeetsService,
-            {} as unknown as MeetAccountGamesService,
             titledGames,
         )
 
@@ -145,7 +142,6 @@ describe('PlayService history', () => {
             {} as DatabaseService,
             {} as GamesService,
             meets as unknown as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -172,7 +168,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -219,7 +214,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -268,7 +262,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -320,7 +313,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -344,7 +336,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -365,7 +356,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -389,7 +379,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -422,7 +411,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -455,7 +443,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
@@ -485,7 +472,6 @@ describe('PlayService history', () => {
             fakeDatabase(database),
             {} as GamesService,
             {} as MeetsService,
-            {} as MeetAccountGamesService,
             {} as GameTitlesService,
         )
 
