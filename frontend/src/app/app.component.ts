@@ -14,7 +14,7 @@ import { BootFrameComponent } from './layout/boot-frame/boot-frame.component'
 import { NavigationProgressComponent } from './layout/navigation-progress/navigation-progress.component'
 
 /** Paths search engines may index (#157): the public pages a visitor can open without an account. */
-const INDEXABLE_PATHS = new Set(['/', '/privacy', '/login', '/register'])
+const INDEXABLE_PATHS = new Set(['/', '/privacy', '/help', '/login', '/register'])
 @Component({
     selector: 'app-root',
     imports: [
@@ -138,6 +138,11 @@ export class AppComponent {
                 match: /^\/privacy$/,
                 title: $localize`:Browser tab title of the privacy page:Privacy — Board Vault`,
                 description: $localize`:Search and link preview description of the privacy page:What Board Vault keeps about you, why, who helps run it, and how to ask about it.`,
+            },
+            {
+                match: /^\/help$/,
+                title: $localize`:Browser tab title of the Help page:Help and feedback — Board Vault`,
+                description: $localize`:Search and link preview description of the Help page:Report a problem, ask a question or share an idea, and see where the game images come from.`,
             },
             {
                 match: /^\/dashboard$/,

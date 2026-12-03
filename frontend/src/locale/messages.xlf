@@ -6519,6 +6519,15 @@
         <source>What should your group be called?</source>
       </segment>
     </unit>
+    <unit id="4152729679988454795">
+      <notes>
+        <note category="location">src/app/app.component.ts</note>
+        <note category="description">Search and link preview description of the Help page</note>
+      </notes>
+      <segment>
+        <source>Report a problem, ask a question or share an idea, and see where the game images come from.</source>
+      </segment>
+    </unit>
     <unit id="4163254967855624491">
       <notes>
         <note category="location">src/app/core/services/login.service.ts</note>
@@ -15592,6 +15601,15 @@
       </notes>
       <segment>
         <source>Pick the group, the day, and who came.</source>
+      </segment>
+    </unit>
+    <unit id="8570770440387871314">
+      <notes>
+        <note category="location">src/app/app.component.ts</note>
+        <note category="description">Browser tab title of the Help page</note>
+      </notes>
+      <segment>
+        <source>Help and feedback — Board Vault</source>
       </segment>
     </unit>
     <unit id="8572464073636497356">

@@ -6399,6 +6399,15 @@
         <target>Wie soll deine Gruppe heißen?</target>
       </segment>
     </unit>
+    <unit id="4152729679988454795">
+      <notes>
+        <note category="description">Search and link preview description of the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Report a problem, ask a question or share an idea, and see where the game images come from.</source>
+        <target>Melde ein Problem, stell eine Frage oder teile eine Idee, und sieh, woher die Bilder der Spiele kommen.</target>
+      </segment>
+    </unit>
     <unit id="4163254967855624491">
       <notes>
         <note category="description">Toast after signing out</note>
@@ -15319,6 +15328,15 @@
       <segment state="translated">
         <source>Pick the group, the day, and who came.</source>
         <target>Wähl die Gruppe, den Tag und wer da war.</target>
+      </segment>
+    </unit>
+    <unit id="8570770440387871314">
+      <notes>
+        <note category="description">Browser tab title of the Help page</note>
+      </notes>
+      <segment state="translated">
+        <source>Help and feedback — Board Vault</source>
+        <target>Hilfe und Feedback — Board Vault</target>
       </segment>
     </unit>
     <unit id="8572464073636497356">

@@ -46,6 +46,21 @@ describe('AppComponent', () => {
         expect(skipLink.getAttribute('href')).toBe('/groups/7#main-content')
     })
 
+    it('names the Help page in the tab and lets search engines find it', async () => {
+        TestBed.resetTestingModule()
+        await TestBed.configureTestingModule({
+            imports: [AppComponent],
+            providers: [provideRouter([{ path: 'help', component: EmptyRouteComponent }]), provideLocationMocks()],
+        }).compileComponents()
+        TestBed.createComponent(AppComponent)
+        await TestBed.inject(Router).navigateByUrl('/help')
+
+        // It used to fall through to the not-found entry: "Page not found", and noindex.
+        expect(document.title).toBe('Help and feedback — Board Vault')
+        expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow')
+        expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Report a problem')
+    })
+
     it('keeps pages that need an account out of search engines', async () => {
         TestBed.resetTestingModule()
         await TestBed.configureTestingModule({
