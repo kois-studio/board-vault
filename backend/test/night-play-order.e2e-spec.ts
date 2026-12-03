@@ -244,15 +244,20 @@ describe('the order a night was played in (e2e)', () => {
         ])
     })
 
-    it('adds a game played through the per-account route after the night’s other games', async () => {
+    it('keeps a game marked played without a play after the night’s other games', async () => {
         const id = await record([play(C), play(A)], '2026-11-05')
 
-        await database.execute({ sql: "UPDATE Meet SET status = 'active' WHERE id = ?", args: [id] })
-        await request(app.getHttpServer()).post(`/meetAccountGames/1/${id}/${B}`).set(withAuth).send({}).expect(201)
+        // Older nights can hold a game marked played with no play: the per-account route, now gone, made them.
+        await database.batch([
+            { sql: "UPDATE Meet SET status = 'active' WHERE id = ?", args: [id] },
+            { sql: "INSERT INTO MeetGame (meetId, gameId, gameStatus, playOrder) VALUES (?, ?, 'played', 2)", args: [id, B] },
+            { sql: 'INSERT INTO MeetAccountGame (meetId, accountId, gameId) VALUES (?, 1, ?)', args: [id, B] },
+        ])
         expect((await get(`/sessions/${id}`).expect(200)).body.playedGames).toEqual([C, A, B])
 
         // Saving results rewrites the plays; the game marked without a play keeps its place after them.
         const read = (await get(`/sessions/${id}/recording`).expect(200)).body
+
         await request(app.getHttpServer())
             .put(`/sessions/${id}/plays/0/results`)
             .set(withAuth)

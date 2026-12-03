@@ -40,7 +40,8 @@ export function appendToPlayOrder(meetId: number, gameId: number): InStatement {
 
 /**
  * Orders a night's games by their first play, after its plays were written. A game marked played without a play
- * (the per-account route) keeps its place after them; games not played lose theirs.
+ * (older nights hold some, from a per-account route since removed) keeps its place after them; games not played
+ * lose theirs.
  */
 export function playOrderFromPlays(meetId: number): InStatement {
     return {

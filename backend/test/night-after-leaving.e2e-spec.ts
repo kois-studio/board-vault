@@ -59,11 +59,10 @@ describe('a night after someone declines, is uninvited or leaves the group (e2e)
                 INSERT INTO GameEdition (gameId, languageCode, title, normalizedTitle, isPrimary) VALUES (1, 'en', 'Azul', 'azul', 1), (2, 'en', 'Catan', 'catan', 1);
                 INSERT INTO OwnedGame (accountId, gameId) VALUES (3, 1), (4, 2);
                 INSERT INTO Meet (id, groupId, createdBy, meetDate, isConfirmed, status, timezone) VALUES
-                    ${night(60)}, ${night(61)}, ${night(62)}, ${night(63, 'active', '2026-10-15T18:00:00.000Z')}, ${night(64)}, ${night(65)};
+                    ${night(60)}, ${night(61)}, ${night(62)}, ${night(63, 'active', '2026-10-15T18:00:00.000Z')}, ${night(64)};
                 ${accountNight(60)}
                 ${accountNight(61)}
                 ${accountNight(62)}
-                ${accountNight(65)}
                 INSERT INTO MeetAttendee (meetId, accountId, rsvpStatus, attendanceStatus) VALUES
                     (63, 2, 'accepted', 'unknown'), (63, 3, 'accepted', 'unknown'), (63, 4, 'accepted', 'unknown');
                 -- Night 64 invites group people: Rita, through her group person, brings Azul.
@@ -128,11 +127,26 @@ describe('a night after someone declines, is uninvited or leaves the group (e2e)
         expect(await bringers(61)).toEqual({ 2: 4 })
     })
 
-    it('drops them for someone removed through the older meet-attendees route', async () => {
-        await request(app.getHttpServer()).delete('/meetAttendees/65/4').set(as('user_pau')).expect(200)
+    it('no longer answers the older per-account routes, and they change nothing', async () => {
+        const rows = async () =>
+            (
+                await database.execute({
+                    sql: "SELECT (SELECT COUNT(*) FROM MeetGame) || '/' || (SELECT COUNT(*) FROM MeetAttendee) AS counts",
+                    args: [],
+                })
+            ).rows[0]!.counts
+        const before = await rows()
+        const server = () => request(app.getHttpServer())
 
-        expect(await votes(65)).toEqual({ 1: [3] })
-        expect(await bringers(65)).toEqual({ 1: 3 })
+        // Samuel is in the group but did not organize night 62. The DELETE used to remove its planned
+        // Azul, which nobody had marked played, and then answer 404.
+        await server().delete('/meetAccountGames/4/62/1').set(as('user_sam')).expect(404)
+        await server().post('/meetAccountGames/4/62/1').set(as('user_sam')).send({}).expect(404)
+        await server().delete('/meetAttendees/62/3').set(as('user_pau')).expect(404)
+        await server().post('/meetAttendees/62/1').set(as('user_pau')).send({}).expect(404)
+
+        expect(await rows()).toBe(before)
+        expect(await bringers(62)).toEqual({ 1: 3, 2: 4 })
     })
 
     it('drops them on planned nights when someone leaves the group, by account and by group person', async () => {

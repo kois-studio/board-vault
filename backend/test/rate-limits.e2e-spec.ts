@@ -150,12 +150,12 @@ describe('rate limits on writes (e2e)', () => {
         await server().post('/sessions/scheduled').set(asBea).send({}).expect(400)
     })
 
-    it('shares one budget between every change to a night, including the older routes', async () => {
+    it('shares one budget between every change to a night', async () => {
         fill(RATE_LIMITS.editSession.bucket, 'account:2', RATE_LIMITS.editSession)
 
         expectSlowDown(await server().patch('/sessions/1/rsvp').set(asAna).send({}))
         expectSlowDown(await server().put('/sessions/1/votes/1').set(asAna))
-        expectSlowDown(await server().post('/meetAttendees/1/3').set(asAna))
+        expectSlowDown(await server().patch('/sessions/1/attendees').set(asAna).send({}))
 
         // Reading a night is not a change.
         expect((await server().get('/sessions/1').set(asAna)).status).not.toBe(429)

@@ -23,8 +23,6 @@ import { GroupMembershipsModule } from './modules/core/group-memberships/group-m
 import { GroupPeopleModule } from './modules/core/group-people/group-people.module.js'
 import { GroupsModule } from './modules/core/groups/groups.module.js'
 import { InvitationsModule } from './modules/core/invitations/invitations.module.js'
-import { MeetAccountGamesModule } from './modules/core/meet-account-games/meet-account-games.module.js'
-import { MeetAttendeesModule } from './modules/core/meet-attendees/meet-attendees.module.js'
 import { MeetsModule } from './modules/core/meets/meets.module.js'
 import { NotificationsModule } from './modules/core/notifications/notifications.module.js'
 import { ProblemsModule } from './modules/core/problems/problems.module.js'
@@ -62,8 +60,6 @@ import { SessionsModule } from './modules/features/sessions/sessions.module.js'
         GroupPeopleModule,
         GroupsModule,
         InvitationsModule,
-        MeetAccountGamesModule,
-        MeetAttendeesModule,
         MeetsModule,
         NotificationsModule,
         ReviewsModule,

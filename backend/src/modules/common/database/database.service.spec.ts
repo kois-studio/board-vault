@@ -1157,17 +1157,17 @@ describe('DatabaseService logging', () => {
         expect(sql).toContain('LIMIT ?')
     })
 
-    it('requires a session organizer to remain a member of the private group', async () => {
+    it('only finds a session for someone still in its group, organizer or not', async () => {
         const service = new DatabaseService({} as ConfigService)
         const execute = vi.fn().mockResolvedValue({ rows: [] })
 
         ;(service as unknown as { tursoClient: { execute: typeof execute } }).tursoClient = { execute }
 
-        await service.sessions.getMeetByIdForCreator(12, 7)
+        await service.sessions.getMeetAccessForAccount(12, 7)
 
         expect(execute).toHaveBeenCalledWith({
-            sql: expect.stringContaining('INNER JOIN GroupMembership gm'),
-            args: [7, 12, 7],
+            sql: expect.stringContaining('INNER JOIN GroupMembership gm ON gm.groupId = m.groupId AND gm.accountId = ?'),
+            args: [7, 7, 7, 7, 12],
         })
     })
 
@@ -1445,38 +1445,6 @@ describe('DatabaseService logging', () => {
                 expect.objectContaining({ args: [43, 42] }),
             ]),
         )
-        expect(transaction.commit).toHaveBeenCalledTimes(1)
-    })
-
-    it('keeps legacy play links and canonical played games synchronized', async () => {
-        const service = new DatabaseService({} as ConfigService)
-        const transaction = {
-            execute: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
-            commit: vi.fn().mockResolvedValue(undefined),
-            rollback: vi.fn().mockResolvedValue(undefined),
-            close: vi.fn(),
-        }
-
-        ;(service as unknown as { tursoClient: unknown }).tursoClient = {
-            transaction: vi.fn().mockResolvedValue(transaction),
-        }
-
-        await expect(service.sessions.createMeetAccountGame(1, 12, 42)).resolves.toEqual({ rowsAffected: 1 })
-        // The games already played keep their place, and this one goes after them (#379).
-        expect(transaction.execute).toHaveBeenNthCalledWith(1, { sql: expect.stringContaining('ROW_NUMBER()'), args: [12, 12] })
-        expect(transaction.execute).toHaveBeenNthCalledWith(2, {
-            sql: expect.stringContaining('INSERT OR IGNORE INTO MeetGame'),
-            args: [12, 42],
-        })
-        expect(transaction.execute).toHaveBeenNthCalledWith(3, {
-            sql: expect.stringContaining("SET gameStatus = 'played'"),
-            args: [12, 42],
-        })
-        expect(transaction.execute).toHaveBeenNthCalledWith(4, { sql: expect.stringContaining('MAX(other.playOrder)'), args: [12, 42] })
-        expect(transaction.execute).toHaveBeenNthCalledWith(5, {
-            sql: 'INSERT OR IGNORE INTO MeetAccountGame (accountId, meetId, gameId) VALUES (?, ?, ?)',
-            args: [1, 12, 42],
-        })
         expect(transaction.commit).toHaveBeenCalledTimes(1)
     })
 

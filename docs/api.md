@@ -348,7 +348,7 @@ costs two Redis commands per write.
 | `memberships:change` | 60 an hour | `POST /memberships`, `DELETE /memberships/:accountId/:groupId`, `POST /profile/users/:userId/invitations/:invitationId/accept`, `DELETE /dashboard/users/:userId/groups/:groupId/members` and `.../members/:memberId` | Each join, leave or removal tells the group. |
 | `groups:acquisition-board` | 300 an hour | `POST` and `DELETE /groups/:groupId/acquisition-board...`, `PUT .../decision` | Writes rows that the group reads. |
 | `sessions:create` | 100 a day | `POST /sessions`, `POST /sessions/live`, `POST /sessions/scheduled` | Each call adds a night, and planned or live ones tell the group. |
-| `sessions:edit` | 300 an hour | Every other `/sessions/:sessionId/...` write, and the older `/meetAttendees` and `/meetAccountGames` routes | People, games, votes, results and status: several tell the people coming. |
+| `sessions:edit` | 300 an hour | Every other `/sessions/:sessionId/...` write | People, games, votes, results and status: several tell the people coming. |
 | `reviews:write` | 300 an hour | `POST /collection/users/:userId/reviews/:gameId` | One review per game, rewritten each time. |
 | `play:recommendations` | 600 an hour | `POST /play/recommendations`, `POST /play/recommendations/participants` | Reads sent as `POST`: each scores the group's whole library, and the page asks again as the choices change. |
 | `play:feedback` | 300 an hour | `POST /play/recommendations/feedback`, `POST /play/recommendations/participants/feedback` | Each answer is a new row. |

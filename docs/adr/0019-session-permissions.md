@@ -63,3 +63,13 @@ role gets 403 with a sentence that names who may do it.
   with the organizer.
 - The legacy `meet-attendees` routes keep their creator-only check. The app
   no longer calls them.
+
+## Update 2026-12-03: older per-account routes removed
+
+The `/meetAttendees` and `/meetAccountGames` write routes are gone, so the
+consequence above about the legacy `meet-attendees` routes no longer applies.
+Nothing had called them since the app moved to the `/sessions` routes, and
+they did not apply the roles in this ADR: any group member could call the
+`/meetAccountGames` ones, and its DELETE could remove a planned game from the
+night while answering 404. Every change to a night now goes through
+`/sessions/:sessionId/...`.

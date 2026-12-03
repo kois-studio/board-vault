@@ -266,22 +266,10 @@ export class SessionQueries {
         })
     }
 
-    getMeetByIdForCreator(meetId: number, accountId: number) {
-        return this.database.execute({
-            sql: `
-                SELECT m.id, m.groupId, m.createdBy, m.meetDate, m.isConfirmed,
-                    m.status, m.timezone, m.notes
-                FROM Meet m
-                INNER JOIN GroupMembership gm ON gm.groupId = m.groupId AND gm.accountId = ?
-                WHERE m.id = ? AND m.createdBy = ?
-            `,
-            args: [accountId, meetId, accountId],
-        })
-    }
-
     /**
      * A session the account can see (it is in the group), with what decides what they may do (ADR-0019):
-     * columns 0-7 as `getMeetByIdForCreator`, then 8 `isGroupOwner` (1/0) and 9 the account's own answer
+     * columns 0-7 the session (id, groupId, createdBy, meetDate, isConfirmed, status, timezone, notes),
+     * then 8 `isGroupOwner` (1/0) and 9 the account's own answer
      * (null when not invited, directly or through a linked group person).
      */
     getMeetAccessForAccount(meetId: number, accountId: number) {
@@ -901,18 +889,6 @@ export class SessionQueries {
         return [...participantMap.entries()].map(([gameId, participantIds]) => ({ gameId, participantIds }))
     }
 
-    getMeetMember(meetId: number, accountId: number) {
-        return this.database.execute({
-            sql: `
-                SELECT 1
-                FROM Meet m
-                LEFT JOIN GroupMembership gm ON gm.groupId = m.groupId AND gm.accountId = ?
-                WHERE m.id = ? AND (gm.accountId IS NOT NULL OR m.createdBy = ?)
-            `,
-            args: [accountId, meetId, accountId],
-        })
-    }
-
     getMeetsByGroupId(groupId: number) {
         return this.database.execute({
             sql: `
@@ -1508,20 +1484,6 @@ export class SessionQueries {
         })
     }
 
-    createMeetAttendee(meetId: number, accountId: number) {
-        return this.database.execute({
-            sql: "INSERT OR IGNORE INTO MeetAttendee (meetId, accountId, rsvpStatus, attendanceStatus) VALUES (?, ?, 'pending', 'unknown')",
-            args: [meetId, accountId],
-        })
-    }
-
-    deleteMeetAttendee(meetId: number, accountId: number) {
-        return this.database.execute({
-            sql: 'DELETE FROM MeetAttendee WHERE meetId = ? AND accountId = ?',
-            args: [meetId, accountId],
-        })
-    }
-
     async replaceMeetAttendees(
         meetId: number,
         accountIds: Array<number>,
@@ -1664,73 +1626,6 @@ export class SessionQueries {
         const sql = `SELECT ${selectClause} FROM MeetAccountGame${whereClause}`
 
         return this.database.execute({ sql, args })
-    }
-
-    async createMeetAccountGame(accountId: number, meetId: number, gameId: number) {
-        const transaction = await this.database.transaction('write')
-
-        try {
-            // The games already played keep their place; a game played now goes after them (#379).
-            await transaction.execute(freezePlayOrder(meetId))
-            await transaction.execute({
-                sql: `
-                    INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus)
-                    VALUES (?, ?, 'played')
-                `,
-                args: [meetId, gameId],
-            })
-            await transaction.execute({
-                sql: `
-                    UPDATE MeetGame
-                    SET gameStatus = 'played'
-                    WHERE meetId = ? AND gameId = ?
-                `,
-                args: [meetId, gameId],
-            })
-            await transaction.execute(appendToPlayOrder(meetId, gameId))
-            const result = await transaction.execute({
-                sql: 'INSERT OR IGNORE INTO MeetAccountGame (accountId, meetId, gameId) VALUES (?, ?, ?)',
-                args: [accountId, meetId, gameId],
-            })
-
-            await transaction.commit()
-            return result
-        } catch (error) {
-            await transaction.rollback()
-            throw error
-        } finally {
-            transaction.close()
-        }
-    }
-
-    async deleteMeetAccountGame(accountId: number, meetId: number, gameId: number) {
-        const transaction = await this.database.transaction('write')
-
-        try {
-            const result = await transaction.execute({
-                sql: 'DELETE FROM MeetAccountGame WHERE accountId = ? AND meetId = ? AND gameId = ?',
-                args: [accountId, meetId, gameId],
-            })
-
-            await transaction.execute({
-                sql: `
-                    DELETE FROM MeetGame
-                    WHERE meetId = ? AND gameId = ?
-                      AND NOT EXISTS (
-                          SELECT 1 FROM MeetAccountGame
-                          WHERE meetId = ? AND gameId = ?
-                      )
-                `,
-                args: [meetId, gameId, meetId, gameId],
-            })
-            await transaction.commit()
-            return result
-        } catch (error) {
-            await transaction.rollback()
-            throw error
-        } finally {
-            transaction.close()
-        }
     }
 
     async getPlayedGameParticipantIds(
