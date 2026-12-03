@@ -599,7 +599,7 @@ export class MeetViewComponent {
     }
 
     /**
-     * A planned night whose evening is over and nothing is recorded: Upcoming lists it under
+     * A night whose evening is over and nobody finished, planned or started: Upcoming lists it under
      * "Waiting for results", so the page asks for results instead of answers. Starting it keeps its date.
      */
     get isAwaitingResults(): boolean {

@@ -248,8 +248,8 @@ export class GroupViewComponent {
         const groupId = this.groupData$()?.id
         if (!groupId) return []
 
-        // A night running now comes first, then the planned ones, soonest first. A planned night whose
-        // date has passed is waiting for results (Play › Upcoming), not the next one (#96).
+        // A night running now comes first, then the planned ones, soonest first. A planned or started night
+        // that is over is waiting for results (Play › Upcoming), not the next one (#96).
         const order = { live: 0, planned: 1 } as const
         return this.userMeets$()
             .map((meet) => ({ meet, state: upcomingState(meet) }))

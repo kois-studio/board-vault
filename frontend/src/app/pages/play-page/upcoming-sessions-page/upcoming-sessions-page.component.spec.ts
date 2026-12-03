@@ -53,18 +53,21 @@ describe('UpcomingSessionsPageComponent', () => {
     }
 
     it('splits sessions into waiting for results, live, and coming up', async () => {
+        const startedAnHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
         const { component, element } = await setup({
             meets: [
                 meet(1, 'scheduled', '2099-01-02T18:00:00Z'),
                 meet(2, 'scheduled', '2020-01-02T18:00:00Z'),
-                meet(3, 'active', '2026-01-02T18:00:00Z'),
+                meet(3, 'active', startedAnHourAgo),
                 meet(4, 'completed', '2020-01-01T18:00:00Z'),
                 meet(5, 'cancelled', '2099-01-01T18:00:00Z'),
+                // Started long ago and never finished: over, not live.
+                meet(6, 'active', '2026-01-02T18:00:00Z'),
             ],
         })
 
         expect(component.sections().map((section) => [section.state, section.sessions.map((session) => session.id)])).toEqual([
-            ['wrap-up', [2]],
+            ['wrap-up', [2, 6]],
             ['live', [3]],
             ['planned', [1]],
         ])

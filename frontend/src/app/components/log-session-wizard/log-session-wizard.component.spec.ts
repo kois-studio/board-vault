@@ -456,9 +456,15 @@ describe('LogSessionWizardComponent games step', () => {
         component.toggleAttendee(component.attendees()[0]?.user.id as number)
         expect(component.canProceedToNextStep()).toBe(true)
         const meets = TestBed.inject(DataService).userMeets as unknown as ReturnType<
-            typeof signal<Array<{ id: number; groupId: number; status: string }>>
+            typeof signal<Array<{ id: number; groupId: number; status: string; meetDate: string }>>
         >
-        meets.set([{ id: 5, groupId: group.id, status: 'active' }])
+        // Started three weeks ago and never finished: waiting for results, it does not stop tonight's night.
+        meets.set([{ id: 4, groupId: group.id, status: 'active', meetDate: new Date(Date.now() - 21 * 86_400_000).toISOString() }])
+        fixture.detectChanges()
+        expect(component.canProceedToNextStep()).toBe(true)
+        expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/sessions/4"]')).toBeNull()
+
+        meets.set([{ id: 5, groupId: group.id, status: 'active', meetDate: new Date(Date.now() - 60 * 60 * 1000).toISOString() }])
         fixture.detectChanges()
         expect(component.canProceedToNextStep()).toBe(false)
         expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/sessions/5"]')?.textContent).toContain('Open it')

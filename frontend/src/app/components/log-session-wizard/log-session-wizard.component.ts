@@ -29,6 +29,7 @@ import { isSaveOutcomeUnknown } from '../../core/utils/apiUnavailable'
 import { gameTitle } from '../../core/utils/gameTitle'
 import { canTakePart } from '../../core/utils/groupPeople'
 import { withShelf } from '../../core/utils/groupShelf'
+import { upcomingState } from '../../core/utils/sessionTiming'
 import { SubmissionKey } from '../../core/utils/submissionKey'
 import { ImageProfileComponent } from '../image-profile/image-profile.component'
 import { SkeletonPeopleGridComponent } from '../skeletons/skeleton-people-grid/skeleton-people-grid.component'
@@ -161,11 +162,15 @@ export class LogSessionWizardComponent {
         )
     })
     readonly dateChoice = signal(todayInputValue())
-    /** A night already under way in the chosen group: open it rather than starting a second one. */
+    /**
+     * A night under way in the chosen group: open it rather than starting a second one. One started long ago and
+     * never finished is waiting for results instead (Upcoming), and does not stop the group starting tonight's.
+     */
     readonly liveSession = computed(() => {
         const group = this.selectedGroup()
         return (
-            (this.dataService.userMeets?.() ?? []).find((session) => session.groupId === group?.id && session.status === 'active') ?? null
+            (this.dataService.userMeets?.() ?? []).find((session) => session.groupId === group?.id && upcomingState(session) === 'live') ??
+            null
         )
     })
 

@@ -1,21 +1,27 @@
 import type { MeetType } from '../../api/api.types'
 import { formatDateTime, relativeDays } from '../i18n/format'
 
-/** A planned night counts as over this long after it starts. */
+/** A planned night counts as over this long after it was to start. */
 const SESSION_LENGTH_MS = 12 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
+/**
+ * A started night stays live this long after its date: through a long night that runs late (#96), but not for
+ * weeks when nobody finished it.
+ */
+const LIVE_FOR_MS = DAY_MS
 
 /**
- * Where a scheduled or active session stands: `live` while it is running,
- * `planned` until it starts, and `wrap-up` once the night is over but nobody
- * has recorded what was played. Completed and cancelled sessions return null.
+ * Where a scheduled or active session stands: `planned` until it starts, `live` while it is running, and
+ * `wrap-up` once the night is over but nobody has finished it with what was played: a planned night 12 hours
+ * after its date, a started one a day after. Completed and cancelled sessions return null.
  */
 export type UpcomingState = 'live' | 'planned' | 'wrap-up'
 
 export function upcomingState(meet: Pick<MeetType, 'status' | 'meetDate'>, now = Date.now()): UpcomingState | null {
-    if (meet.status === 'active') return 'live'
-    if (meet.status !== 'scheduled') return null
-    return new Date(meet.meetDate).getTime() + SESSION_LENGTH_MS < now ? 'wrap-up' : 'planned'
+    if (meet.status !== 'scheduled' && meet.status !== 'active') return null
+    const live = meet.status === 'active'
+    if (new Date(meet.meetDate).getTime() + (live ? LIVE_FOR_MS : SESSION_LENGTH_MS) < now) return 'wrap-up'
+    return live ? 'live' : 'planned'
 }
 
 export type SessionDateParts = { month: string; day: string; weekday: string; time: string; year: string }

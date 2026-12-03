@@ -57,11 +57,20 @@ describe('PlayPageComponent', () => {
     })
 
     it('calls a game night in progress happening now, not next', async () => {
-        const element = await setup(false, [{ id: 4, groupId: 7, status: 'active', meetDate: '2026-01-01T18:00:00Z', timezone: 'UTC' }])
+        const startedAnHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+        const element = await setup(false, [{ id: 4, groupId: 7, status: 'active', meetDate: startedAnHourAgo, timezone: 'UTC' }])
         const upcoming = element.querySelector('app-card-section')?.textContent ?? ''
 
         expect(upcoming).toContain('Happening now: Friday crew')
         expect(upcoming).not.toContain('Next:')
+    })
+
+    it('counts a night started long ago and never finished as waiting for results, not happening now', async () => {
+        const element = await setup(false, [{ id: 4, groupId: 7, status: 'active', meetDate: '2026-01-01T18:00:00Z', timezone: 'UTC' }])
+        const upcoming = element.querySelector('app-card-section')?.textContent ?? ''
+
+        expect(upcoming).toContain('1 session waiting for results')
+        expect(upcoming).not.toContain('Happening now')
     })
 
     it('flags planned sessions whose night has passed', async () => {

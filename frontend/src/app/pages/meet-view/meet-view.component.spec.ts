@@ -719,8 +719,14 @@ describe('MeetViewComponent participant safeguards', () => {
         const meetData = component.meetData
         if (!meetData) throw new Error('missing meet')
 
+        // Started an hour ago: still going on.
+        meetData.meetDate = new Date(Date.now() - 60 * 60 * 1000).toISOString()
         expect(component.canAddToCalendar).toBe(true)
         expect(component.googleCalendarLink).toContain('Game+night')
+        // Started months ago and never finished: over, waiting for results.
+        meetData.meetDate = '2026-09-04T19:00:00.000Z'
+        expect(component.isAwaitingResults).toBe(true)
+        expect(component.canAddToCalendar).toBe(false)
         meetData.status = 'completed'
         expect(component.canAddToCalendar).toBe(false)
     })
@@ -850,6 +856,13 @@ describe('MeetViewComponent rendered lifecycle actions', () => {
         statusResponse.complete()
         await fixture.whenStable()
         expect(button('Finish game night')?.disabled).toBe(false)
+        expect(button('Cancel game night')?.disabled).toBe(false)
+        expect(button('Record results')).toBeUndefined()
+        // Started on its old date, it is still over: never "Live now", and no answers or calendar.
+        expect(element.textContent).toContain('Waiting for results')
+        expect(element.textContent).not.toContain('Live now')
+        expect(element.textContent).not.toContain('Can you make it?')
+        expect(element.textContent).not.toContain('Add to calendar')
         vi.useRealTimers()
     })
 

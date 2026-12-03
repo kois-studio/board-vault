@@ -143,10 +143,11 @@ describe('DashboardPageComponent (Home)', () => {
             expect(later).toEqual(['/sessions/3', '/sessions/4'])
         })
 
-        it('leads with a night in progress, however long ago it started, and drops planned nights long over', async () => {
+        it('leads with a night in progress, even many hours after it started, and drops nights long over', async () => {
             const fixture = await renderHome({
                 ...oneGroup,
-                userMeets: signal([meet(7, 10, -2, 'active'), meet(8, 10, -2), meet(9, 10, 3)]),
+                // A night still on 20 hours after its date (#96); one started three weeks ago and never finished, waiting for results.
+                userMeets: signal([meet(7, 10, -20 / 24, 'active'), meet(6, 10, -21, 'active'), meet(8, 10, -2), meet(9, 10, 3)]),
             })
 
             expect(fixture.componentInstance.upcomingSessions().map((item) => item.id)).toEqual([7, 9])
