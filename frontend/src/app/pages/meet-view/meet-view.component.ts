@@ -138,6 +138,13 @@ export class MeetViewComponent {
     public ownershipSaved: Record<number, boolean> = {}
     public recordingError = false
     public resultPlay: number | null = null
+    public roundOutcome: SessionRecording['games'][number]['outcome']
+    readonly outcomeLabels = {
+        team_win: $localize`:Shared result for a cooperative game:We won together`,
+        team_loss: $localize`:Shared result for a cooperative game:We lost together`,
+        unscored: $localize`:The group intentionally skipped scoring:No score kept`,
+    }
+    readonly outcomes = ['team_win', 'team_loss', 'unscored'] as const
     public roundResultDraft: Record<number, { isWinner: boolean; score: number | null }> = {}
     public savingRound = false
     public gameReviews: Record<GameType['id'], Record<UserType['id'], number>> = {}
@@ -358,7 +365,7 @@ export class MeetViewComponent {
         return Boolean(this.meetData?.attendees.length && this.meetData.participants?.length)
     }
     get requiresRecordingEditor(): boolean {
-        return this.hasRepeatedPlays || this.hasMixedPlayers
+        return this.hasRepeatedPlays || this.hasMixedPlayers || !!this.recording?.games.some((play) => play.outcome)
     }
     playsOf(gameId: number) {
         return (this.recording?.games ?? []).map((play, position) => ({ ...play, position })).filter((play) => play.gameId === gameId)
@@ -376,6 +383,7 @@ export class MeetViewComponent {
         )
     }
     beginRoundResults(position: number): void {
+        this.roundOutcome = this.recording?.games[position]?.outcome
         this.resultPlay = position
         this.roundResultDraft = Object.fromEntries(
             this.roundPlayers(position).map((person, index) => [
@@ -386,11 +394,15 @@ export class MeetViewComponent {
     }
     async saveRoundResults(): Promise<void> {
         if (this.resultPlay === null || !this.recording || !this.meetData || this.savingRound) return
-        const results = this.roundPlayers(this.resultPlay).map((person, index) => ({
-            ...(person.personId === null ? { accountId: person.accountId as number } : { groupPersonId: person.personId }),
-            isWinner: this.roundResultDraft[index]?.isWinner ?? false,
-            score: this.roundResultDraft[index]?.score ?? null,
-        }))
+        const results = this.roundOutcome
+            ? []
+            : this.roundPlayers(this.resultPlay)
+                  .map((person, index) => ({
+                      ...(person.personId === null ? { accountId: person.accountId as number } : { groupPersonId: person.personId }),
+                      isWinner: this.roundResultDraft[index]?.isWinner ?? false,
+                      score: this.roundResultDraft[index]?.score ?? null,
+                  }))
+                  .filter((result) => result.isWinner || result.score !== null)
         if (results.some((result) => result.score !== null && (!Number.isInteger(result.score) || Math.abs(result.score) > 1000000))) {
             this.toastService.error(
                 $localize`:Toast when a score on a game night is not a whole number or is too big:Scores must be whole numbers between −1000000 and 1000000.`,
@@ -400,7 +412,11 @@ export class MeetViewComponent {
         this.savingRound = true
         try {
             this.recording = await firstValueFrom(
-                this.api.savePlayResults(this.meetData.id, this.resultPlay, { revision: this.recording.revision, results }),
+                this.api.savePlayResults(this.meetData.id, this.resultPlay, {
+                    revision: this.recording.revision,
+                    results,
+                    outcome: this.roundOutcome,
+                }),
             )
             this.resultPlay = null
             this.dataService.refreshUserHistory()
@@ -564,7 +580,13 @@ export class MeetViewComponent {
     }
     /** Played games with no winner or score yet, for the link in the "Saved" message. */
     get gamesWithoutResults(): number {
-        return this.playedGameDetails.filter((game) => this.winnersOf(game.id).length === 0 && this.scoresOf(game.id).length === 0).length
+        return this.playedGameDetails.filter((game) => {
+            const plays = this.playsOf(game.id)
+            if (plays.length && (this.meetData?.status === 'completed' || this.requiresRecordingEditor)) {
+                return plays.some((play) => !play.outcome && !play.results?.some((result) => result.isWinner || result.score != null))
+            }
+            return this.winnersOf(game.id).length === 0 && this.scoresOf(game.id).length === 0
+        }).length
     }
 
     get myUnratedGames() {
@@ -680,7 +702,9 @@ export class MeetViewComponent {
             ...(upcoming || this.plannedGames.length > 0
                 ? [{ label: $localize`:Count on a game night's page, games on the shortlist:Shortlisted`, value: this.plannedGames.length }]
                 : []),
-            { label: $localize`:Count on a game night's page, games played:Played`, value: this.playedGamesCount },
+            ...(this.meetData?.status === 'scheduled' && !this.playedGamesCount
+                ? []
+                : [{ label: $localize`:Count on a game night's page, games played:Played`, value: this.playedGamesCount }]),
             ...(this.skippedGamesCount > 0
                 ? [{ label: $localize`:Count on a game night's page, shortlisted games not played:Skipped`, value: this.skippedGamesCount }]
                 : []),

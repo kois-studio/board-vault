@@ -28,7 +28,7 @@ describe('MyGamesPageComponent private collection boundary', () => {
     it('turns an empty collection into clear next actions', async () => {
         const { fixture } = await setup()
 
-        expect(fixture.nativeElement.textContent).toContain('Only you see this list')
+        expect(fixture.nativeElement.textContent).toContain('Your groups see the games you own')
         expect(fixture.nativeElement.textContent).toContain('Add your first game')
         expect(fixture.nativeElement.textContent).toContain('Go to groups')
     })

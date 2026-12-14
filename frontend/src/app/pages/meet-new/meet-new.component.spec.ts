@@ -83,6 +83,14 @@ describe('MeetNewComponent social handoff', () => {
         return { fixture, component: fixture.componentInstance, api, dataService }
     }
 
+    it('labels shortcuts with the actual dates and avoids repeating today', async () => {
+        vi.setSystemTime(new Date(2026, 11, 18, 10))
+        const { component } = await setup()
+        const dates = component.quickDates()
+        expect(dates.map((item) => item.value)).toEqual(['2026-12-18', '2026-12-19', '2026-12-25'])
+        expect(dates[2]?.label).toContain('25')
+    })
+
     it('starts with the way back to the group, above the heading', async () => {
         const { fixture } = await setup()
 

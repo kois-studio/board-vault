@@ -340,7 +340,11 @@ export class Api {
     savePlayResults(
         sessionId: number,
         position: number,
-        body: { revision: number; results: NonNullable<CreatePlaySessionRequest['games'][number]['results']> },
+        body: {
+            revision: number
+            outcome?: CreatePlaySessionRequest['games'][number]['outcome']
+            results: NonNullable<CreatePlaySessionRequest['games'][number]['results']>
+        },
     ) {
         return this.http
             .put<unknown>(`${this.url}/sessions/${sessionId}/plays/${position}/results`, body)
@@ -882,6 +886,7 @@ export class Api {
         groupId: number
         attendeeIds: Array<number>
         availableMinutes?: number
+        preferLonger?: boolean
         decisionLens?: 'balanced' | 'fresh' | 'favorite'
     }) {
         return this.http
@@ -894,6 +899,7 @@ export class Api {
         groupId: number
         groupPersonIds: Array<number>
         availableMinutes?: number
+        preferLonger?: boolean
         decisionLens?: 'balanced' | 'fresh' | 'favorite'
     }) {
         return this.http

@@ -38,6 +38,19 @@ import type { GameCompleteDto } from '../../../common/types/game.type.js'
 import type { AccountMeetDto } from '../../../common/types/meet.type.js'
 import type { AvatarDto, UserPublicDto } from '../../../common/types/user.type.js'
 
+// A game with no duration can be worth considering, but must never displace a
+// known fit from the ten returned suggestions when the group has a time limit.
+function rankGames(minutes?: number) {
+    return (a: RecommendationDto, b: RecommendationDto) => {
+        if (minutes !== undefined) {
+            const knownFirst = Number(b.gameData.gameAvgDuration > 0) - Number(a.gameData.gameAvgDuration > 0)
+
+            if (knownFirst) return knownFirst
+        }
+        return b.score - a.score || a.gameData.id - b.gameData.id
+    }
+}
+
 @Injectable()
 export class PlayService {
     constructor(
@@ -99,11 +112,12 @@ export class PlayService {
                     row,
                     body.attendeeIds.length,
                     body.availableMinutes,
+                    body.preferLonger,
                     feedbackByGame.get(Number(row[0])),
                     decisionLens,
                 ),
             )
-            .sort((a, b) => b.score - a.score || a.gameData.id - b.gameData.id)
+            .sort(rankGames(body.availableMinutes))
             .slice(0, 10)
 
         const noResultReasonCode = recommendations.length === 0 ? await this._getNoResultReason(body) : null
@@ -179,13 +193,14 @@ export class PlayService {
                     row,
                     body.groupPersonIds.length,
                     body.availableMinutes,
+                    body.preferLonger,
                     feedbackByGame.get(Number(row[0])),
                     decisionLens,
                     Number(row[10] ?? 0),
                     selectedPersonNames,
                 ),
             )
-            .sort((a, b) => b.score - a.score || a.gameData.id - b.gameData.id)
+            .sort(rankGames(body.availableMinutes))
             .slice(0, 10)
 
         return {
@@ -281,6 +296,7 @@ export class PlayService {
         row: { [key: number]: unknown },
         attendeeCount: number,
         availableMinutes?: number,
+        preferLonger = false,
         feedback: { interestedCount: number; notForUsCount: number } = { interestedCount: 0, notForUsCount: 0 },
         decisionLens: RecommendationDecisionLens = 'balanced',
         participantPreferenceScore = 0,
@@ -294,7 +310,7 @@ export class PlayService {
         const averageReview = row[8] === null || row[8] === undefined ? null : Number(row[8])
         const lastPlayedAt = row[9] === null || row[9] === undefined ? null : toIsoDate(String(row[9]))
         const durationScore =
-            availableMinutes !== undefined && gameAvgDuration > 0
+            preferLonger && availableMinutes !== undefined && gameAvgDuration > 0
                 ? Math.round(20 * Math.max(0, 1 - Math.abs(availableMinutes - gameAvgDuration) / availableMinutes))
                 : 0
         const feedbackScore = Math.min(12, feedback.interestedCount * 4) - Math.min(12, feedback.notForUsCount * 6)

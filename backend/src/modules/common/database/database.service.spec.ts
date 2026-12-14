@@ -1064,6 +1064,8 @@ describe('DatabaseService logging', () => {
             sql: expect.stringContaining('INNER JOIN GroupMembership'),
             args: [7],
         })
+        expect(execute.mock.calls[0]![0].sql).toContain('PARTITION BY gameId, accountId ORDER BY createdAt DESC, id DESC')
+        expect(execute.mock.calls[0]![0].sql).toContain('WHERE rf.position = 1')
         expect(execute.mock.calls[0]![0].sql).toContain('a.username')
         expect(execute.mock.calls[0]![0].sql).not.toContain('a.email')
     })

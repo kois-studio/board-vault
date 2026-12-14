@@ -272,7 +272,15 @@ of a game played more than once stays under the game, which takes the place
 of its first play. Group and lifecycle state are preserved; roles and identities
 are validated server-side. A stale recording receives 409. Individual results
 are saved with `PUT /sessions/:sessionId/plays/:position/results`, also with a
-revision, by any group member. Legacy per-game editors refuse repeated games.
+revision, by any group member. Send an empty `results` array with an optional
+`outcome` of `team_win`, `team_loss` or `unscored` for a shared outcome. Omitting
+the outcome with an empty array clears the result. A nonempty array and
+a shared outcome together return 400. Legacy per-game results editors refuse
+repeated games and plays with an explicit shared outcome.
+Both recommendation endpoints accept an optional boolean `preferLonger`.
+It defaults to false. With a time limit and this flag enabled, a known
+duration closer to the limit earns up to 20 extra points.
+
 `POST /sessions/live` creates an active spontaneous night with server time.
 `PUT|DELETE /sessions/:sessionId/games/:gameId/not-owned` says a game played on
 a finished night is nobody's in the group, or takes that back (#382). Players

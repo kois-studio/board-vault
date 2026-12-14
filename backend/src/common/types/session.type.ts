@@ -14,6 +14,7 @@ import {
     Max,
     MaxLength,
     Min,
+    ValidateIf,
     ValidateNested,
 } from 'class-validator'
 
@@ -49,6 +50,15 @@ export class GameResultBody {
 }
 
 export class PlaySessionGameBody {
+    @ApiProperty({
+        required: false,
+        enum: ['team_win', 'team_loss', 'unscored'],
+        description: 'Shared outcome instead of individual results. Omit for individual or missing results.',
+    })
+    @ValidateIf((_, value) => value !== undefined)
+    @IsIn(['team_win', 'team_loss', 'unscored'])
+    outcome?: 'team_win' | 'team_loss' | 'unscored'
+
     @ApiProperty({ type: [GameResultBody], required: false })
     @IsOptional()
     @IsArray()
@@ -465,6 +475,15 @@ export class LiveSessionCreatedDto {
 }
 
 export class UpdatePlayResultsBody extends UpdateGameResultsBody {
+    @ApiProperty({
+        required: false,
+        enum: ['team_win', 'team_loss', 'unscored'],
+        description: 'Shared outcome instead of individual results. Omit for individual or missing results.',
+    })
+    @ValidateIf((_, value) => value !== undefined)
+    @IsIn(['team_win', 'team_loss', 'unscored'])
+    outcome?: 'team_win' | 'team_loss' | 'unscored'
+
     @ApiProperty()
     @IsInt()
     @Min(0)

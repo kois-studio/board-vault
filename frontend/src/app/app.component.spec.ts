@@ -23,10 +23,12 @@ describe('AppComponent', () => {
     it('publishes indexable metadata and a canonical URL on a public page', () => {
         TestBed.createComponent(AppComponent)
 
-        expect(document.title).toBe('Board Vault — Game night, remembered')
+        expect(document.title).toBe('Board Vault — Choose a board game for game night')
         expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow')
-        expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe('Board Vault — Game night, remembered')
-        expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain('/icons/icon-512.png')
+        expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+            'Board Vault — Choose a board game for game night',
+        )
+        expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain('/images/game-night-en.png')
         expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain(window.location.origin)
     })
 

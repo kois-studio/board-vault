@@ -96,6 +96,45 @@ describe('recording a past session with group people (e2e)', () => {
         return { groupId, personIds }
     }
 
+    it('records shared outcomes without awarding personal wins and rejects contradictory results', async () => {
+        const { groupId, personIds } = await createGroupWithPeople()
+        const game = { gameId: 12, participantPersonIds: personIds }
+        const body = {
+            groupId,
+            sessionDate: '2026-10-03T12:00:00.000Z',
+            timezone: 'Europe/Madrid',
+            groupPersonIds: personIds,
+            games: [game, { ...game, outcome: 'team_loss' }, { ...game, outcome: 'unscored' }],
+        }
+        const created = await request(app.getHttpServer()).post('/sessions').set(withAuth).send(body).expect(201)
+        const path = `/sessions/${created.body.sessionId}`
+        const { revision } = (
+            await request(app.getHttpServer())
+                .get(path + '/recording')
+                .set(withAuth)
+                .expect(200)
+        ).body
+        const update = () =>
+            request(app.getHttpServer())
+                .put(path + '/plays/0/results')
+                .set(withAuth)
+
+        await update().send({ revision, outcome: 'unknown', results: [] }).expect(400)
+        await update()
+            .send({ revision, outcome: 'team_win', results: [{ groupPersonId: personIds[0], isWinner: true }] })
+            .expect(400)
+        const saved = await update().send({ revision, outcome: 'team_win', results: [] }).expect(200)
+
+        expect(saved.body.games).toEqual([{ ...game, outcome: 'team_win', results: [] }, ...body.games.slice(1)])
+        const insights = await request(app.getHttpServer()).get(`/groups/${groupId}/insights`).set(withAuth).expect(200)
+
+        expect(insights.body.standings).toHaveLength(2)
+        for (const player of insights.body.standings) expect(player).toMatchObject({ gamesPlayed: 3, wins: 0 })
+        const cleared = await update().send({ revision: saved.body.revision, results: [] }).expect(200)
+
+        expect(cleared.body.games[0]).not.toHaveProperty('outcome')
+    })
+
     it('keeps separate plays, scores and winners for an unowned catalogue game, corrects atomically and refuses stale writes', async () => {
         const { groupId, personIds } = await createGroupWithPeople()
         const first = personIds[0] as number

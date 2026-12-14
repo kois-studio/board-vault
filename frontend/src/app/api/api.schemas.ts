@@ -982,6 +982,7 @@ export const sessionRecordingSchema = z.object({
             gameId: z.number(),
             participantIds: z.optional(z.array(z.number())),
             participantPersonIds: z.optional(z.array(z.number())),
+            outcome: z.optional(z.enum(['team_win', 'team_loss', 'unscored'])),
             results: z.optional(
                 z.array(
                     z.object({

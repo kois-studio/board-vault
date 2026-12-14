@@ -19,7 +19,7 @@ const STATUS: Record<MeetType['status'], { label: string; description: string; d
     },
     completed: {
         label: $localize`:Tag on a game night that has ended and is recorded:Completed`,
-        description: $localize`:On the page of a recorded game night, under its title:Part of the group’s history. You can still record who won each game.`,
+        description: $localize`:On the page of a recorded game night, under its title:Saved in group history. You can still add or edit results for each play.`,
         date: 'bg-bv-surface-2 text-bv-text',
         pill: 'bg-bv-surface-2 text-bv-text-muted',
     },

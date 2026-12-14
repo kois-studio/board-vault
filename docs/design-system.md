@@ -410,7 +410,7 @@ no strokes or effects.
 | `public/images/logo.svg` | The mark as a file, fixed plum, for anything outside the app. |
 | `public/favicon.svg` | Browser tab: plum on light, `#E58AD0` on dark (`prefers-color-scheme`). |
 | `public/favicon.ico` | Older browsers: 16, 32, and 48 px, plum mark on a lilac square. |
-| `public/icons/icon-192.png`, `icon-512.png` | Web manifest icons, plum mark on lilac; `icon-512.png` is also the link-preview image. |
+| `public/icons/icon-192.png`, `icon-512.png` | Web manifest icons, plum mark on lilac; `icon-512.png` is the large app icon. Link previews use localized wide cards in `public/images/game-night-*.png`. Regenerate from `frontend/` with `node scripts/render-share-cards.mjs`. |
 | `public/icons/icon-maskable-512.png` | Android adaptive icon: full-bleed plum with the white mark at 60%, inside the safe zone. |
 | `public/icons/apple-touch-icon.png` | iOS home screen (180 px, square; iOS rounds it). |
 
@@ -448,7 +448,7 @@ no strokes or effects.
   appears: flat covers in the Board Vault style, never publisher box art.
   Each cover is an SVG shown with `<img>`, which cannot load web fonts, so
   its title text carries a subset of Nunito (OFL) embedded as `@font-face`
-  (or is converted to outlines). Under the hero, every cover drifts past in
+  (or is converted to outlines). The hero shows who can bring a game for four or six players. Both How it works links focus this example. Under the hero, every cover drifts past in
   a slow loop (the list rendered twice, moved by half its width); with
   reduced motion the row stands still. The samples further down use eight
   of the games, mixed, so the page doesn't read as the cover set in order.

@@ -6,6 +6,7 @@ import { filter } from 'rxjs'
 import { EditionChoiceDialogComponent } from './components/edition-choice-dialog/edition-choice-dialog.component'
 import { ToastComponent } from './components/toast/toast.component'
 import { InPageLinkDirective } from './components/ui/in-page-link/in-page-link.directive'
+import { pageLocale } from './core/i18n/format'
 import { OFFERED_LOCALES, SOURCE_LOCALE } from './core/i18n/locales'
 import { AccountPendingService } from './core/services/account-pending.service'
 import { ThemeService } from './core/services/theme.service'
@@ -70,8 +71,10 @@ export class AppComponent {
         this.meta.updateTag({ property: 'og:description', content: metadata.description })
         this.meta.updateTag({ property: 'og:url', content: canonicalUrl })
         this.meta.updateTag({ property: 'og:type', content: 'website' })
-        this.meta.updateTag({ property: 'og:image', content: `${this.getPublicSiteOrigin()}/icons/icon-512.png` })
-        this.meta.updateTag({ name: 'twitter:card', content: 'summary' })
+        const shareImage = `${this.getPublicSiteOrigin()}/images/game-night-${pageLocale()}.png`
+        this.meta.updateTag({ property: 'og:image', content: shareImage })
+        this.meta.updateTag({ name: 'twitter:image', content: shareImage })
+        this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' })
         this.meta.updateTag({ name: 'twitter:title', content: metadata.title })
         this.meta.updateTag({ name: 'twitter:description', content: metadata.description })
 
@@ -133,8 +136,8 @@ export class AppComponent {
             : [
                   {
                       match: /^\/$/,
-                      title: $localize`:Browser tab title of the landing page:Board Vault — Game night, remembered`,
-                      description: $localize`:Search and link preview description of the landing page:A private workspace for recurring board-game groups to decide, play, and remember together.`,
+                      title: $localize`:Browser tab title of the landing page:Board Vault — Choose a board game for game night`,
+                      description: $localize`:Search and link preview description of the landing page:Find games your group owns, vote on what to play and decide who brings each game.`,
                   },
                   {
                       match: /^\/login$/,

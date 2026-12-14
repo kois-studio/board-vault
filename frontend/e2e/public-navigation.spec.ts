@@ -17,7 +17,7 @@ test.describe('public navigation', () => {
         await page.goto('/')
 
         await expect(page).toHaveTitle(/Board Vault/i)
-        await expect(page.getByRole('heading', { level: 1, name: /Every game you own, on one tidy shelf/i })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name: /What can we play tonight/i })).toBeVisible()
         for (const step of [
             'Add a game in seconds',
             'Find the right game fast',
@@ -41,17 +41,23 @@ test.describe('public navigation', () => {
             await page.setViewportSize({ width, height: 900 })
             await page.goto('/')
 
-            await expect(page.getByRole('heading', { level: 1, name: /Every game you own/i })).toBeVisible()
+            await expect(page.getByRole('heading', { level: 1, name: /What can we play tonight/i })).toBeVisible()
             await expect(page.getByRole('link', { name: 'Create your free account' }).first()).toHaveAttribute('href', '/register')
             // The landing reads as the product; the invitation detail lives on the registration page.
-            await expect(page.getByText(/beta|invit/i)).toHaveCount(0)
+            await expect(page.getByText(/beta|invite-only/i)).toHaveCount(0)
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         }
 
-        // "See how it works" stays on the landing page and moves to the features.
+        // "See how it works" stays on the landing page and moves to the player demo.
         await page.getByRole('link', { name: 'See how it works' }).click()
-        await expect(page).toHaveURL(/\/#features$/)
-        await expect(page.locator('#features')).toBeInViewport()
+        await expect(page).toHaveURL(/\/#how-it-works$/)
+        const demo = page.locator('#how-it-works')
+        await expect(demo).toBeInViewport()
+        await expect(demo).toBeFocused()
+        await expect(demo).toContainText('Carcassonne')
+        await demo.getByRole('button', { name: '6 players' }).click()
+        await expect(demo).toContainText('Codenames')
+        await expect(demo).toContainText('Ana can bring it')
     })
 
     test('filters the example shelf and shows only our own artwork', async ({ page }) => {
@@ -85,7 +91,7 @@ test.describe('public navigation', () => {
         await page.goto('/dashboard')
 
         await expect(page).toHaveURL(/\/$/)
-        await expect(page.getByRole('heading', { level: 1, name: /Every game you own/i })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name: /What can we play tonight/i })).toBeVisible()
     })
 
     test('keeps the keyboard skip link on the current page', async ({ page }) => {
@@ -101,7 +107,7 @@ test.describe('public navigation', () => {
 
         await expect(page).toHaveURL(/\/privacy#main-content$/)
         await expect(page.locator('#main-content')).toBeFocused()
-        await expect(page.getByRole('heading', { name: /Every game you own/i })).toHaveCount(0)
+        await expect(page.getByRole('heading', { name: /What can we play tonight/i })).toHaveCount(0)
     })
 
     test('shows a not-found page for an unknown route', async ({ page }) => {
@@ -115,7 +121,7 @@ test.describe('public navigation', () => {
 
         await page.getByRole('main').getByRole('link', { name: 'Go back home' }).click()
         await expect(page).toHaveURL(/\/$/)
-        await expect(page.getByRole('heading', { level: 1, name: /Every game you own/i })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name: /What can we play tonight/i })).toBeVisible()
     })
 
     test('keeps the focused pages out of the not-found page', async ({ page }) => {
@@ -124,7 +130,7 @@ test.describe('public navigation', () => {
 
         // Its guard ran, so the route matched: signed out, it sends the visitor to the landing page.
         await expect(page).toHaveURL(/\/$/)
-        await expect(page.getByRole('heading', { level: 1, name: /Every game you own/i })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name: /What can we play tonight/i })).toBeVisible()
         await expect(page.getByRole('heading', { name: /page not found|404/i })).toHaveCount(0)
     })
 

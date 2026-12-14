@@ -110,7 +110,7 @@
                                 </aside>
                             }
                         } @else if (!isLive() && !editingId && selectedGroup()) {
-                            <p class="text-sm text-bv-text-muted" i18n="Hint on the form that records a game night; the button switches to starting one now">Playing right now, with people coming and going? <button type="button" class="font-semibold text-bv-primary hover:underline" (click)="switchToLive()">Start the night live</button> and add people and games as they come.</p>
+                            <button appButton variant="secondary" type="button" (click)="switchToLive()" i18n="Switch from recording yesterday to playing now">Start the night live</button>
                         }
                         @if (!isLive() && sameDaySessions().length > 0) {
                             <aside class="flex gap-3 rounded-lg border border-bv-warning/30 bg-bv-warning/10 p-3" i18n-aria-label="Accessible name of the notice that the group already has a game night on the chosen day" aria-label="Sessions already on this day">
@@ -196,6 +196,9 @@
                             <span class="text-sm text-bv-text-muted" aria-live="polite" i18n="Next to the search in the games step: how many games are chosen">{getSelectedGames().length, plural, one {{{ getSelectedGames().length }} chosen} other {{{ getSelectedGames().length }} chosen}}</span>
                         </div>
 
+                    @if (games().length > 0) {
+                        <p class="text-sm text-bv-text-muted" i18n="Search the whole catalogue when logging a session">Borrowed a game? Type at least two letters to search the catalogue.</p>
+                    }
                     @if (games().length === 0) {
                         <p class="rounded-lg border border-dashed border-bv-border p-6 text-center text-sm text-bv-text-muted" i18n="Games step when nobody who came owns a game">Nobody who came has games in Board Vault yet. Search for what you played; you don’t need to own it.</p>
                     } @else {

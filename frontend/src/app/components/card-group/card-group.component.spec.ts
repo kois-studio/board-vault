@@ -101,7 +101,8 @@ describe('CardGroupComponent (Home)', () => {
         fixture.detectChanges()
 
         const nudge = element().querySelector('a[href="/groups/7/edit"]')
-        expect(nudge?.textContent).toContain('Invite your people')
+        expect(element().querySelector('a[href="/groups/7#people"]')?.textContent).toContain('Add by name')
+        expect(nudge?.textContent).toContain('Invite by username')
         expect(nudge?.textContent).toContain('1 invitation pending')
     })
 

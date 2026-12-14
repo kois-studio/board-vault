@@ -5,6 +5,8 @@
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+import { landingMessages } from './landing-messages.mjs'
+
 const frontend = resolve(import.meta.dirname, '..')
 const browser = join(frontend, 'dist/frontend/browser')
 const publicDir = join(frontend, 'public')
@@ -26,6 +28,15 @@ for (const name of readdirSync(publicDir)) {
 
 const manifest = JSON.parse(readFileSync(join(publicDir, 'manifest.webmanifest'), 'utf8'))
 for (const locale of locales) {
+    const index = join(browser, locale, 'index.html')
+    const translate = landingMessages(locale)
+    const escape = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+    const html = readFileSync(index, 'utf8')
+        .replace(/<title>([^<]+)<\/title>/, (_, text) => `<title>${escape(translate(text))}</title>`)
+        .replace(/(<meta (?:name|property)="(?:og:|twitter:)?(?:title|description)" content=")([^"]+)"/g,
+            (_, tag, text) => `${tag}${escape(translate(text))}"`)
+        .replaceAll('/images/game-night-en.png', `/images/game-night-${locale}.png`)
+    writeFileSync(index, html)
     const localized = { ...manifest, lang: locale, description: manifests[locale].description }
     writeFileSync(join(browser, locale, 'manifest.webmanifest'), `${JSON.stringify(localized, null, 4)}\n`)
 }

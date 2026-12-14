@@ -633,7 +633,7 @@ export class SessionQueries {
 
         try {
             const statusGuard = await transaction.execute({
-                sql: 'UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND NOT EXISTS (SELECT 1 FROM MeetPlay WHERE meetId = Meet.id GROUP BY gameId HAVING COUNT(*) > 1)',
+                sql: "UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND NOT EXISTS (SELECT 1 FROM MeetPlay WHERE meetId = Meet.id GROUP BY gameId HAVING COUNT(*) > 1 OR COUNT(json_extract(details, '$.outcome')) > 0)",
                 args: [meetId, expectedStatus],
             })
 
@@ -761,7 +761,7 @@ export class SessionQueries {
 
         try {
             const statusGuard = await transaction.execute({
-                sql: 'UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND NOT EXISTS (SELECT 1 FROM MeetPlay WHERE meetId = Meet.id GROUP BY gameId HAVING COUNT(*) > 1)',
+                sql: "UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND NOT EXISTS (SELECT 1 FROM MeetPlay WHERE meetId = Meet.id GROUP BY gameId HAVING COUNT(*) > 1 OR COUNT(json_extract(details, '$.outcome')) > 0)",
                 args: [meetId, expectedStatus],
             })
 

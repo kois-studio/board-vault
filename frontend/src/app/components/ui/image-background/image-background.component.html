@@ -14,7 +14,7 @@
             decoding="async"
             (error)="handleImageError()"
         />
-    } @else if (src()) {
+    } @else if (src() && !title()) {
         <span class="px-2 text-center text-xs text-bv-text-muted" i18n="Shown in place of a game's picture that does not load">Artwork unavailable</span>
     } @else if (title()) {
         <!-- No artwork yet (#387): the title on a colour of the theme, so a game without a picture still looks deliberate. -->

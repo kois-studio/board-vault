@@ -11,6 +11,7 @@ import { PlayersPipe } from '../../core/pipes/count.pipe'
 import { AuthDialogLinkDirective } from '../auth/clerk-dialog/auth-dialog-link.directive'
 import {
     EXAMPLE_COVERS,
+    EXAMPLE_GAMES,
     EXAMPLE_GROUP,
     EXAMPLE_GROUP_SHELF,
     EXAMPLE_NIGHT,
@@ -45,6 +46,13 @@ export class LandingComponent {
         ...game,
         transform: `rotate(${COVER_TILT[index % COVER_TILT.length]}deg)${index % 2 ? ' translateY(14px)' : ''}`,
     }))
+
+    public readonly partySize = signal(4)
+    public readonly samplePick = computed(() =>
+        this.partySize() <= EXAMPLE_GAMES.carcassonne.maxPlayers
+            ? { game: EXAMPLE_GAMES.carcassonne, owner: 'Mia' }
+            : { game: EXAMPLE_GAMES.codenames, owner: 'Ana' },
+    )
 
     public readonly group = EXAMPLE_GROUP
     public readonly search = EXAMPLE_SEARCH
@@ -99,7 +107,7 @@ export class LandingComponent {
         },
         {
             q: $localize`:Question on the landing page:Can friends without an account join in?`,
-            a: $localize`:Answer on the landing page to Can friends without an account join in?:Yes. Add the people who come but never sign up, and keep their games and wins in the group’s history.`,
+            a: $localize`:Answer on the landing page to Can friends without an account join in?:Group owners can add friends by name and record their games and wins. Friends need an account and an invitation to vote.`,
         },
         {
             q: $localize`:Question on the landing page:Is it open source?`,

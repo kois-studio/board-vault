@@ -85,7 +85,7 @@ describe('ProposeGamePageComponent', () => {
         fixture.detectChanges()
 
         const text = fixture.nativeElement.textContent as string
-        expect(text).toContain('let you know when it’s in Board Vault')
+        expect(text).toContain('We’ll notify you after review.')
         expect(text).toContain(sentence)
     })
 
@@ -96,7 +96,7 @@ describe('ProposeGamePageComponent', () => {
         fixture.detectChanges()
 
         const text = fixture.nativeElement.textContent as string
-        expect(text).toContain('let you know when it’s ready')
+        expect(text).toContain('We’ll notify you after review.')
         expect(text).not.toContain('shelf')
         expect(text).not.toContain('wishlist')
     })

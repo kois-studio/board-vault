@@ -117,7 +117,7 @@
                                                 <ng-container i18n="Label of the next game night on the group page">Next game night</ng-container>
                                             }
                                         </p>
-                                        <p class="truncate font-semibold">{{ nextMeeting.meetDate | customDate: true: nextMeeting.timezone }}</p>
+                                        <p data-testid="next-night-date" class="font-semibold wrap-anywhere">{{ nextMeeting.meetDate | customDate: true: nextMeeting.timezone }}</p>
                                     </div>
                                     <a class="flex shrink-0 items-center gap-1 text-sm font-medium text-bv-primary hover:underline" [routerLink]="['/sessions', nextMeeting.id]">
                                         <ng-container i18n="Link on the next game night on the group page that opens it">Open</ng-container> <app-icon name="chevron-right" [size]="16" aria-hidden="true" />
@@ -211,8 +211,9 @@
                 </article>
             </section>
 
-            <nav class="overflow-x-auto rounded-2xl border border-bv-border bg-bv-surface p-2 shadow-sm" aria-label="Group workspace areas" i18n-aria-label="Name of the links to the sections of the group page">
-                <div class="flex min-w-max gap-2">
+            <nav class="rounded-2xl border border-bv-border bg-bv-surface p-2 shadow-sm" aria-label="Group workspace areas" i18n-aria-label="Name of the links to the sections of the group page">
+                <div class="flex flex-wrap items-center gap-1">
+                    <a appButton size="small" routerLink="/play/recommendations" [queryParams]="{ groupId: group.id }" i18n="Open suggestions from this group">What to play</a>
                     <a appInPageLink="history" class="rounded-xl px-3 py-2 text-sm font-medium text-bv-text-muted transition hover:bg-bv-surface-2" i18n="Link to a section of the group page">History</a>
                     <!-- Kept while the standings load, so the links do not move (#260); gone for a group with nothing to rank. -->
                     @if (!hidesInsights()) {
@@ -291,12 +292,17 @@
                                     <article class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
                                         <h3 class="font-semibold" i18n="Heading of a group's standings">Standings</h3>
                                         @if (insights.gamesWithWinner === 0) {
-                                            <p class="mt-1 text-sm text-secondary" i18n="Under a group's standings before any winner is recorded">No winners recorded yet. Mark who won on a session page and the table ranks by wins.</p>
+                                            <p class="mt-1 text-sm text-secondary" i18n="Under a group's standings before any winner is recorded">No individual wins recorded yet. Team results count as plays without changing personal wins.</p>
+                                            @if (recentGroupHistoryComputed()[0]; as last) {
+                                                <a class="text-sm font-semibold text-bv-primary underline" [routerLink]="['/sessions', last.meetData.id]" i18n="Open the most recent night to record results">Open last game night</a>
+                                            }
                                         }
                                         <ol class="mt-4 space-y-3">
                                             @for (standing of insights.standings; track standing.accountId ?? 'p' + standing.groupPersonId) {
                                                 <li class="flex min-w-0 items-center gap-3">
+                                                    @if (insights.gamesWithWinner > 0) {
                                                     <span class="w-5 shrink-0 text-sm font-semibold" [class]="$index === 0 && standing.wins > 0 ? 'text-bv-success' : 'text-secondary'">{{ $index + 1 }}</span>
+                                                    }
                                                     <app-image-profile size="small" class="shrink-0" [avatar]="standing.avatar ?? initialsAvatar(standing.displayName)" />
                                                     <span class="min-w-0 flex-1">
                                                         <span class="block truncate text-sm font-medium" [title]="standing.displayName">{{ standing.displayName }}</span>

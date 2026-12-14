@@ -7,6 +7,7 @@ import type { GroupStandingType } from '../../api/api.types'
 import { ImageProfileComponent } from '../../components/image-profile/image-profile.component'
 import { ButtonComponent } from '../../components/ui/button/button.component'
 import { ContainerWrapperComponent } from '../../components/ui/container-wrapper/container-wrapper.component'
+import { CopyTextComponent } from '../../components/ui/copy-text/copy-text.component'
 import { IconComponent } from '../../components/ui/icon/icon.component'
 import { ImageBackgroundComponent } from '../../components/ui/image-background/image-background.component'
 import { ReviewDisplayComponent } from '../../components/ui/review-display/review-display.component'
@@ -23,6 +24,7 @@ type GroupLine = { id: number; name: string; standing: GroupStandingType | null;
     selector: 'app-you-page',
     imports: [
         ButtonComponent,
+        CopyTextComponent,
         ContainerWrapperComponent,
         CurrencyPipe,
         IconComponent,

@@ -41,6 +41,7 @@ export async function validateRecordingGames(database: DatabaseService, body: Cr
             throw new BadRequestException('Choose at least one player for each play')
         if (play.participantIds?.some(id => !accounts.has(id)) || play.participantPersonIds?.some(id => !people.has(id)))
             throw new BadRequestException('Players must be selected attendees')
+        if (play.outcome && play.results?.length) throw new BadRequestException('Choose a shared outcome or individual results')
         const seen = new Set<string>()
 
         for (const result of play.results ?? []) {
@@ -172,13 +173,15 @@ export class SessionRecordingService {
         actorId: number,
         sessionId: number,
         position: number,
-        body: { revision: number; results: PlaySessionGameBody['results'] },
+        body: { revision: number; results: PlaySessionGameBody['results']; outcome?: PlaySessionGameBody['outcome'] },
     ): Promise<SessionRecordingDto> {
         const recording = await this.get(actorId, sessionId)
         const play = recording.games[position]
 
         if (!play) throw new NotFoundException('Play not found')
-        const games = recording.games.map((item, index) => (index === position ? { ...item, results: body.results } : item))
+        const games = recording.games.map((item, index) =>
+            index === position ? { ...item, results: body.results, outcome: body.outcome } : item,
+        )
         const correction = { ...recording, games, revision: body.revision }
 
         await validateRecordingGames(this.database, correction)

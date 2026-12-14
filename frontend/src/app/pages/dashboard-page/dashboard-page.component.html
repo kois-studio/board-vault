@@ -19,7 +19,7 @@
                     }
                 </h1>
                 @if (isNew()) {
-                    <p class="mt-1 max-w-xl text-sm text-secondary" i18n="Line under the greeting on Home for a new account">Board Vault works around a group: the people you play with and the games you all own.</p>
+                    <p class="mt-1 max-w-xl text-sm text-secondary" i18n="Line under the greeting on Home for a new account">Start with your own shelf or choose games with friends.</p>
                 }
             </div>
             @if (isLoadingHome()) {
@@ -30,7 +30,7 @@
                 </div>
             } @else if (userGroups$().length > 0) {
                 <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-                    <a appButton icon="plus" class="justify-center" routerLink="/play/log-session" [queryParams]="userGroups$().length === 1 ? { groupId: userGroups$()[0]?.id } : null" i18n="Button at the top of Home that records a game night that already happened">Record a session</a>
+                    <a appButton [variant]="nextNight() ? 'secondary' : 'primary'" icon="plus" class="justify-center" routerLink="/play/log-session" [queryParams]="userGroups$().length === 1 ? { groupId: userGroups$()[0]?.id } : null" i18n="Button at the top of Home that records a game night that already happened">Record a session</a>
                     <a appButton variant="secondary" class="justify-center" [routerLink]="planLink().link" [queryParams]="planLink().query" i18n="Button at the top of Home">Plan a game night</a>
                 </div>
             }
@@ -74,13 +74,16 @@
                 <button appButton type="button" class="mt-4" (click)="retryGroups()" i18n="Button under an error">Retry</button>
             </div>
         } @else if (isNew()) {
-            <!-- A new account: one thing to do, and what comes after it. Nothing else has anything to show yet. -->
+            <!-- A host can create a group immediately. A collector can start a shelf without one. -->
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
                 <section class="rounded-2xl border border-bv-primary/40 bg-bv-primary-soft p-6" aria-labelledby="first-group-heading">
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-bv-primary text-bv-on-primary" aria-hidden="true"><app-icon name="users" [size]="22" /></span>
                     <h2 id="first-group-heading" class="mt-4 text-xl font-extrabold" i18n="Heading on Home for a new account">Start with the people you play with</h2>
                     <p class="mt-2 text-sm leading-6 text-secondary" i18n="Text on Home for a new account">Create a private group and invite your friends. Friends without an account can be added by name.</p>
                     <a appButton routerLink="/create-group" class="mt-5 w-full justify-center sm:w-auto" i18n="Button on Home for a new account">Create your first group</a>
+                    @if (shelfEmpty()) {
+                        <a appButton variant="secondary" routerLink="/collection/browse" class="mt-3 w-full justify-center sm:ml-2 sm:w-auto" i18n="Alternative first action on Home">Start my shelf</a>
+                    }
                     <p class="mt-4 flex items-center gap-2 text-xs text-secondary">
                         <app-icon name="mail" [size]="14" aria-hidden="true" />
                         <ng-container i18n="Hint on Home for a new account">Waiting for an invitation? It appears right here.</ng-container>
@@ -100,7 +103,7 @@
                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bv-primary text-sm font-bold text-bv-on-primary" aria-hidden="true">1</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-semibold" i18n="First step on Home for a new account">Create a group</span>
-                                    <span class="block text-xs text-secondary" i18n="Line under the first step on Home for a new account, Create a group">Everything else hangs off it</span>
+                                    <span class="block text-xs text-secondary" i18n="Line under the first step on Home for a new account, Create a group">Add friends by name or invite them later</span>
                                 </span>
                                 <app-icon name="chevron-right" [size]="18" className="text-bv-text-muted" aria-hidden="true" />
                             </a>

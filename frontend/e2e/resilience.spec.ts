@@ -70,7 +70,7 @@ const ROUTES: Array<SignedInRoute> = [
             'Nothing planned yet',
             'No games in this group yet',
             'No group profiles yet',
-            'No winners recorded yet',
+            'No individual wins recorded yet',
             'No group acquisition ideas yet',
         ],
     },

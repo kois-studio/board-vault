@@ -5,6 +5,7 @@ import { DataService } from '../../core/services/data.service'
 import { groupGameCount, groupPeopleCount } from '../../core/utils/groupCounts'
 import { initialsAvatar } from '../../core/utils/initialsAvatar'
 import { ImageProfileComponent } from '../image-profile/image-profile.component'
+import { ButtonComponent } from '../ui/button/button.component'
 import { IconComponent } from '../ui/icon/icon.component'
 
 /** Below this many people a group still feels empty, so its owner is nudged to invite more. */
@@ -27,7 +28,7 @@ const ACTIVITY_CLASSES: Record<GroupActivity['tone'], string> = {
  * with one, Home's next night above already says it.
  */
 @Component({
-    imports: [ImageProfileComponent, IconComponent, RouterLink],
+    imports: [ButtonComponent, ImageProfileComponent, IconComponent, RouterLink],
     selector: 'app-card-group',
     templateUrl: 'card-group.component.html',
 })

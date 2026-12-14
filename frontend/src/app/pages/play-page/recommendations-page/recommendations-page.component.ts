@@ -90,6 +90,7 @@ export class RecommendationsPageComponent {
     private requestedAttendeeIds: Array<number> | undefined
     /** Bumped on every load of the group's people, so a slow answer for an older choice is ignored. */
     private peopleLoadVersion = 0
+    public readonly preferLonger = signal(false)
     public readonly availableMinutes = signal<number | null>(120)
     public readonly decisionLens = signal<RecommendationDecisionLens>('balanced')
     public readonly recommendations = signal<RecommendationsType | null>(null)
@@ -156,6 +157,19 @@ export class RecommendationsPageComponent {
         }
     }
     public readonly lensHint = computed(() => LENS_HINTS[this.decisionLens()])
+    protected readonly filtersHidden = signal(false)
+    public readonly fitCount = computed(() => {
+        const result = this.recommendations()
+        if (!result) return 0
+        if (!result.availableMinutes) return result.recommendations.length
+        return result.recommendations.filter((game) => game.gameData.gameAvgDuration > 0).length
+    })
+
+    public readonly longerOption = computed(() => {
+        const limit = this.availableMinutes()
+        return limit ? DURATION_OPTIONS.find((option) => option.minutes === null || option.minutes > limit) : undefined
+    })
+
     public readonly durationLabel = computed(() => {
         const minutes = this.availableMinutes()
         if (!minutes) return $localize`:In the line above the suggestions on What to play, when any length is fine:no time limit`
@@ -216,6 +230,7 @@ export class RecommendationsPageComponent {
                 !this.groupPeopleError() &&
                 this.selectedAttendeeIds().length > 0
             this.availableMinutes()
+            this.preferLonger()
             this.decisionLens()
             if (!ready) return
             const timer = setTimeout(() => untracked(() => void this.loadRecommendations()), RELOAD_DELAY_MS)
@@ -320,6 +335,7 @@ export class RecommendationsPageComponent {
 
     public setAvailableMinutes(minutes: number | null): void {
         this.availableMinutes.set(minutes)
+        if (minutes === null) this.preferLonger.set(false)
     }
 
     public setDecisionLens(value: string): void {
@@ -379,12 +395,14 @@ export class RecommendationsPageComponent {
                           groupId,
                           groupPersonIds: attendeeIds,
                           ...(availableMinutes ? { availableMinutes } : {}),
+                          ...(availableMinutes && this.preferLonger() ? { preferLonger: true } : {}),
                           decisionLens: this.decisionLens(),
                       })
                     : this.api.getRecommendations({
                           groupId,
                           attendeeIds,
                           ...(availableMinutes ? { availableMinutes } : {}),
+                          ...(availableMinutes && this.preferLonger() ? { preferLonger: true } : {}),
                           decisionLens: this.decisionLens(),
                       }),
             )

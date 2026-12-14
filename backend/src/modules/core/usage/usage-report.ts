@@ -5,7 +5,7 @@ export type RawUsageEvent = { name: string; pseudonym: string; view: string | nu
 /** A funnel: steps in order, each step any of its event names (ADR-0021). */
 export const FUNNELS: Array<{ name: string; steps: Array<{ label: string; events: Array<string> }> }> = [
     {
-        name: 'Getting started',
+        name: 'Shelf then group (original sequence)',
         steps: [
             { label: 'Created an account', events: ['account_created'] },
             { label: 'Added a first game', events: ['game_added'] },
@@ -14,7 +14,7 @@ export const FUNNELS: Array<{ name: string; steps: Array<{ label: string; events
         ],
     },
     {
-        name: 'Game night',
+        name: 'Game night actions in order',
         steps: [
             { label: 'Planned a night', events: ['session_planned'] },
             { label: 'Started one', events: ['session_started'] },
@@ -23,6 +23,63 @@ export const FUNNELS: Array<{ name: string; steps: Array<{ label: string; events
         ],
     },
 ]
+
+// A host can start from either side. Each observed account enters one path, even if it
+// later adds more games or joins more groups. No group or session identifiers are needed.
+function setupFunnels(events: Array<RawUsageEvent>): Array<UsageFunnelDto> {
+    const people = new Map<string, { first?: 'game' | 'group'; ready?: boolean; night?: boolean }>()
+
+    for (const { pseudonym, name } of events) {
+        if (name === 'account_created' && !people.has(pseudonym)) people.set(pseudonym, {})
+        const person = people.get(pseudonym)
+
+        if (!person) continue
+        const action = name === 'game_added' ? 'game' : name === 'group_created' || name === 'group_joined' ? 'group' : null
+
+        if (action) {
+            person.first ??= action
+            if (person.first !== action) person.ready = true
+        }
+        if (person.ready && (name === 'session_planned' || name === 'session_recorded')) person.night = true
+    }
+
+    const accounts = [...people.values()]
+    const created = { label: 'Created an account', people: accounts.length }
+    const paths = ([undefined, 'group', 'game'] as const).map(first => {
+        const cohort = first ? accounts.filter(person => person.first === first) : accounts
+
+        return {
+            name: first === 'group' ? 'Group first' : first === 'game' ? 'Shelf first' : 'Getting started',
+            steps: [
+                created,
+                {
+                    label: first ? 'Started on this path' : 'Added a game or joined or created a group',
+                    people: cohort.filter(p => p.first).length,
+                },
+                { label: 'Has both a game and a group', people: cohort.filter(p => p.ready).length },
+                { label: 'Then planned or recorded a night', people: cohort.filter(p => p.night).length },
+            ],
+        }
+    })
+
+    return [
+        ...paths,
+        {
+            name: 'Invited players (no shelf required)',
+            steps: funnel(events, [
+                { label: 'Joined a group', events: ['group_joined'] },
+                { label: 'Answered or voted', events: ['night_answered', 'game_voted'] },
+            ]),
+        },
+        {
+            name: 'Recording directly',
+            steps: funnel(events, [
+                { label: 'Created or joined a group', events: ['group_created', 'group_joined'] },
+                { label: 'Recorded a night', events: ['session_recorded'] },
+            ]),
+        },
+    ]
+}
 
 const TOP = 30
 
@@ -34,7 +91,12 @@ function top<T>(items: Array<T>, by: (item: T) => number, limit = TOP): Array<T>
 export function funnel(events: Array<RawUsageEvent>, steps: Array<{ label: string; events: Array<string> }>): UsageFunnelDto['steps'] {
     const byPerson = new Map<string, Array<RawUsageEvent>>()
 
-    for (const event of events) byPerson.set(event.pseudonym, [...(byPerson.get(event.pseudonym) ?? []), event])
+    for (const event of events) {
+        const person = byPerson.get(event.pseudonym)
+
+        if (person) person.push(event)
+        else byPerson.set(event.pseudonym, [event])
+    }
     const reached = steps.map(() => 0)
 
     for (const personEvents of byPerson.values()) {
@@ -118,6 +180,9 @@ export function buildUsageReport(events: Array<RawUsageEvent>): Omit<UsageReport
             action => action.events,
             50,
         ),
-        funnels: FUNNELS.map(definition => ({ name: definition.name, steps: funnel(events, definition.steps) })),
+        funnels: [
+            ...setupFunnels(events),
+            ...FUNNELS.map(definition => ({ name: definition.name, steps: funnel(events, definition.steps) })),
+        ],
     }
 }

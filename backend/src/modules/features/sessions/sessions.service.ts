@@ -725,7 +725,7 @@ export class SessionsService {
                 ? await this.databaseService.recordings.getRecordedPlays(sessionId)
                 : []
 
-        if (new Set(detailed.map(play => play.gameId)).size !== detailed.length)
+        if (new Set(detailed.map(play => play.gameId)).size !== detailed.length || detailed.some(play => play.outcome))
             throw new ConflictException('Use Edit games and players to keep each play separate.')
         const groupId = Number(sessionRow[1])
         const personIds = await this.getMeetPersonIds(sessionId)
@@ -760,6 +760,7 @@ export class SessionsService {
               }))
 
         if (body.games) {
+            if (body.games.some(game => game.outcome)) throw new BadRequestException('Save outcomes on the individual play')
             const detailedGameIds = games.map(game => game.gameId)
 
             if (games.some((game, index) => game.participantIds.length === 0 && (personGames[index]?.participantIds.length ?? 0) === 0)) {
@@ -953,7 +954,7 @@ export class SessionsService {
                 ? await this.databaseService.recordings.getRecordedPlays(sessionId)
                 : []
 
-        if (detailed.filter(play => play.gameId === gameId).length > 1)
+        if (detailed.filter(play => play.gameId === gameId).length > 1 || detailed.some(play => play.gameId === gameId && play.outcome))
             throw new ConflictException('Choose the individual play before recording its results.')
         const participants = await this.databaseService.sessions.getPlayedGameParticipantIds(sessionId, gameId)
 

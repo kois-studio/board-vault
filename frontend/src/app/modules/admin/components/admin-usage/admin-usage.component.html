@@ -36,7 +36,7 @@
 
         <section aria-labelledby="usage-funnels" class="space-y-3">
             <h3 id="usage-funnels" class="text-lg font-semibold">Funnels</h3>
-            <p class="text-sm text-bv-text-muted">People who reached each step after all the steps before it, in the last 30 days.</p>
+            <p class="text-sm text-bv-text-muted">People who took these actions in order in the last 30 days. Steps can span different groups and nights. These counts do not measure group retention.</p>
             <div class="grid gap-4 lg:grid-cols-2">
                 @for (funnel of report.funnels; track funnel.name) {
                     <div class="rounded-lg border border-bv-border bg-bv-surface p-5">

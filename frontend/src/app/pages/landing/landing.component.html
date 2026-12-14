@@ -1,24 +1,36 @@
 <div class="overflow-x-clip">
-    <!-- Hero: the promise is the collection; groups and game nights come next. -->
-    <section class="mx-auto flex max-w-6xl flex-col gap-7 px-4 pb-8 pt-12 lg:pb-12 lg:pt-28">
-        <p class="text-sm font-bold uppercase tracking-[0.12em] text-bv-primary" i18n="Small line above the main heading of the landing page">Board game collection manager</p>
-        <h1 class="max-w-[11em] text-[clamp(2.75rem,7.4vw,6.5rem)] font-extrabold leading-[0.96] tracking-[-0.045em] text-balance text-bv-text" i18n="Main heading of the landing page">
-            Every game you own, on one tidy shelf.
-        </h1>
-        <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-            <p class="max-w-[32em] text-[clamp(1.125rem,1.6vw,1.3125rem)] leading-relaxed text-bv-text-muted" i18n="Paragraph under the main heading of the landing page">
-                Board Vault keeps your collection organised. Add a game in seconds, filter by players, rate what you’ve played, and share the shelf with the people you
-                play with.
-            </p>
-            <div class="flex flex-col gap-3">
-                <div class="flex flex-wrap gap-3">
-                    <a appButton size="large" appAuthDialog="sign-up" class="min-h-14">
-                        <ng-container i18n="Main button of the landing page, opens sign-up">Create your free account</ng-container>
-                        <app-icon name="arrow-right" [size]="18" />
-                    </a>
-                    <a appButton size="large" variant="secondary" appInPageLink="features" class="min-h-14" i18n="Button on the landing page that scrolls to the features">See how it works</a>
+    <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-9 pb-6 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:pt-20 lg:pb-12">
+        <div class="flex flex-col gap-5">
+            <p class="text-sm font-bold uppercase tracking-[0.12em] text-bv-primary" i18n="Small line above the main heading of the landing page">Board games with friends</p>
+            <h1 class="max-w-[12em] text-[clamp(2.6rem,6.2vw,5.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-balance wrap-anywhere text-bv-text" i18n="Main heading of the landing page">What can we play tonight?</h1>
+            <p class="max-w-[32em] text-lg leading-relaxed text-bv-text-muted" i18n="Paragraph under the main heading of the landing page">Organize your board game collection. Find games that fit the people coming, vote together and decide who brings each box.</p>
+            <div class="flex flex-wrap gap-3">
+                <a appButton size="large" appAuthDialog="sign-up">
+                    <ng-container i18n="Main button of the landing page, opens sign-up">Create your free account</ng-container>
+                    <app-icon name="arrow-right" [size]="18" />
+                </a>
+                <a appButton size="large" variant="secondary" appInPageLink="how-it-works" i18n="Button on the landing page that scrolls to the example">See how it works</a>
+            </div>
+            <p class="text-sm text-bv-text-muted" i18n="Under the main signup link">Start with names. Friends can join later. Free in your browser.</p>
+        </div>
+        <div id="how-it-works" class="min-w-0 scroll-mt-24 rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-bv-lift sm:p-7" tabindex="-1">
+            <p class="text-sm font-semibold text-bv-primary" i18n="Label for the interactive fictional game night">Sample game night</p>
+            <h2 class="mt-1 text-2xl font-extrabold" i18n="Heading of the player count demo">How many are playing?</h2>
+            <div class="my-4 flex flex-wrap gap-2">
+                @for (count of [4, 6]; track count) {
+                    <button class="app-chip" type="button" [attr.aria-pressed]="partySize() === count" (click)="partySize.set(count)">
+                        <ng-container i18n="Number of people at the sample game night">{{ count }} players</ng-container>
+                    </button>
+                }
+            </div>
+            @let pick = samplePick();
+            <div aria-live="polite" aria-atomic="true" class="flex flex-wrap items-center gap-4 rounded-xl bg-bv-bg p-4">
+                <img [src]="pick.game.imageUrl" width="88" height="88" alt="" class="rounded-lg" />
+                <div class="min-w-0 flex-1 basis-32">
+                    <p class="text-xl font-bold wrap-anywhere">{{ pick.game.title }}</p>
+                    <p class="mt-1 text-sm text-bv-text-muted">{{ pick.game | players: 'short' }} · <ng-container i18n="How long a game lasts, in minutes">{{ pick.game.minutes }} min</ng-container></p>
+                    <p class="mt-2 text-sm font-semibold text-bv-primary" i18n="Who can bring the sample game">{{ pick.owner }} can bring it</p>
                 </div>
-                <p class="text-sm text-bv-text-muted" i18n="Small line under the landing page buttons">Free to use. Works in any browser.</p>
             </div>
         </div>
     </section>
@@ -28,7 +40,7 @@
         <ul class="landing-cover-row flex w-max">
             @for (round of [0, 1]; track round) {
             @for (cover of covers; track cover.id) {
-            <li class="mr-[clamp(0.75rem,1.6vw,1.25rem)] w-[clamp(7.5rem,13vw,11.25rem)] shrink-0" [style.transform]="cover.transform">
+            <li class="mr-[clamp(0.75rem,1.6vw,1.25rem)] w-[clamp(6rem,10vw,8.5rem)] shrink-0" [style.transform]="cover.transform">
                 <img class="aspect-square w-full rounded-xl shadow-bv-lift" [src]="cover.imageUrl" alt="" width="180" height="180" />
             </li>
             }
@@ -42,125 +54,18 @@
          Headings and text stay in the first render, for in-page links and for reading the page by headings.
          Each placeholder is about its sample's height, and is replaced before it scrolls into view. -->
     <section id="features" class="mx-auto max-w-6xl scroll-mt-4 px-4 py-[clamp(3rem,7vw,6rem)]" i18n-aria-label="Name of the landing page section that shows what Board Vault does" aria-label="Features">
-        <div class="flex flex-col gap-[clamp(4rem,9vw,7.5rem)]">
-            <!-- 01 Add -->
-            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
+        <div class="flex flex-col gap-[clamp(4rem,9vw,6rem)]">
+            <!-- 01 Share -->
+            <div class="grid scroll-mt-4 grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
                 <div class="flex max-w-[30rem] flex-col gap-3.5">
                     <span class="text-[0.9375rem] font-extrabold text-bv-primary">01</span>
-                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the first landing feature">Add a game in seconds</h2>
-                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the first landing feature; Add is the button in the example next to it">Search the catalogue and tap Add. The box art, player count and play time come with it.</p>
-                </div>
-                @defer (on viewport({ rootMargin: '50% 0px' })) {
-                <div class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
-                    <div class="flex h-12 items-center gap-2.5 rounded-lg border-2 border-bv-primary px-3.5 text-bv-text">
-                        <app-icon name="search" [size]="18" className="text-bv-text-muted" />
-                        <span>c<span class="ml-px inline-block h-5 w-px translate-y-1 bg-bv-text" aria-hidden="true"></span></span>
-                    </div>
-                    <ul class="mt-3">
-                        @for (result of search; track result.id) {
-                        <li class="flex items-center gap-3.5 py-2.5">
-                            <img class="size-12 shrink-0 rounded-lg" [src]="result.imageUrl" alt="" width="48" height="48" />
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ result.title }}</p>
-                                <p class="text-[0.8125rem] text-bv-text-muted">{{ result | players: 'short' }} · <ng-container i18n="How long a game lasts, in minutes">{{ result.minutes }} min</ng-container></p>
-                            </div>
-                            @if (result.owned) {
-                            <span class="rounded-full bg-bv-primary-soft px-3 py-1 text-[0.8125rem] font-semibold text-bv-on-primary-soft" i18n="Chip on a search result in the landing example: you own this game">On your shelf</span>
-                            } @else {
-                            <span class="rounded-lg border border-bv-border px-3 py-1.5 text-sm font-semibold text-bv-text" i18n="Add a game to your shelf, a button in the landing example">Add</span>
-                            }
-                        </li>
-                        }
-                    </ul>
-                </div>
-                } @placeholder {
-                <div class="min-h-[19rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
-                }
-            </div>
-
-            <!-- 02 Find: the chips work. -->
-            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
-                <div class="flex max-w-[30rem] flex-col gap-3.5 lg:order-2">
-                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">02</span>
-                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the second landing feature">Find the right game fast</h2>
-                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the second landing feature">Filter by how many people are playing, and sort by title or by play time.</p>
-                </div>
-                @defer (on viewport({ rootMargin: '50% 0px' })) {
-                <div class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-bv-lift lg:order-1">
-                    <div class="flex items-baseline justify-between gap-3">
-                        <p class="text-xl font-bold text-bv-text" i18n="Name of your own shelf, in the landing example">My games</p>
-                        <p class="text-sm text-bv-text-muted" aria-live="polite" i18n="How many games the landing example shows after filtering">{shelf().length, plural, one {{{ shelf().length }} game} other {{{ shelf().length }} games}}</p>
-                    </div>
-                    <div class="mt-3.5 flex flex-wrap gap-2" role="group" i18n-aria-label="Name of the player-count buttons in the landing example" aria-label="Filter the example games by players">
-                        @for (count of playerFilters; track count) {
-                        <button type="button" class="app-chip" [attr.aria-pressed]="players() === count" (click)="players.set(count)">
-                            @if (count === null) {
-                            <ng-container i18n="Filter button in the landing example: every game">All</ng-container>
-                            } @else {
-                            <ng-container i18n="Filter button in the landing example: games for this many people">{count, plural, one {{{ count }} player} other {{{ count }} players}}</ng-container>
-                            }
-                        </button>
-                        }
-                    </div>
-                    <ul class="mt-4 grid min-h-[9.5rem] grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-3">
-                        @for (item of shelf(); track item.id) {
-                        <li>
-                            <img class="aspect-square w-full rounded-lg" [src]="item.imageUrl" alt="" width="104" height="104" />
-                            <p class="mt-1.5 truncate text-[0.8125rem] font-semibold text-bv-text">{{ item.title }}</p>
-                            <p class="text-xs text-bv-text-muted">{{ item | players: 'short' }} · <ng-container i18n="How long a game lasts, in minutes">{{ item.minutes }} min</ng-container></p>
-                        </li>
-                        }
-                    </ul>
-                </div>
-                } @placeholder {
-                <div class="min-h-[28rem] rounded-2xl border border-bv-border bg-bv-surface shadow-bv-lift lg:order-1" data-landing-placeholder></div>
-                }
-            </div>
-
-            <!-- 03 Rate -->
-            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
-                <div class="flex max-w-[30rem] flex-col gap-3.5">
-                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">03</span>
-                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the third landing feature">Rate what you play, wish for what’s next</h2>
-                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the third landing feature">Give each game a rating after you play it, and keep a wishlist of the ones you want to get.</p>
-                </div>
-                @defer (on viewport({ rootMargin: '50% 0px' })) {
-                <ul class="divide-y divide-bv-border rounded-2xl border border-bv-border bg-bv-surface px-5 py-2 shadow-sm">
-                    @for (item of ratings; track item.game.id) {
-                    <li class="flex items-center gap-3.5 py-3">
-                        <img class="size-12 shrink-0 rounded-lg" [src]="item.game.imageUrl" alt="" width="48" height="48" />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ item.game.title }}</p>
-                            <p class="text-[0.8125rem] text-bv-text-muted" i18n="How often you played a game, in the landing example">{item.plays, plural, one {Played once} other {Played {{ item.plays }} times}}</p>
-                        </div>
-                        <review-display class="text-sm" [review]="item.rating" />
-                    </li>
-                    }
-                    <li class="flex items-center gap-3.5 py-3">
-                        <img class="size-12 shrink-0 rounded-lg" [src]="wish.imageUrl" alt="" width="48" height="48" />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ wish.title }}</p>
-                            <p class="text-[0.8125rem] text-bv-text-muted" i18n="A game you want, in the landing example">On your wishlist</p>
-                        </div>
-                        <app-icon name="heart" [size]="20" fill="currentColor" className="text-bv-danger" i18n-label="A game you want, in the landing example" label="On your wishlist" />
-                    </li>
-                </ul>
-                } @placeholder {
-                <div class="min-h-[19.25rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
-                }
-            </div>
-
-            <!-- 04 Share: "How it works" lands here, where the collection turns into a group. -->
-            <div id="how-it-works" class="grid scroll-mt-4 grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
-                <div class="flex max-w-[30rem] flex-col gap-3.5 lg:order-2">
-                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">04</span>
-                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the fourth landing feature">Share the shelf with your group</h2>
-                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the fourth landing feature">
+                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the shared shelf landing feature">Share the shelf with your group</h2>
+                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the shared shelf landing feature">
                         Create a group and see everyone’s games in one place, who owns each one, and suggestions that fit the people coming.
                     </p>
                 </div>
                 @defer (on viewport({ rootMargin: '50% 0px' })) {
-                <div class="lg:order-1">
+                <div class="min-w-0">
                     <div class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
                         <div class="flex items-baseline justify-between gap-3">
                             <p class="font-bold text-bv-text">{{ group }}</p>
@@ -196,17 +101,17 @@
                     </div>
                 </div>
                 } @placeholder {
-                <div class="min-h-[24rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm lg:order-1" data-landing-placeholder></div>
+                <div class="min-h-[24rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
                 }
             </div>
 
-            <!-- 05 Plan and remember -->
+            <!-- 02 Plan -->
             <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
-                <div class="flex max-w-[30rem] flex-col gap-3.5">
-                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">05</span>
-                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the fifth landing feature">Plan the night, keep the history</h2>
-                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the fifth landing feature">
-                        Set a date and see who’s coming. Afterwards, record what you played and who won, so the next pick is easier.
+                <div class="flex max-w-[30rem] flex-col gap-3.5 lg:order-2">
+                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">02</span>
+                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the game night landing feature">Plan the night, keep the history</h2>
+                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the game night landing feature">
+                        Set a date, vote on games and decide who brings them. Afterwards, record what you played and who won.
                     </p>
                 </div>
                 @defer (on viewport({ rootMargin: '50% 0px' })) {
@@ -221,6 +126,7 @@
                             <p class="text-sm text-bv-text-muted">{{ night.meta }}</p>
                         </div>
                     </div>
+                    <p class="mt-4 rounded-xl bg-bv-primary-soft p-3 font-semibold text-bv-on-primary-soft" i18n="Shortlist example on the landing page">Carcassonne · 3 votes · Mia will bring it</p>
                     <ul class="mt-4 flex flex-wrap gap-2" i18n-aria-label="Name of the list of answers in the landing example game night" aria-label="Who is coming">
                         @for (rsvp of night.rsvps; track rsvp.person.key) {
                         @let label = rsvpLabels[rsvp.answer];
@@ -244,6 +150,111 @@
                 </div>
                 } @placeholder {
                 <div class="min-h-[25rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
+                }
+            </div>
+
+            <!-- 03 Search -->
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
+                <div class="flex max-w-[30rem] flex-col gap-3.5">
+                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">03</span>
+                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the search landing feature">Add a game in seconds</h2>
+                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Description of catalogue search">Search by title. Save the games you own and see player counts and play times where available.</p>
+                </div>
+                @defer (on viewport({ rootMargin: '50% 0px' })) {
+                <div class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
+                    <div class="flex h-12 items-center gap-2.5 rounded-lg border-2 border-bv-primary px-3.5 text-bv-text">
+                        <app-icon name="search" [size]="18" className="text-bv-text-muted" />
+                        <span>c<span class="ml-px inline-block h-5 w-px translate-y-1 bg-bv-text" aria-hidden="true"></span></span>
+                    </div>
+                    <ul class="mt-3">
+                        @for (result of search; track result.id) {
+                        <li class="flex items-center gap-3.5 py-2.5">
+                            <img class="size-12 shrink-0 rounded-lg" [src]="result.imageUrl" alt="" width="48" height="48" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ result.title }}</p>
+                                <p class="text-[0.8125rem] text-bv-text-muted">{{ result | players: 'short' }} · <ng-container i18n="How long a game lasts, in minutes">{{ result.minutes }} min</ng-container></p>
+                            </div>
+                            @if (result.owned) {
+                            <span class="rounded-full bg-bv-primary-soft px-3 py-1 text-[0.8125rem] font-semibold text-bv-on-primary-soft" i18n="Chip on a search result in the landing example: you own this game">On your shelf</span>
+                            }
+                        </li>
+                        }
+                    </ul>
+                </div>
+                } @placeholder {
+                <div class="min-h-[19rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
+                }
+            </div>
+
+            <!-- 04 Filter -->
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
+                <div class="flex max-w-[30rem] flex-col gap-3.5 lg:order-2">
+                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">04</span>
+                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the filter landing feature">Find the right game fast</h2>
+                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the filter landing feature">Filter by how many people are playing, and sort by title or by play time.</p>
+                </div>
+                @defer (on viewport({ rootMargin: '50% 0px' })) {
+                <div class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-bv-lift lg:order-1">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <p class="text-xl font-bold text-bv-text" i18n="Name of your own shelf, in the landing example">My games</p>
+                        <p class="text-sm text-bv-text-muted" aria-live="polite" i18n="How many games the landing example shows after filtering">{shelf().length, plural, one {{{ shelf().length }} game} other {{{ shelf().length }} games}}</p>
+                    </div>
+                    <div class="mt-3.5 flex flex-wrap gap-2" role="group" i18n-aria-label="Name of the player-count buttons in the landing example" aria-label="Filter the example games by players">
+                        @for (count of playerFilters; track count) {
+                        <button type="button" class="app-chip" [attr.aria-pressed]="players() === count" (click)="players.set(count)">
+                            @if (count === null) {
+                            <ng-container i18n="Filter button in the landing example: every game">All</ng-container>
+                            } @else {
+                            <ng-container i18n="Filter button in the landing example: games for this many people">{count, plural, one {{{ count }} player} other {{{ count }} players}}</ng-container>
+                            }
+                        </button>
+                        }
+                    </div>
+                    <ul class="mt-4 grid min-h-[9.5rem] grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-3">
+                        @for (item of shelf(); track item.id) {
+                        <li>
+                            <img class="aspect-square w-full rounded-lg" [src]="item.imageUrl" alt="" width="104" height="104" />
+                            <p class="mt-1.5 truncate text-[0.8125rem] font-semibold text-bv-text">{{ item.title }}</p>
+                            <p class="text-xs text-bv-text-muted">{{ item | players: 'short' }} · <ng-container i18n="How long a game lasts, in minutes">{{ item.minutes }} min</ng-container></p>
+                        </li>
+                        }
+                    </ul>
+                </div>
+                } @placeholder {
+                <div class="min-h-[28rem] rounded-2xl border border-bv-border bg-bv-surface shadow-bv-lift lg:order-1" data-landing-placeholder></div>
+                }
+            </div>
+
+            <!-- 05 Rate -->
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-center gap-[clamp(2rem,6vw,5rem)]">
+                <div class="flex max-w-[30rem] flex-col gap-3.5">
+                    <span class="text-[0.9375rem] font-extrabold text-bv-primary">05</span>
+                    <h2 class="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-balance text-bv-text" i18n="Heading of the rating landing feature">Rate what you play, wish for what’s next</h2>
+                    <p class="text-lg leading-relaxed text-bv-text-muted" i18n="Text of the rating landing feature">Give each game a rating after you play it, and keep a wishlist of the ones you want to get.</p>
+                </div>
+                @defer (on viewport({ rootMargin: '50% 0px' })) {
+                <ul class="divide-y divide-bv-border rounded-2xl border border-bv-border bg-bv-surface px-5 py-2 shadow-sm">
+                    @for (item of ratings; track item.game.id) {
+                    <li class="flex items-center gap-3.5 py-3">
+                        <img class="size-12 shrink-0 rounded-lg" [src]="item.game.imageUrl" alt="" width="48" height="48" />
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ item.game.title }}</p>
+                            <p class="text-[0.8125rem] text-bv-text-muted" i18n="How often you played a game, in the landing example">{item.plays, plural, one {Played once} other {Played {{ item.plays }} times}}</p>
+                        </div>
+                        <review-display class="text-sm" [review]="item.rating" />
+                    </li>
+                    }
+                    <li class="flex items-center gap-3.5 py-3">
+                        <img class="size-12 shrink-0 rounded-lg" [src]="wish.imageUrl" alt="" width="48" height="48" />
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-[0.9375rem] font-bold text-bv-text">{{ wish.title }}</p>
+                            <p class="text-[0.8125rem] text-bv-text-muted" i18n="A game you want, in the landing example">On your wishlist</p>
+                        </div>
+                        <app-icon name="heart" [size]="20" fill="currentColor" className="text-bv-danger" i18n-label="A game you want, in the landing example" label="On your wishlist" />
+                    </li>
+                </ul>
+                } @placeholder {
+                <div class="min-h-[19.25rem] rounded-2xl border border-bv-border bg-bv-surface shadow-sm" data-landing-placeholder></div>
                 }
             </div>
         </div>
@@ -283,8 +294,8 @@
     <section class="mx-auto max-w-6xl px-4 pb-[clamp(1rem,4vw,2rem)] pt-[clamp(1.5rem,4vw,3rem)]">
         <div class="flex flex-wrap items-end justify-between gap-8 rounded-[1.25rem] bg-bv-primary p-[clamp(2.25rem,6vw,4.5rem)] text-bv-on-primary">
             <div class="max-w-xl">
-                <h2 class="max-w-[14em] text-[clamp(1.875rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-balance" i18n="Heading of the closing call to action on the landing page">Put your collection in order tonight.</h2>
-                <p class="mt-3 text-lg text-bv-on-primary/80" i18n="Line under the closing heading on the landing page">Free account. Your first game is a search away.</p>
+                <h2 class="max-w-[14em] text-[clamp(1.875rem,4vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-balance" i18n="Heading of the closing call to action on the landing page">What will you play on Friday?</h2>
+                <p class="mt-3 text-lg text-bv-on-primary/80" i18n="Line under the closing heading on the landing page">Choose a username your friends will recognize so they can invite you.</p>
             </div>
             <a appButton variant="accent" size="large" appAuthDialog="sign-up" class="min-h-[3.375rem]" i18n="Main button of the landing page, opens sign-up">Create your free account</a>
         </div>
