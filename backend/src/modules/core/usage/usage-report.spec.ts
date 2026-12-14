@@ -41,6 +41,23 @@ describe('usage report', () => {
         ])
     })
 
+    it('counts either start order once and requires a subsequent night, with separate invitee and recording paths', () => {
+        const sequence = (id: string, ...names: Array<string>) => names.map((name, i) => event(id, name, i))
+        const report = buildUsageReport([
+            ...sequence('a', 'account_created', 'group_created', 'game_added', 'session_planned', 'group_joined'),
+            ...sequence('b', 'account_created', 'game_added', 'game_added', 'group_joined', 'session_recorded'),
+            ...sequence('c', 'account_created', 'group_joined', 'night_answered'),
+            ...sequence('d', 'account_created', 'group_created', 'session_planned', 'game_added'),
+        ])
+        const counts = (name: string) => report.funnels.find(f => f.name === name)?.steps.map(s => s.people)
+
+        expect(counts('Getting started')).toEqual([4, 4, 3, 2])
+        expect(counts('Group first')).toEqual([4, 3, 2, 1])
+        expect(counts('Shelf first')).toEqual([4, 1, 1, 1])
+        expect(counts('Invited players (no shelf required)')).toEqual([3, 1])
+        expect(counts('Recording directly')).toEqual([4, 1])
+    })
+
     it('ranks pages and the ways into them, and keeps actions apart from page views', () => {
         const report = buildUsageReport([
             event('a', 'page_viewed', 1, '/play'),

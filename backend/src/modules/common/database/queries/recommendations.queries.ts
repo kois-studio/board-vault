@@ -87,6 +87,12 @@ export class RecommendationQueries {
     getRecommendationFeedbackForGroup(groupId: number) {
         return this.database.execute({
             sql: `
+                WITH ranked AS (
+                    SELECT id, gameId, accountId, groupId, feedback, createdAt,
+                        ROW_NUMBER() OVER (PARTITION BY gameId, accountId ORDER BY createdAt DESC, id DESC) AS position
+                    FROM RecommendationFeedback
+                    WHERE groupId = ?
+                )
                 SELECT
                     rf.id,
                     rf.gameId,
@@ -96,11 +102,11 @@ export class RecommendationQueries {
                     a.username,
                     a.displayName,
                     a.avatar
-                FROM RecommendationFeedback rf
+                FROM ranked rf
                 INNER JOIN GroupMembership gm
                     ON gm.groupId = rf.groupId AND gm.accountId = rf.accountId
                 INNER JOIN Account a ON a.id = rf.accountId AND a.isDeleted = FALSE
-                WHERE rf.groupId = ?
+                WHERE rf.position = 1
                 ORDER BY rf.createdAt DESC, rf.id DESC
             `,
             args: [groupId],

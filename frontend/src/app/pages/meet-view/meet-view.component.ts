@@ -680,7 +680,9 @@ export class MeetViewComponent {
             ...(upcoming || this.plannedGames.length > 0
                 ? [{ label: $localize`:Count on a game night's page, games on the shortlist:Shortlisted`, value: this.plannedGames.length }]
                 : []),
-            { label: $localize`:Count on a game night's page, games played:Played`, value: this.playedGamesCount },
+            ...(this.meetData?.status === 'scheduled' && !this.playedGamesCount
+                ? []
+                : [{ label: $localize`:Count on a game night's page, games played:Played`, value: this.playedGamesCount }]),
             ...(this.skippedGamesCount > 0
                 ? [{ label: $localize`:Count on a game night's page, shortlisted games not played:Skipped`, value: this.skippedGamesCount }]
                 : []),

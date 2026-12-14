@@ -38,6 +38,19 @@ import type { GameCompleteDto } from '../../../common/types/game.type.js'
 import type { AccountMeetDto } from '../../../common/types/meet.type.js'
 import type { AvatarDto, UserPublicDto } from '../../../common/types/user.type.js'
 
+// A game with no duration can be worth considering, but must never displace a
+// known fit from the ten returned suggestions when the group has a time limit.
+function rankGames(minutes?: number) {
+    return (a: RecommendationDto, b: RecommendationDto) => {
+        if (minutes !== undefined) {
+            const knownFirst = Number(b.gameData.gameAvgDuration > 0) - Number(a.gameData.gameAvgDuration > 0)
+
+            if (knownFirst) return knownFirst
+        }
+        return b.score - a.score || a.gameData.id - b.gameData.id
+    }
+}
+
 @Injectable()
 export class PlayService {
     constructor(
@@ -103,7 +116,7 @@ export class PlayService {
                     decisionLens,
                 ),
             )
-            .sort((a, b) => b.score - a.score || a.gameData.id - b.gameData.id)
+            .sort(rankGames(body.availableMinutes))
             .slice(0, 10)
 
         const noResultReasonCode = recommendations.length === 0 ? await this._getNoResultReason(body) : null
@@ -185,7 +198,7 @@ export class PlayService {
                     selectedPersonNames,
                 ),
             )
-            .sort((a, b) => b.score - a.score || a.gameData.id - b.gameData.id)
+            .sort(rankGames(body.availableMinutes))
             .slice(0, 10)
 
         return {

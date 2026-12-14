@@ -21,6 +21,7 @@ test.describe('recommendation decision flow', () => {
 
         const suggestion = page.locator('article').filter({ hasText: gameTitle }).first()
         await expect(suggestion).toBeVisible()
+        await suggestion.getByText('Why this pick?').click()
         await expect(suggestion).toContainText('Owned by')
         await expect(suggestion).toContainText(/Not played by this group yet|Previously played by this group/)
         const interestedButton = suggestion.getByRole('button', { name: 'Interested', exact: true })

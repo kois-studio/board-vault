@@ -10,6 +10,7 @@ import { CardAccountComponent } from '../../../components/card-account/card-acco
 import { ImageProfileComponent } from '../../../components/image-profile/image-profile.component'
 import { BackLinkComponent } from '../../../components/ui/back-link/back-link.component'
 import { ButtonComponent } from '../../../components/ui/button/button.component'
+import { CopyTextComponent } from '../../../components/ui/copy-text/copy-text.component'
 import { DialogDirective } from '../../../components/ui/dialog/dialog.directive'
 import { IconComponent } from '../../../components/ui/icon/icon.component'
 import { isPending } from '../../../core/async/resource-state'
@@ -19,6 +20,7 @@ import { groupGameCount, groupPeopleCount } from '../../../core/utils/groupCount
     imports: [
         BackLinkComponent,
         ButtonComponent,
+        CopyTextComponent,
         RouterLink,
         ImageProfileComponent,
         ReactiveFormsModule,
@@ -49,6 +51,8 @@ export class GroupEditComponent {
     /** `m<accountId>` or `i<invitationId>` while its inline confirmation is open. */
     public readonly pendingRemoval = signal<string | null>(null)
     /** The username of the person to invite: people are invited by username only (#277). */
+    protected readonly instructions =
+        $localize`:Message an owner can copy to a friend, without any group information:Create a Board Vault account at https://board-vault.com and send me your username here. After I invite you, check the bell in Board Vault.`
     public readonly inviteTarget = new FormControl('', { nonNullable: true })
     public readonly inviteError = signal<string | null>(null)
     public readonly groupPeople = signal<Array<GroupPersonWorkspaceType>>([])

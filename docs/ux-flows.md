@@ -32,18 +32,23 @@ group.
 
 Settings → **Privacy** has one switch, "Help improve Board Vault", on by
 default: usage statistics of our own ([ADR-0021](adr/0021-own-usage-analytics.md)).
-Everyone is told once: until an account answers, a "Lend us a hand?" card floating at the bottom of every signed-in page
-(above the tabs on a phone; it never pushes the page down when it arrives) explains it with the switch and "Got it". Flipping the switch or "Got it"
-answers it for good; turning it off gets "No problem, thanks for playing
+While the choice is unanswered, a compact notice sits in normal flow above
+the signed-in content. It never overlays the RSVP or setup controls. It explains
+pseudonymous counts, links to Privacy and offers the switch and "Got it".
+Either action answers it for good. Turning it off gets "No problem, thanks for playing
 anyway!".
 While signed in, each page shown is counted with the page before it, and
 actions (adding a game, rating, planning or finishing a night, …) with the
 screen they came from. Nothing is stored in the browser. Turning it off stops
 counting at once and deletes the account's recent events. Admins read the
 results in Administration → **Usage**: people and events per day, pages and
-ways in, actions and where they come from, two funnels, and monthly totals.
+ways in, actions and where they come from, funnels, and monthly totals.
+Getting started counts a game and a group in either order before the first
+subsequent planned or recorded night. Group-first and shelf-first cohorts,
+the historical ordered funnel, invitations and direct recordings are separate.
+These count people within the 30-day window, not nights or group retention.
 
-The group page opens with the next game night on one line (a calendar tile,
+The group page opens with the next game night, allowing the date and time to wrap (a calendar tile,
 its date and time, and Open; or "No game night planned · Plan one") and the
 group pulse as one band: people, games, nights, approximate worth and the
 faces of who brings what. There is no group switcher: Home lists the groups.
@@ -70,9 +75,14 @@ person's games and preferences; creating, renaming and archiving people stays
 with the owner. A member with an account whose games or preferences someone
 else changes is told ("Ana says you have Catan").
 
+The What to play filters can be collapsed without resetting selections.
+With a time limit, suggestions with unknown duration follow known matches
+and are excluded from the count of games that fit. The next longer preset is
+offered on an empty result. Why this pick? opens the score and reasons.
+
 A scheduled night is where the group decides what to play. Its games on
 offer are the games of the people coming: invited and not declined.
-Declining takes your games off the night; they stay listed as "nobody coming
+Suggestions state confirmed and pending counts. Declining takes your games off the night; they stay listed as "nobody coming
 owns it". The night shows the four best suggestions for the people coming,
 which refresh as answers and invites change. Anyone coming can add one to the
 shortlist (it starts with their vote) and vote for shortlisted games; the
@@ -141,11 +151,15 @@ account" with a grey avatar (ADR-0018). Neither changes a session's counts.
 
 ## Home
 
-Record a session (primary) and Plan a game night remain visible on desktop
+Record a session (primary when no night is pending) and Plan a game night remain visible on desktop
 and phones, whether or not history exists. Upcoming/live nights retain RSVP,
 shortlists and bringers, without a repeated planning empty-state prompt.
 Pending invitations remain prominent. Accounts without a group retain the
-first-group setup path.
+first-group setup path. An empty shelf also offers a direct route to Browse.
+Owners can add friends by name from a small group’s Home card or Manage group.
+The People link focuses the name field, while username invitations stay in
+Manage group. Owners can copy onboarding instructions and members can copy
+their username from Your page. Neither action sends a message.
 
 Each group shows its full card: identity, people, the invite nudge, and What
 to play, Library and History. Several groups stack one card per group, each

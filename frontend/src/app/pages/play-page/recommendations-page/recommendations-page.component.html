@@ -19,7 +19,14 @@
             <a appButton class="mt-6" routerLink="/dashboard" i18n="Button that opens Home, where your groups are">Open groups</a>
         </section>
     } @else {
-        <section class="space-y-6 rounded-lg border border-bv-border bg-bv-surface p-5 shadow-sm sm:p-6" i18n-aria-label="Accessible name of the choices at the top of What to play" aria-label="Who is playing">
+        <button appButton variant="secondary" size="small" class="mb-3" type="button" aria-controls="pick-filters" [attr.aria-expanded]="!filtersHidden()" (click)="filtersHidden.set(!filtersHidden())">
+            @if (filtersHidden()) {
+                <ng-container i18n="Show the people and time choices on What to play">Edit filters</ng-container>
+            } @else {
+                <ng-container i18n="Hide the people and time choices on What to play">Hide filters</ng-container>
+            }
+        </button>
+        <section id="pick-filters" [hidden]="filtersHidden()" class="space-y-6 rounded-lg border border-bv-border bg-bv-surface p-5 shadow-sm sm:p-6" i18n-aria-label="Accessible name of the choices at the top of What to play" aria-label="Who is playing">
             @if (userGroups().length > 1) {
                 <fieldset class="min-w-0">
                     <legend class="mb-2 text-sm font-semibold" i18n="Label of the group choice on What to play">Group</legend>
@@ -98,10 +105,10 @@
             <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="suggestions-heading" class="text-lg font-semibold">
                     @if (recommendations(); as result) {
-                        @if (result.recommendations.length === 0) {
+                        @if (fitCount() === 0) {
                             <ng-container i18n="Heading of the suggestions on What to play when no game fits">No games fit yet</ng-container>
                         } @else {
-                            <ng-container i18n="Heading of the suggestions on What to play: how many games fit">{result.recommendations.length, plural, one {{{ result.recommendations.length }} game fits} other {{{ result.recommendations.length }} games fit}}</ng-container>
+                            <ng-container i18n="Heading of the suggestions on What to play: how many games fit">{fitCount(), plural, one {{{ fitCount() }} game fits} other {{{ fitCount() }} games fit}}</ng-container>
                         }
                     } @else {
                         <ng-container i18n="Heading of the suggestions on What to play before they load">Suggestions</ng-container>
@@ -130,6 +137,9 @@
                     <div class="rounded-lg border border-dashed border-bv-border p-6 text-center">
                         <p class="text-bv-text-muted">{{ result.noResultReason }}</p>
                         <p class="mt-2 text-sm text-bv-text-muted" i18n="What to play when no game fits, under the reason">Try more time, other people, or add a game to someone’s collection.</p>
+                        @if (longerOption(); as option) {
+                            <button appButton type="button" class="mt-4 mr-2" [disabled]="isLoading()" (click)="setAvailableMinutes(option.minutes)" i18n="Offer to relax the time limit if nothing fits">Try {{ option.label }}</button>
+                        }
                         <a appButton variant="secondary" class="mt-4" routerLink="/collection/browse" i18n="Button on What to play that opens Browse">Browse games</a>
                     </div>
                 } @else {
@@ -138,6 +148,9 @@
                     </p>
                     <ol class="grid grid-cols-1 gap-4 transition-opacity lg:grid-cols-2" [class.opacity-60]="isLoading()">
                         @for (recommendation of result.recommendations; track recommendation.gameData.id; let first = $first) {
+                            @if ($index === fitCount()) {
+                                <li class="lg:col-span-2"><h3 class="font-semibold" i18n="Games that may fit but have no recorded duration">Playing time unknown</h3></li>
+                            }
                             @let gameId = recommendation.gameData.id;
                             @let feedback = feedbackState()[gameId];
                             <li>
@@ -152,7 +165,7 @@
                                 [historyLabel]="lastPlayedLabel(recommendation.explanation.lastPlayedAt)"
                                 [reasons]="recommendation.explanation.reasons"
                                 [score]="recommendation.score"
-                                [isTopPick]="first"
+                                [isTopPick]="first && fitCount() > 0"
                                 [signal]="getGroupSignal(gameId)"
                             >
                                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2">

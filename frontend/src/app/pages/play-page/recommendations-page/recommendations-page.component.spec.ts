@@ -207,6 +207,19 @@ describe('RecommendationsPageComponent when the group people cannot be loaded', 
     // Suggestions reload a moment after the choices settle.
     const afterReloadDelay = () => new Promise((resolve) => setTimeout(resolve, 600))
 
+    it('counts only timed matches when time is limited and offers the next preset', () => {
+        const { component } = setup(of({ people }))
+        const games = [30, 0].map((gameAvgDuration) => ({ gameData: { gameAvgDuration } }))
+        component.availableMinutes.set(30)
+        component.recommendations.set({ availableMinutes: 30, recommendations: games } as NonNullable<
+            ReturnType<typeof component.recommendations>
+        >)
+        expect(component.fitCount()).toBe(1)
+        expect(component.longerOption()?.minutes).toBe(60)
+        component.recommendations.update((result) => result && { ...result, availableMinutes: null })
+        expect(component.fitCount()).toBe(2)
+    })
+
     it('says so and asks for no suggestions, instead of suggesting for the member accounts alone', async () => {
         const { fixture, component, api, page, byTestId } = setup(down())
         await afterReloadDelay()

@@ -35,13 +35,16 @@ export type PlanPerson = { id: number; name: string; avatar: PublicUserType['ava
 
 export type PlanGame = { game: GameCompleteType; title: string; owners: Array<string>; fits: boolean }
 
-const DAY_MS = 24 * 60 * 60 * 1000
+function calendarDay(date: Date, offset: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12)
+}
+
 const DEFAULT_START_TIME = '19:00'
 
 /** Today if the default start is still ahead, otherwise tomorrow, so the form never opens on a time that has passed. */
 export function defaultSessionDay(now: Date): string {
     const today = localDate(now)
-    return startTime(today, DEFAULT_START_TIME) > now.getTime() ? today : localDate(new Date(now.getTime() + DAY_MS))
+    return startTime(today, DEFAULT_START_TIME) > now.getTime() ? today : localDate(calendarDay(now, 1))
 }
 
 /** The chosen day and time as one instant, in the browser's timezone; NaN until both are set. */
@@ -215,16 +218,14 @@ export class MeetNewComponent {
         const now = new Date()
         const nextWeekday = (weekday: number, extraWeeks = 0) => {
             const days = (weekday - now.getDay() + 7) % 7
-            return localDate(new Date(now.getTime() + (days + extraWeeks * 7) * DAY_MS))
+            const date = calendarDay(now, days + extraWeeks * 7)
+            return { label: formatDateTime(date, { weekday: 'short', day: 'numeric', month: 'short' }), value: localDate(date) }
         }
         return [
             { label: $localize`:Quick date button when planning a game night:Today`, value: this.today },
-            { label: $localize`:Quick date button when planning a game night, the coming Friday:Friday`, value: nextWeekday(5) },
-            { label: $localize`:Quick date button when planning a game night, the coming Saturday:Saturday`, value: nextWeekday(6) },
-            {
-                label: $localize`:Quick date button when planning a game night, the Friday after the coming one:Next Friday`,
-                value: nextWeekday(5, 1),
-            },
+            nextWeekday(5),
+            nextWeekday(6),
+            nextWeekday(5, 1),
         ].filter((option, index, options) => options.findIndex((other) => other.value === option.value) === index)
     })
 

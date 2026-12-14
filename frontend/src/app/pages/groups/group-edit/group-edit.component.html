@@ -24,7 +24,6 @@
                 <div>
                     <p class="text-sm font-semibold uppercase tracking-[0.18em] text-bv-primary" i18n="Label on the group's settings page">Group management</p>
                     <h1 class="mt-2 line-clamp-2 text-3xl font-bold tracking-tight text-bv-text wrap-anywhere sm:text-4xl">{{ groupData.name }}</h1>
-                    <p class="mt-3 max-w-2xl text-lg leading-8 text-secondary" i18n="Text on the group's settings page">Keep the people in this private group, its invitations, and its shared game context in sync.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     @if (isGroupOwner) {
@@ -42,24 +41,6 @@
                 </section>
             }
 
-            <section class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Group summary" i18n-aria-label="Name of the group's numbers on the group's settings page">
-                <article class="rounded-2xl border border-bv-border bg-bv-surface p-5">
-                    <p class="text-sm text-secondary" i18n="One of the group's numbers on the group's settings page">People in the group</p>
-                    <p class="mt-2 text-3xl font-bold text-bv-text">{{ peopleCount }}</p>
-                    <p class="mt-1 text-xs text-secondary" i18n="Under People in the group on the group's settings page">The friends who shape group decisions</p>
-                </article>
-                <article class="rounded-2xl border border-bv-border bg-bv-surface p-5">
-                    <p class="text-sm text-secondary" i18n="One of the group's numbers on the group's settings page">Games available</p>
-                    <p class="mt-2 text-3xl font-bold text-bv-text">{{ gameCount }}</p>
-                    <p class="mt-1 text-xs text-secondary" i18n="Under Games available on the group's settings page">The shared shelf for recommendations</p>
-                </article>
-                <article class="rounded-2xl border border-bv-border bg-bv-surface p-5">
-                    <p class="text-sm text-secondary" i18n="One of the group's numbers on the group's settings page, and the heading of its list of invitations">Pending invitations</p>
-                    <p class="mt-2 text-3xl font-bold text-bv-text">{{ getPendingAccountInvitations(groupData.id).length }}</p>
-                    <p class="mt-1 text-xs text-secondary" i18n="Under Pending invitations on the group's settings page">People who have not joined yet</p>
-                </article>
-            </section>
-
             @if (isGroupOwner) {
                 <section class="mt-8" aria-labelledby="invite-people-heading">
                     <div>
@@ -67,6 +48,7 @@
                         <p class="mt-2 max-w-3xl text-secondary" i18n="Under Invite the people you play with on the group's settings page">Invite them by their Board Vault username.</p>
                     </div>
 
+                    <a appButton size="small" variant="secondary" class="mt-3" [routerLink]="['/groups', groupData.id]" fragment="people" i18n="Link to record a friend without an account">No account? Add by name</a>
                     <form class="mt-5 rounded-3xl border border-bv-border bg-bv-surface p-6 shadow-sm" (submit)="onInviteSubmit($event)" novalidate>
                         <label for="group-invite" class="block text-sm font-semibold text-bv-text" i18n="Label of the invite field on the group's settings page">Their username</label>
                         <div class="mt-2 flex flex-col gap-3 sm:flex-row">
@@ -74,6 +56,7 @@
                             <button appButton type="submit" class="shrink-0" [disabled]="isLoading() || inviteWaitsForPeople()">@if (isLoading()) {<ng-container i18n="Invite button on the group's settings page, while it sends">Sending…</ng-container>} @else {<ng-container i18n="Invite button on the group's settings page">Send invite</ng-container>}</button>
                         </div>
                         <p id="group-invite-help" class="mt-2 text-sm text-secondary" i18n="Under the invite field on the group's settings page">They see the invitation in their inbox. Someone without an account creates one first, then tells you their username.</p>
+                        <app-copy-text class="mt-3 block" [text]="instructions"><ng-container i18n="Copy the steps for a friend to join">Copy instructions</ng-container></app-copy-text>
                         <div id="group-invite-error" aria-live="polite">
                             @if (inviteTarget.touched && inviteProblem(); as problem) { <p class="mt-2 text-sm text-bv-danger">{{ problem }}</p> }
                         </div>

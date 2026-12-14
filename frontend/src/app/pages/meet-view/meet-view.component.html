@@ -76,13 +76,16 @@
                     </div>
                 }
 
+                @if (meet.status === 'scheduled' && canProposeGames && !isAwaitingResults) {
+                    <a appButton class="mt-4" appInPageLink="shortlist-heading" i18n="Jump to the game night shortlist">Choose games together</a>
+                }
                 @if (canRunNight || canShapeNight || canAddToCalendar || canCorrectRecording) {
                     <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-bv-border pt-5">
                         @if (canRunNight) {
                             @if (meet.status === 'scheduled' && isAwaitingResults) {
                                 <button appButton type="button" icon="notebook-pen" [disabled]="isUpdatingStatus" (click)="requestStart()" i18n="Button on a planned game night whose day has passed: opens it to mark what was played">Record results</button>
                             } @else if (meet.status === 'scheduled') {
-                                <button appButton type="button" icon="dice-5" [disabled]="isUpdatingStatus" (click)="requestStart()" i18n="Button that starts a planned game night">Start game night</button>
+                                <button appButton [variant]="isDatedInFuture ? 'secondary' : 'primary'" type="button" icon="dice-5" [disabled]="isUpdatingStatus" (click)="requestStart()" i18n="Button that starts a planned game night">Start game night</button>
                             } @else {
                                 <button appButton type="button" icon="check" [disabled]="isUpdatingStatus" (click)="requestStatusUpdate('completed')" i18n="Button that finishes a game night going on now">Finish game night</button>
                             }
@@ -447,7 +450,7 @@
                         @if (meet.status !== 'completed' || plannedGames.length > 0) {
                         <section aria-labelledby="shortlist-heading">
                             <div class="mb-3 flex items-baseline justify-between gap-3">
-                                <h2 id="shortlist-heading" class="text-lg font-semibold" i18n="Heading of a game night's list of games to consider">Shortlist</h2>
+                                <h2 id="shortlist-heading" class="scroll-mt-24 text-lg font-semibold" i18n="Heading of a game night's list of games to consider">Shortlist</h2>
                                 @if (canShapeNight) {
                                     <button type="button" class="rounded text-sm font-semibold text-bv-primary hover:underline" [attr.aria-expanded]="isEditingShortlist" (click)="isEditingShortlist = !isEditingShortlist">
                                         @if (isEditingShortlist) {
@@ -532,8 +535,10 @@
                                                         }
                                                     } @else if (owners.length === 0) {
                                                         <span class="mr-auto font-medium text-bv-warning" i18n="Under a game that none of the people coming to a game night own">Nobody coming owns it</span>
+                                                    } @else if (owners.length === 1 && owners[0]!.accountId !== null && rsvpOf(owners[0]!) === 'pending') {
+                                                        <span class="mr-auto text-bv-warning" i18n="The only owner of the shortlisted game has not answered">{{ namesOf(owners) }} owns it but hasn’t answered yet.</span>
                                                     } @else {
-                                                        <span class="mr-auto min-w-0 truncate text-bv-text-muted" i18n="Under a shortlisted game nobody said they will bring; the placeholder is a list of the people coming who own it">Nobody is bringing it yet · owned by {{ namesOf(owners) }}</span>
+                                                        <span class="mr-auto min-w-0 wrap-anywhere text-bv-text-muted" i18n="Under a shortlisted game nobody said they will bring; the placeholder is a list of the people coming who own it">Nobody is bringing it yet · owned by {{ namesOf(owners) }}</span>
                                                     }
                                                     @if (!bringer?.isMe && canBring(game.id)) {
                                                         <button type="button" class="app-chip py-1 text-xs" [disabled]="bringingGameId() !== null" (click)="setBringer(game.id, {})" i18n="Button that says you will bring a shortlisted game">I’ll bring it</button>
@@ -565,7 +570,7 @@
                                     <h2 id="suggestions-heading" class="text-lg font-semibold" i18n="Heading of the suggested games on a planned game night">Suggestions for this night</h2>
                                     <a class="text-sm font-semibold text-bv-primary hover:underline" routerLink="/play/recommendations" [queryParams]="{ groupId: meet.groupId }" i18n="Link from a game night's suggestions to What to play">More options</a>
                                 </div>
-                                <p class="mb-3 text-sm text-bv-text-muted" i18n="Under the suggestions heading of a game night: how many people are coming">{comingCount, plural, one {From the games of the {{ comingCount }} person coming. They change as people answer.} other {From the games of the {{ comingCount }} people coming. They change as people answer.}}</p>
+                                <p class="mb-3 text-sm text-bv-text-muted" i18n="Explain the number of people used for game suggestions">Based on {{ goingCount }} going and {{ comingCount - goingCount }} unconfirmed. Suggestions change with attendance.</p>
                                 @if (comingCount === 0) {
                                     <p class="rounded-lg border border-dashed border-bv-border p-4 text-sm text-bv-text-muted" i18n="A game night's suggestions when nobody is coming">Nobody is coming yet, so there is nothing to suggest.</p>
                                 } @else if (suggestionsError()) {

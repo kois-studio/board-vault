@@ -160,6 +160,7 @@ describe('PlayService history', () => {
                 rows: [
                     [42, 'image-42', 90, 2, 5, 'Mejor juego', 'es', 2, 8, '2026-08-01T19:30:00.000Z'],
                     [21, 'image-21', 120, 2, 5, 'Juego largo', 'es', 1, null, null],
+                    [31, 'image-31', null, 2, 5, 'Sin duración', 'es', 2, 10, null],
                 ],
             }),
         }
@@ -188,6 +189,8 @@ describe('PlayService history', () => {
                     score: 91,
                 }),
                 expect.objectContaining({ gameData: expect.objectContaining({ id: 21 }), score: 70 }),
+                // A higher score does not put an unknown duration ahead of a known fit.
+                expect.objectContaining({ gameData: expect.objectContaining({ id: 31 }), score: 80 }),
             ],
             noResultReason: null,
         })

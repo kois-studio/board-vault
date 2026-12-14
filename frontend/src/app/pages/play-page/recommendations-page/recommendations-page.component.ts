@@ -156,6 +156,19 @@ export class RecommendationsPageComponent {
         }
     }
     public readonly lensHint = computed(() => LENS_HINTS[this.decisionLens()])
+    protected readonly filtersHidden = signal(false)
+    public readonly fitCount = computed(() => {
+        const result = this.recommendations()
+        if (!result) return 0
+        if (!result.availableMinutes) return result.recommendations.length
+        return result.recommendations.filter((game) => game.gameData.gameAvgDuration > 0).length
+    })
+
+    public readonly longerOption = computed(() => {
+        const limit = this.availableMinutes()
+        return limit ? DURATION_OPTIONS.find((option) => option.minutes === null || option.minutes > limit) : undefined
+    })
+
     public readonly durationLabel = computed(() => {
         const minutes = this.availableMinutes()
         if (!minutes) return $localize`:In the line above the suggestions on What to play, when any length is fine:no time limit`

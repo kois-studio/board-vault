@@ -6,7 +6,7 @@
         } @else {
             <a appBackLink [routerLink]="backLink().path" [queryParams]="backLink().queryParams ?? null" i18n="Link above the form that proposes a game, back to the Browse page">Back to Browse</a>
         }
-        <ng-container i18n="Subtitle of the Propose a game page">Tell us which game is missing and we’ll add it to Board Vault.</ng-container>
+        <ng-container i18n="Subtitle of the Propose a game page">Tell us which game is missing. We’ll review your request.</ng-container>
     </app-page-header>
     <container-wrapper>
         <!-- A readable form on desktop, with what happens next beside it; one column on phones (#345). -->
@@ -26,11 +26,11 @@
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bv-primary-soft text-sm font-semibold text-bv-on-primary-soft" aria-hidden="true">2</span>
-                        <span class="text-sm text-bv-text-muted" i18n="Second step beside the game proposal form">We find the exact game and add it to the catalogue.</span>
+                        <span class="text-sm text-bv-text-muted" i18n="Second step beside the game proposal form">Pending titles are private and won’t appear in group suggestions.</span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bv-primary-soft text-sm font-semibold text-bv-on-primary-soft" aria-hidden="true">3</span>
-                        <span class="text-sm text-bv-text-muted" i18n="Third step beside the game proposal form">You get a notification when it’s reviewed, and it stays where you put it.</span>
+                        <span class="text-sm text-bv-text-muted" i18n="Third step beside the game proposal form">We’ll let you know if it’s added, matched to an existing game or declined.</span>
                     </li>
                 </ol>
             </aside>
@@ -47,15 +47,13 @@
                 <p class="max-w-md text-lg text-bv-text-muted" role="status">
                     @switch (addTo()) {
                         @case ('shelf') {
-                            <ng-container i18n="After sending a game proposal for a game you own">It’s on your shelf now, waiting for review. We’ll let you know when it’s in Board Vault.</ng-container>
+                            <ng-container i18n="After sending a game proposal for a game you own">It’s on your shelf now, waiting for review.</ng-container>&ngsp;
                         }
                         @case ('wishlist') {
-                            <ng-container i18n="After sending a game proposal for a game you want">It’s on your wishlist now, waiting for review. We’ll let you know when it’s in Board Vault.</ng-container>
-                        }
-                        @default {
-                            <ng-container i18n="After sending a game proposal for a game you neither own nor want">We’ll add it to Board Vault and let you know when it’s ready.</ng-container>
+                            <ng-container i18n="After sending a game proposal for a game you want">It’s on your wishlist now, waiting for review.</ng-container>&ngsp;
                         }
                     }
+                    <ng-container i18n="After sending a game proposal">We’ll notify you after review.</ng-container>
                 </p>
             </div>
             @if (from() === 'submissions') {

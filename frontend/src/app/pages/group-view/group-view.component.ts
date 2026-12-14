@@ -471,7 +471,15 @@ export class GroupViewComponent {
             const key = `${this.routeGroupId()}#${fragment}`
             if (this.scrolledToFragment === key) return
             this.scrolledToFragment = key
-            afterNextRender({ read: () => document.getElementById(fragment)?.scrollIntoView() }, { injector: this.injector })
+            afterNextRender(
+                {
+                    read: () => {
+                        document.getElementById(fragment)?.scrollIntoView()
+                        if (fragment === 'people') document.getElementById('new-group-person-name')?.focus({ preventScroll: true })
+                    },
+                },
+                { injector: this.injector },
+            )
         })
 
         effect(() => {

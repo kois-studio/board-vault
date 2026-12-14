@@ -118,6 +118,25 @@ test.describe('rendered core route audit', () => {
     test.skip(!authStorageState || !groupId, 'Set local Clerk auth state and a disposable group ID to run the rendered core audit.')
     test.use({ storageState: authStorageState })
 
+    test('keeps the next time and the owner’s two ways to add friends reachable on phones', async ({ page }) => {
+        for (const width of [320, 390]) {
+            await page.setViewportSize({ width, height: 844 })
+            await page.goto(`/groups/${groupId}/edit`)
+            const add = page.getByRole('link', { name: 'No account? Add by name' })
+            await expect(page.getByLabel('Their username')).toBeVisible()
+            await add.click()
+            const field = page.getByLabel('Person name', { exact: true })
+            await expect(field).toBeFocused()
+            await expect(field).toBeInViewport()
+            await field.click({ trial: true })
+            const date = page.getByTestId('next-night-date')
+            if (await date.count()) {
+                await expect(date).toContainText(/\d+:\d+/)
+                expect(await date.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+            }
+        }
+    })
+
     test('keeps primary routes usable at core breakpoints', async ({ page }) => {
         // Every route at every width: give it room as the list grows.
         test.setTimeout(180_000)

@@ -199,6 +199,15 @@
         <target>Impossible de charger le classement et les statistiques.</target>
       </segment>
     </unit>
+    <unit id="1080884960004513116">
+      <notes>
+        <note category="description">Line under the closing heading on the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Choose a username your friends will recognize so they can invite you.</source>
+        <target>Choisis un nom d’utilisateur que tes amis reconnaîtront pour pouvoir t’inviter.</target>
+      </segment>
+    </unit>
     <unit id="1082890778092666111">
       <notes>
         <note category="description">Toast when a game played on a game night could not be added to your shelf</note>
@@ -224,6 +233,15 @@
       <segment state="translated">
         <source>The games and people of this game night could not be loaded.</source>
         <target>Les jeux et les personnes de cette soirée jeux n’ont pas pu être chargés.</target>
+      </segment>
+    </unit>
+    <unit id="109328700004198146">
+      <notes>
+        <note category="description">Owner action for a friend with an account</note>
+      </notes>
+      <segment state="translated">
+        <source>Invite by username</source>
+        <target>Inviter par nom d’utilisateur</target>
       </segment>
     </unit>
     <unit id="1096616252302957220">
@@ -323,6 +341,15 @@
       <segment state="translated">
         <source>Completed</source>
         <target>Terminée</target>
+      </segment>
+    </unit>
+    <unit id="1164223441052299036">
+      <notes>
+        <note category="description">Who can bring the sample game</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ pick.owner }}"/> can bring it</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ pick.owner }}"/> peut l’apporter</target>
       </segment>
     </unit>
     <unit id="1168397086420765932">
@@ -430,15 +457,6 @@
         <target>Image du jeu</target>
       </segment>
     </unit>
-    <unit id="1226754453753496972">
-      <notes>
-        <note category="description">After sending a game proposal for a game you want</note>
-      </notes>
-      <segment state="translated">
-        <source>It’s on your wishlist now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
-        <target>Il est déjà sur ta liste d’envies, en attente de vérification. On te prévient quand il sera dans Board Vault.</target>
-      </segment>
-    </unit>
     <unit id="1227732393340087049">
       <notes>
         <note category="description">A game whose title is unknown</note>
@@ -477,7 +495,7 @@
     </unit>
     <unit id="1235702505132058630">
       <notes>
-        <note category="description">Heading of the fifth landing feature</note>
+        <note category="description">Heading of the game night landing feature</note>
       </notes>
       <segment state="translated">
         <source>Plan the night, keep the history</source>
@@ -564,6 +582,15 @@
       <segment state="translated">
         <source>Total Proposals</source>
         <target>Propositions au total</target>
+      </segment>
+    </unit>
+    <unit id="1273774792538913707">
+      <notes>
+        <note category="description">At the bottom of Browse; the button opens the game proposal form</note>
+      </notes>
+      <segment state="translated">
+        <source>Can’t find a game? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;navigateToProposeGame()&quot;&gt;" dispEnd="&lt;/button&gt;">Propose it</pc> for review.</source>
+        <target>Tu ne trouves pas un jeu ? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;navigateToProposeGame()&quot;&gt;" dispEnd="&lt;/button&gt;">Propose-le</pc> pour vérification.</target>
       </segment>
     </unit>
     <unit id="1286983255645370171">
@@ -717,15 +744,6 @@
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> vote} other {<ph id="1" equiv="INTERPOLATION"/> votes}}</target>
       </segment>
     </unit>
-    <unit id="1349974898394084972">
-      <notes>
-        <note category="description">One of the group&apos;s numbers on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>People in the group</source>
-        <target>Personnes dans le groupe</target>
-      </segment>
-    </unit>
     <unit id="1351039989158141946">
       <notes>
         <note category="description">While a game page loads</note>
@@ -769,15 +787,6 @@
       <segment state="translated">
         <source>We could not create the group. Check your connection and try again; your group name is still here.</source>
         <target>Nous n’avons pas pu créer le groupe. Vérifie ta connexion et réessaie ; le nom du groupe est toujours là.</target>
-      </segment>
-    </unit>
-    <unit id="1380995781532274378">
-      <notes>
-        <note category="description">Subtitle of the Propose a game page</note>
-      </notes>
-      <segment state="translated">
-        <source>Tell us which game is missing and we’ll add it to Board Vault.</source>
-        <target>Dis-nous quel jeu manque et nous l’ajouterons à Board Vault.</target>
       </segment>
     </unit>
     <unit id="1387844711141897571">
@@ -916,6 +925,15 @@
         <target>Choisis un jour.</target>
       </segment>
     </unit>
+    <unit id="1480326100091988176">
+      <notes>
+        <note category="description">Under the main signup link</note>
+      </notes>
+      <segment state="translated">
+        <source>Start with names. Friends can join later. Free in your browser.</source>
+        <target>Commence par les prénoms. Tes amis pourront te rejoindre plus tard. Gratuit dans ton navigateur.</target>
+      </segment>
+    </unit>
     <unit id="148655102375112369">
       <notes>
         <note category="description">Heading beside the game proposal form</note>
@@ -1013,6 +1031,15 @@
       <segment state="translated">
         <source>Return to group</source>
         <target>Retour au groupe</target>
+      </segment>
+    </unit>
+    <unit id="1530143113790482171">
+      <notes>
+        <note category="description">Alternative first action on Home</note>
+      </notes>
+      <segment state="translated">
+        <source>Start my shelf</source>
+        <target>Créer mon étagère</target>
       </segment>
     </unit>
     <unit id="1536087519743707362">
@@ -1203,6 +1230,15 @@
       <segment state="translated">
         <source>Create your account — Board Vault</source>
         <target>Crée ton compte — Board Vault</target>
+      </segment>
+    </unit>
+    <unit id="1623666332287258109">
+      <notes>
+        <note category="description">The only owner of the shortlisted game has not answered</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ namesOf(owners) }}"/> owns it but hasn’t answered yet.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ namesOf(owners) }}"/> le possède mais n’a pas encore répondu.</target>
       </segment>
     </unit>
     <unit id="1630988887703018223">
@@ -1517,15 +1553,6 @@
         <target>Vérifie les jeux et préférences enregistrés pour <ph id="0" equiv="INTERPOLATION" disp="{{ claimablePerson.person.displayName }}"/>, puis lie cet historique à ton compte.</target>
       </segment>
     </unit>
-    <unit id="1830554030016307335">
-      <notes>
-        <note category="description">Quick date button when planning a game night, the coming Saturday</note>
-      </notes>
-      <segment state="translated">
-        <source>Saturday</source>
-        <target>Samedi</target>
-      </segment>
-    </unit>
     <unit id="1834048166334291193">
       <notes>
         <note category="description">Button on Browse that turns off every filter, with how many are on</note>
@@ -1542,15 +1569,6 @@
       <segment state="translated">
         <source>In your browser&apos;s storage: your theme, colours and text size, and whether the language follows your account.</source>
         <target>Dans le stockage de ton navigateur : ton thème, tes couleurs et la taille du texte, et si la langue suit ton compte.</target>
-      </segment>
-    </unit>
-    <unit id="1835096012816040438">
-      <notes>
-        <note category="description">Answer on the landing page to Can friends without an account join in?</note>
-      </notes>
-      <segment state="translated">
-        <source>Yes. Add the people who come but never sign up, and keep their games and wins in the group’s history.</source>
-        <target>Oui. Ajoute les personnes qui viennent sans jamais s’inscrire, et garde leurs jeux et leurs victoires dans l’historique du groupe.</target>
       </segment>
     </unit>
     <unit id="1838388134325725026">
@@ -1652,6 +1670,15 @@
         <target>Ajouter à la liste d’envies</target>
       </segment>
     </unit>
+    <unit id="1897109684008661334">
+      <notes>
+        <note category="description">Search the whole catalogue when logging a session</note>
+      </notes>
+      <segment state="translated">
+        <source>Borrowed a game? Type at least two letters to search the catalogue.</source>
+        <target>Un jeu emprunté ? Saisis au moins deux lettres pour chercher dans le catalogue.</target>
+      </segment>
+    </unit>
     <unit id="1897615937904218952">
       <notes>
         <note category="description">Heading of a section on the group page</note>
@@ -1668,15 +1695,6 @@
       <segment state="translated">
         <source>Search for another game if you want to grow the group’s acquisition shortlist.</source>
         <target>Cherche un autre jeu si tu veux allonger la liste des jeux à acheter du groupe.</target>
-      </segment>
-    </unit>
-    <unit id="1902400019249470597">
-      <notes>
-        <note category="description">Under Pending invitations on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>People who have not joined yet</source>
-        <target>Personnes qui n’ont pas encore rejoint le groupe</target>
       </segment>
     </unit>
     <unit id="1904453116715921262">
@@ -2030,6 +2048,15 @@
         <target>Je l’apporte</target>
       </segment>
     </unit>
+    <unit id="2047587150226887683">
+      <notes>
+        <note category="description">Expand the explanation of a game suggestion</note>
+      </notes>
+      <segment state="translated">
+        <source>Why this pick?</source>
+        <target>Pourquoi ce jeu ?</target>
+      </segment>
+    </unit>
     <unit id="2048995976996046045">
       <notes>
         <note category="description">Toast after undoing a takeover in a group; name is the name the person gets back</note>
@@ -2125,6 +2152,15 @@
       <segment state="translated">
         <source>Any length</source>
         <target>Toute durée</target>
+      </segment>
+    </unit>
+    <unit id="2115592966120408375">
+      <notes>
+        <note category="description">After copying text to the clipboard</note>
+      </notes>
+      <segment state="translated">
+        <source>Copied</source>
+        <target>Copié</target>
       </segment>
     </unit>
     <unit id="2116675010887708654">
@@ -2302,24 +2338,6 @@
       <segment state="translated">
         <source>Not you? Choose someone else</source>
         <target>Ce n’est pas toi ? Choisis quelqu’un d’autre</target>
-      </segment>
-    </unit>
-    <unit id="2222151201036178340">
-      <notes>
-        <note category="description">Third step beside the game proposal form</note>
-      </notes>
-      <segment state="translated">
-        <source>You get a notification when it’s reviewed, and it stays where you put it.</source>
-        <target>Tu reçois une notification une fois qu’il est vérifié, et il reste là où tu l’as mis.</target>
-      </segment>
-    </unit>
-    <unit id="2222649520035707506">
-      <notes>
-        <note category="description">Label on the page that creates a group</note>
-      </notes>
-      <segment state="translated">
-        <source>Start a shared space</source>
-        <target>Crée un espace partagé</target>
       </segment>
     </unit>
     <unit id="2227329299203299862">
@@ -2548,15 +2566,6 @@
         <target>Vendredi dernier</target>
       </segment>
     </unit>
-    <unit id="2358983192776008663">
-      <notes>
-        <note category="description">Small line under the landing page buttons</note>
-      </notes>
-      <segment state="translated">
-        <source>Free to use. Works in any browser.</source>
-        <target>Gratuit. Fonctionne dans tous les navigateurs.</target>
-      </segment>
-    </unit>
     <unit id="2364510331496483714">
       <notes>
         <note category="description">Text on Home under Invitations waiting for you</note>
@@ -2701,6 +2710,15 @@
         <target>Initiales</target>
       </segment>
     </unit>
+    <unit id="2414782121684414645">
+      <notes>
+        <note category="description">After sending a game proposal for a game you want</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your wishlist now, waiting for review.</source>
+        <target>Il est dans ta liste d’envies, en attente de vérification.</target>
+      </segment>
+    </unit>
     <unit id="2415298912764521981">
       <notes>
         <note category="description">Part of a line in a group&apos;s standings, game nights, one</note>
@@ -2730,7 +2748,7 @@
     </unit>
     <unit id="242623158354490493">
       <notes>
-        <note category="description">Text of the third landing feature</note>
+        <note category="description">Text of the rating landing feature</note>
       </notes>
       <segment state="translated">
         <source>Give each game a rating after you play it, and keep a wishlist of the ones you want to get.</source>
@@ -2771,6 +2789,15 @@
       <segment state="translated">
         <source>Review recorded preferences</source>
         <target>Vérifie les préférences enregistrées</target>
+      </segment>
+    </unit>
+    <unit id="2451725187189653127">
+      <notes>
+        <note category="description">Copy the steps for a friend to join</note>
+      </notes>
+      <segment state="translated">
+        <source>Copy instructions</source>
+        <target>Copier les instructions</target>
       </segment>
     </unit>
     <unit id="2454066008648121037">
@@ -3215,6 +3242,15 @@
         <target>Ton groupe les voit en prévoyant une soirée</target>
       </segment>
     </unit>
+    <unit id="2685334071571058405">
+      <notes>
+        <note category="description">Text of the game night landing feature</note>
+      </notes>
+      <segment state="translated">
+        <source> Set a date, vote on games and decide who brings them. Afterwards, record what you played and who won. </source>
+        <target>Choisissez une date, votez pour les jeux et décidez qui les apporte. Ensuite, notez les jeux joués et les gagnants.</target>
+      </segment>
+    </unit>
     <unit id="2687104801645892688">
       <segment state="translated">
         <source><ph id="0" equiv="person" disp="actor"/> added <ph id="1" equiv="games" disp="addedList"/> to their shelf and removed <ph id="2" equiv="otherGames" disp="removedList"/>.</source>
@@ -3338,15 +3374,6 @@
         <target>Retirer<pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;sr-only&quot;&gt;" dispEnd="&lt;/span&gt;"> la partie <ph id="1" equiv="INTERPOLATION" disp="{{ index + 2 }}"/></pc></target>
       </segment>
     </unit>
-    <unit id="2759322032567844487">
-      <notes>
-        <note category="description">Line under the first step on Home for a new account, Create a group</note>
-      </notes>
-      <segment state="translated">
-        <source>Everything else hangs off it</source>
-        <target>Tout le reste en dépend</target>
-      </segment>
-    </unit>
     <unit id="2759471177662590223">
       <notes>
         <note category="description">Title of the landing example game night; Mia is a person in the example group</note>
@@ -3392,6 +3419,15 @@
         <target>Utilisez plusieurs mots, mais évitez les phrases courantes.</target>
       </segment>
     </unit>
+    <unit id="2770168229948524436">
+      <notes>
+        <note category="description">Description of catalogue search</note>
+      </notes>
+      <segment state="translated">
+        <source>Search by title. Save the games you own and see player counts and play times where available.</source>
+        <target>Recherche par titre. Enregistre tes jeux et consulte le nombre de joueurs et la durée si ces données sont disponibles.</target>
+      </segment>
+    </unit>
     <unit id="2773438499379912867">
       <notes>
         <note category="description">Error on Home</note>
@@ -3430,7 +3466,7 @@
     </unit>
     <unit id="2804366116178267633">
       <notes>
-        <note category="description">Text of the fourth landing feature</note>
+        <note category="description">Text of the shared shelf landing feature</note>
       </notes>
       <segment state="translated">
         <source> Create a group and see everyone’s games in one place, who owns each one, and suggestions that fit the people coming. </source>
@@ -3471,15 +3507,6 @@
       <segment state="translated">
         <source>Your page</source>
         <target>Ta page</target>
-      </segment>
-    </unit>
-    <unit id="2812571723809034620">
-      <notes>
-        <note category="description">Quick date button when planning a game night, the Friday after the coming one</note>
-      </notes>
-      <segment state="translated">
-        <source>Next Friday</source>
-        <target>Vendredi suivant</target>
       </segment>
     </unit>
     <unit id="2813730701941475340">
@@ -3561,15 +3588,6 @@
       <segment state="translated">
         <source>Followed a link that should work? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Tell us</pc></source>
         <target>Tu as suivi un lien qui devrait marcher ? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Dis-le-nous</pc></target>
-      </segment>
-    </unit>
-    <unit id="2843459797706243256">
-      <notes>
-        <note category="description">At the bottom of Browse; the button opens the game proposal form</note>
-      </notes>
-      <segment state="translated">
-        <source>Can’t find a game? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;navigateToProposeGame()&quot;&gt;" dispEnd="&lt;/button&gt;">Propose it</pc> and an admin will add it to the catalogue.</source>
-        <target>Tu ne trouves pas un jeu ? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;navigateToProposeGame()&quot;&gt;" dispEnd="&lt;/button&gt;">Propose-le</pc> et l’équipe d’administration l’ajoutera au catalogue.</target>
       </segment>
     </unit>
     <unit id="2844127741372543827">
@@ -3825,15 +3843,6 @@
         <target>Personnes sans compte</target>
       </segment>
     </unit>
-    <unit id="2960253771203321789">
-      <notes>
-        <note category="description">Under People in the group on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>The friends who shape group decisions</source>
-        <target>Les personnes qui façonnent les décisions du groupe</target>
-      </segment>
-    </unit>
     <unit id="2960335044851777592">
       <notes>
         <note category="description">Read by screen readers on Home while your last game nights load</note>
@@ -3916,15 +3925,6 @@
         <target>Une fois la soirée commencée, marque ici les jeux auxquels le groupe joue vraiment.</target>
       </segment>
     </unit>
-    <unit id="3005430230641731316">
-      <notes>
-        <note category="description">Subtitle of the My Games page</note>
-      </notes>
-      <segment state="translated">
-        <source>The games you can bring. Only you see this list; groups use it when you decide together.</source>
-        <target>Les jeux que tu peux apporter. Personne d’autre ne voit cette liste ; les groupes s’en servent quand vous décidez ensemble.</target>
-      </segment>
-    </unit>
     <unit id="3009050505374532841">
       <notes>
         <note category="description">Notice under the header while Board Vault cannot be reached</note>
@@ -3990,7 +3990,7 @@
     </unit>
     <unit id="3059382382764975917">
       <notes>
-        <note category="description">Button on the landing page that scrolls to the features</note>
+        <note category="description">Button on the landing page that scrolls to the example</note>
       </notes>
       <segment state="translated">
         <source>See how it works</source>
@@ -4629,15 +4629,6 @@
         <target><ph id="0" equiv="actor" disp="actor"/> vient à une soirée jeux</target>
       </segment>
     </unit>
-    <unit id="3386246347342903734">
-      <notes>
-        <note category="description">Heading of the closing call to action on the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source>Put your collection in order tonight.</source>
-        <target>Range ta collection dès ce soir.</target>
-      </segment>
-    </unit>
     <unit id="3389227004671035707">
       <notes>
         <note category="description">Button that opens the calendar choices of a game night</note>
@@ -4663,15 +4654,6 @@
       <segment state="translated">
         <source>Removes your sign-in, so you can’t sign back in to this account.</source>
         <target>Supprime ta connexion, tu ne pourras donc plus te reconnecter à ce compte.</target>
-      </segment>
-    </unit>
-    <unit id="3398338842701230044">
-      <notes>
-        <note category="description">Small line above the main heading of the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source>Board game collection manager</source>
-        <target>Gestionnaire de collection de jeux de société</target>
       </segment>
     </unit>
     <unit id="3403848522517301771">
@@ -5074,11 +5056,20 @@
     </unit>
     <unit id="356000382298639525">
       <notes>
-        <note category="description">Text of the second landing feature</note>
+        <note category="description">Text of the filter landing feature</note>
       </notes>
       <segment state="translated">
         <source>Filter by how many people are playing, and sort by title or by play time.</source>
         <target>Filtre selon le nombre de personnes qui jouent, et trie par titre ou par durée.</target>
+      </segment>
+    </unit>
+    <unit id="3563134503215678837">
+      <notes>
+        <note category="description">Browser tab title of the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Board Vault — Choose a board game for game night</source>
+        <target>Board Vault — Choisis un jeu de société pour ta soirée jeux</target>
       </segment>
     </unit>
     <unit id="3569367893851462741">
@@ -5169,6 +5160,24 @@
       <segment state="translated">
         <source>Getting set up</source>
         <target>Pour bien démarrer</target>
+      </segment>
+    </unit>
+    <unit id="3606239100811206258">
+      <notes>
+        <note category="description">Line under the first step on Home for a new account, Create a group</note>
+      </notes>
+      <segment state="translated">
+        <source>Add friends by name or invite them later</source>
+        <target>Ajoute tes amis par leur prénom ou invite-les plus tard</target>
+      </segment>
+    </unit>
+    <unit id="3607603658260594157">
+      <notes>
+        <note category="description">Explain the number of people used for game suggestions</note>
+      </notes>
+      <segment state="translated">
+        <source>Based on <ph id="0" equiv="INTERPOLATION" disp="{{ goingCount }}"/> going and <ph id="1" equiv="INTERPOLATION_1" disp="{{ comingCount - goingCount }}"/> unconfirmed. Suggestions change with attendance.</source>
+        <target>Présences confirmées : <ph id="0" equiv="INTERPOLATION" disp="{{ goingCount }}"/>. Présences à confirmer : <ph id="1" equiv="INTERPOLATION_1" disp="{{ comingCount - goingCount }}"/>. Les suggestions évoluent selon les présences.</target>
       </segment>
     </unit>
     <unit id="3609832365456512966">
@@ -5270,15 +5279,6 @@
         <target>Vérifie ta connexion et réessaie.</target>
       </segment>
     </unit>
-    <unit id="3665532287194445682">
-      <notes>
-        <note category="description">Link on a group card on Home to the group&apos;s settings, shown to its owner while the group is small</note>
-      </notes>
-      <segment state="translated">
-        <source>Invite your people</source>
-        <target>Inviter ta bande</target>
-      </segment>
-    </unit>
     <unit id="3668646644715929693">
       <notes>
         <note category="description">Game page when older plays could not load</note>
@@ -5295,6 +5295,15 @@
       <segment state="translated">
         <source>Your opinion on <ph id="0" equiv="title" disp="title"/></source>
         <target>Ton avis sur <ph id="0" equiv="title" disp="title"/></target>
+      </segment>
+    </unit>
+    <unit id="3682119765081307594">
+      <notes>
+        <note category="description">Show the people and time choices on What to play</note>
+      </notes>
+      <segment state="translated">
+        <source>Edit filters</source>
+        <target>Modifier les filtres</target>
       </segment>
     </unit>
     <unit id="3685738030898037324">
@@ -5395,15 +5404,6 @@
       <segment state="translated">
         <source>Sessions</source>
         <target>Soirées</target>
-      </segment>
-    </unit>
-    <unit id="3730139500618908668">
-      <notes>
-        <note category="description">Quick date button when planning a game night, the coming Friday</note>
-      </notes>
-      <segment state="translated">
-        <source>Friday</source>
-        <target>Vendredi</target>
       </segment>
     </unit>
     <unit id="3754729295562748338">
@@ -5838,6 +5838,15 @@
         <target>Aller au contenu principal</target>
       </segment>
     </unit>
+    <unit id="3908468546623396215">
+      <notes>
+        <note category="description">Answer on the landing page to Can friends without an account join in?</note>
+      </notes>
+      <segment state="translated">
+        <source>Group owners can add friends by name and record their games and wins. Friends need an account and an invitation to vote.</source>
+        <target>Le propriétaire du groupe peut ajouter des amis par leur prénom et noter leurs jeux et victoires. Pour voter, il leur faut un compte et une invitation.</target>
+      </segment>
+    </unit>
     <unit id="3909618019921158488">
       <notes>
         <note category="description">Item in the info popover of Recent Activity</note>
@@ -5864,15 +5873,6 @@
       <segment state="translated">
         <source>Open the recorded night · <ph id="0" equiv="games" disp="games"/></source>
         <target>Ouvrir la soirée enregistrée · <ph id="0" equiv="games" disp="games"/></target>
-      </segment>
-    </unit>
-    <unit id="3926777025606083161">
-      <notes>
-        <note category="description">After sending a game proposal for a game you own</note>
-      </notes>
-      <segment state="translated">
-        <source>It’s on your shelf now, waiting for review. We’ll let you know when it’s in Board Vault.</source>
-        <target>Il est déjà sur ton étagère, en attente de vérification. On te prévient quand il sera dans Board Vault.</target>
       </segment>
     </unit>
     <unit id="3927530562026845922">
@@ -6156,6 +6156,15 @@
         <target>Impossible d’enregistrer les modifications du jeu joué.</target>
       </segment>
     </unit>
+    <unit id="4046398005663076328">
+      <notes>
+        <note category="description">Paragraph under the main heading of the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Organize your board game collection. Find games that fit the people coming, vote together and decide who brings each box.</source>
+        <target>Organise ta collection de jeux de société. Trouvez des jeux adaptés aux participants, votez et décidez qui apporte chaque boîte.</target>
+      </segment>
+    </unit>
     <unit id="4050851435935072722">
       <notes>
         <note category="description">Password warning in Clerk, the sign-in provider</note>
@@ -6199,15 +6208,6 @@
       <segment state="translated">
         <source>Filter by tags</source>
         <target>Filtrer par étiquettes</target>
-      </segment>
-    </unit>
-    <unit id="4057932224780575479">
-      <notes>
-        <note category="description">Line under the closing heading on the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source>Free account. Your first game is a search away.</source>
-        <target>Compte gratuit. Ton premier jeu est à une recherche près.</target>
       </segment>
     </unit>
     <unit id="4061971181240477303">
@@ -6571,15 +6571,6 @@
         <target>Impossible de la copier. Sélectionne l’adresse et copie-la toi-même.</target>
       </segment>
     </unit>
-    <unit id="4218793759462491615">
-      <notes>
-        <note category="description">Under the group name field on the page that creates a group</note>
-      </notes>
-      <segment state="translated">
-        <source>Use a name your friends will recognize. Next, you invite the people you play with.</source>
-        <target>Choisis un nom que tes proches reconnaîtront. Ensuite, tu invites les personnes avec qui tu joues.</target>
-      </segment>
-    </unit>
     <unit id="4220765745195024064">
       <notes>
         <note category="description">Label on a game proposal: how long the game lasts</note>
@@ -6752,7 +6743,7 @@
     </unit>
     <unit id="4281014528431517406">
       <notes>
-        <note category="description">Heading of the third landing feature</note>
+        <note category="description">Heading of the rating landing feature</note>
       </notes>
       <segment state="translated">
         <source>Rate what you play, wish for what’s next</source>
@@ -7236,6 +7227,15 @@
         <target>Il n’est plus sur ton étagère.</target>
       </segment>
     </unit>
+    <unit id="4581393787877171464">
+      <notes>
+        <note category="description">Open the most recent night to record results</note>
+      </notes>
+      <segment state="translated">
+        <source>Open last game night</source>
+        <target>Ouvrir la dernière soirée jeux</target>
+      </segment>
+    </unit>
     <unit id="4585046924996496645">
       <notes>
         <note category="description">Button that opens the form to correct a recorded game night</note>
@@ -7271,6 +7271,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="title" disp="title"/> · <ph id="1" equiv="count" disp="count"/> sessions</source>
         <target><ph id="0" equiv="title" disp="title"/> · <ph id="1" equiv="count" disp="count"/> soirées</target>
+      </segment>
+    </unit>
+    <unit id="4597568508445215739">
+      <notes>
+        <note category="description">After sending a game proposal</note>
+      </notes>
+      <segment state="translated">
+        <source>We’ll notify you after review.</source>
+        <target>On te préviendra après vérification.</target>
       </segment>
     </unit>
     <unit id="4598110793610077609">
@@ -7562,6 +7571,15 @@
         <target>Autres jeux</target>
       </segment>
     </unit>
+    <unit id="4728355222951023029">
+      <notes>
+        <note category="description">Link to record a friend without an account</note>
+      </notes>
+      <segment state="translated">
+        <source>No account? Add by name</source>
+        <target>Pas de compte ? Ajouter par prénom</target>
+      </segment>
+    </unit>
     <unit id="4745733559103169147">
       <notes>
         <note category="description">Text size option in the Appearance settings, bigger than Large</note>
@@ -7615,15 +7633,6 @@
       <segment state="translated">
         <source>Who played</source>
         <target>Qui a joué</target>
-      </segment>
-    </unit>
-    <unit id="4755372391778025124">
-      <notes>
-        <note category="description">Second step beside the game proposal form</note>
-      </notes>
-      <segment state="translated">
-        <source>We find the exact game and add it to the catalogue.</source>
-        <target>Nous trouvons le jeu exact et l’ajoutons au catalogue.</target>
       </segment>
     </unit>
     <unit id="4757507927002475818">
@@ -8157,15 +8166,6 @@
         <target>Jeu ajouté à ta collection.</target>
       </segment>
     </unit>
-    <unit id="5034132019731125982">
-      <notes>
-        <note category="description">Heading of the steps on the page that creates a group</note>
-      </notes>
-      <segment state="translated">
-        <source>Build the group context</source>
-        <target>Donne forme au groupe</target>
-      </segment>
-    </unit>
     <unit id="5034473762587110175">
       <notes>
         <note category="description">Button on phones in the signed-out header that opens the links menu</note>
@@ -8236,15 +8236,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ paid() | currency: &apos;EUR&apos; : &apos;symbol&apos; : &apos;1.0-0&apos; }}"/> paid</source>
         <target><ph id="0" equiv="INTERPOLATION" disp="{{ paid() | currency: &apos;EUR&apos; : &apos;symbol&apos; : &apos;1.0-0&apos; }}"/> payés</target>
-      </segment>
-    </unit>
-    <unit id="5073023451628841098">
-      <notes>
-        <note category="description">Under the suggestions heading of a game night: how many people are coming</note>
-      </notes>
-      <segment state="translated">
-        <source>{VAR_PLURAL, plural, one {From the games of the <ph id="0" equiv="INTERPOLATION"/> person coming. They change as people answer.} other {From the games of the <ph id="1" equiv="INTERPOLATION"/> people coming. They change as people answer.}}</source>
-        <target>{VAR_PLURAL, plural, one {Parmi les jeux de <ph id="0" equiv="INTERPOLATION"/> personne qui vient. Les suggestions changent au fil des réponses.} other {Parmi les jeux des <ph id="1" equiv="INTERPOLATION"/> personnes qui viennent. Les suggestions changent au fil des réponses.}}</target>
       </segment>
     </unit>
     <unit id="5073725598455136023">
@@ -8346,13 +8337,13 @@
         <target>Impossible de charger la vérification. Cela peut venir d’un problème de réseau ou d’une politique de sécurité du contenu (CSP) qui bloque le script de vérification. Réessayez ou contactez l’assistance.</target>
       </segment>
     </unit>
-    <unit id="5125783711124527112">
+    <unit id="5123698187699462298">
       <notes>
-        <note category="description">Text of the first landing feature; Add is the button in the example next to it</note>
+        <note category="description">Small line above the main heading of the landing page</note>
       </notes>
       <segment state="translated">
-        <source>Search the catalogue and tap Add. The box art, player count and play time come with it.</source>
-        <target>Cherche dans le catalogue et appuie sur Ajouter. La boîte, le nombre de personnes et la durée sont déjà là.</target>
+        <source>Board games with friends</source>
+        <target>Jeux de société entre amis</target>
       </segment>
     </unit>
     <unit id="5126965938337368807">
@@ -8436,6 +8427,15 @@
         <target>Déjà joué par ce groupe</target>
       </segment>
     </unit>
+    <unit id="5153563818028728308">
+      <notes>
+        <note category="description">Second step beside the game proposal form</note>
+      </notes>
+      <segment state="translated">
+        <source>Pending titles are private and won’t appear in group suggestions.</source>
+        <target>Les titres en attente sont privés et ne figurent pas dans les suggestions du groupe.</target>
+      </segment>
+    </unit>
     <unit id="5153756578167872830">
       <notes>
         <note category="description">Toast after saying nobody in the group owns a game played on a game night; the placeholder is the game title</note>
@@ -8443,6 +8443,15 @@
       <segment state="translated">
         <source>This game night won’t ask who owns <ph id="0" equiv="title" disp="gameTitle(game)"/> again.</source>
         <target>Cette soirée jeux ne demandera plus à qui est <ph id="0" equiv="title" disp="gameTitle(game)"/>.</target>
+      </segment>
+    </unit>
+    <unit id="5157495471953344644">
+      <notes>
+        <note category="description">Main heading of the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>What can we play tonight?</source>
+        <target>À quoi on joue ce soir ?</target>
       </segment>
     </unit>
     <unit id="5159913659351412884">
@@ -8859,6 +8868,15 @@
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> personne} other {<ph id="1" equiv="INTERPOLATION"/> personnes}}</target>
       </segment>
     </unit>
+    <unit id="5374375994653649521">
+      <notes>
+        <note category="description">Games that may fit but have no recorded duration</note>
+      </notes>
+      <segment state="translated">
+        <source>Playing time unknown</source>
+        <target>Durée inconnue</target>
+      </segment>
+    </unit>
     <unit id="5376159775932580099">
       <segment state="translated">
         <source>The <ph id="0" equiv="group" disp="group"/> game night of <ph id="1" equiv="date" disp="when"/> is finished. Rate what you played.</source>
@@ -8872,6 +8890,15 @@
       <segment state="translated">
         <source>Filter your games</source>
         <target>Filtrer tes jeux</target>
+      </segment>
+    </unit>
+    <unit id="5382485717465572380">
+      <notes>
+        <note category="description">Subtitle of the Propose a game page</note>
+      </notes>
+      <segment state="translated">
+        <source>Tell us which game is missing. We’ll review your request.</source>
+        <target>Dis-nous quel jeu manque. On examinera ta proposition.</target>
       </segment>
     </unit>
     <unit id="5387934826700434536">
@@ -9193,7 +9220,7 @@
     </unit>
     <unit id="5578874963527071333">
       <notes>
-        <note category="description">Heading of the second landing feature</note>
+        <note category="description">Heading of the filter landing feature</note>
       </notes>
       <segment state="translated">
         <source>Find the right game fast</source>
@@ -9413,13 +9440,13 @@
         <target>un chiffre</target>
       </segment>
     </unit>
-    <unit id="5681905583855834150">
+    <unit id="5688353602980504681">
       <notes>
-        <note category="description">Line under the greeting on Home for a new account</note>
+        <note category="description">Message an owner can copy to a friend, without any group information</note>
       </notes>
       <segment state="translated">
-        <source>Board Vault works around a group: the people you play with and the games you all own.</source>
-        <target>Board Vault s’organise autour d’un groupe : les personnes avec qui tu joues et leurs jeux.</target>
+        <source>Create a Board Vault account at https://board-vault.com and send me your username here. After I invite you, check the bell in Board Vault.</source>
+        <target>Crée un compte sur https://board-vault.com et envoie-moi ton nom d’utilisateur ici. Après mon invitation, regarde la cloche dans Board Vault.</target>
       </segment>
     </unit>
     <unit id="5704826947758383316">
@@ -9685,6 +9712,15 @@
         <target>La soirée reste ici pour mémoire, mais plus personne ne peut répondre, marquer des jeux ou enregistrer les présences.</target>
       </segment>
     </unit>
+    <unit id="5797835178123017550">
+      <notes>
+        <note category="description">Hide the people and time choices on What to play</note>
+      </notes>
+      <segment state="translated">
+        <source>Hide filters</source>
+        <target>Masquer les filtres</target>
+      </segment>
+    </unit>
     <unit id="5800412446479750891">
       <notes>
         <note category="description">Label of the notes about your copy of a game</note>
@@ -9784,6 +9820,15 @@
         <target><ph id="0" equiv="name" disp="name"/> était là</target>
       </segment>
     </unit>
+    <unit id="5862685717629383551">
+      <notes>
+        <note category="description">Shortlist example on the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Carcassonne · 3 votes · Mia will bring it</source>
+        <target>Carcassonne · 3 votes · Mia l’apporte</target>
+      </segment>
+    </unit>
     <unit id="5869913314404545561">
       <notes>
         <note category="description">Browser tab title of the page shown for an address that does not exist</note>
@@ -9845,6 +9890,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="actor" disp="actor"/> recorded the scores of <ph id="1" equiv="game" disp="game"/></source>
         <target><ph id="0" equiv="actor" disp="actor"/> a enregistré les scores de <ph id="1" equiv="game" disp="game"/></target>
+      </segment>
+    </unit>
+    <unit id="5892975897644594702">
+      <notes>
+        <note category="description">Label for the interactive fictional game night</note>
+      </notes>
+      <segment state="translated">
+        <source>Sample game night</source>
+        <target>Exemple de soirée jeux</target>
       </segment>
     </unit>
     <unit id="5907317025531549892">
@@ -10467,6 +10521,15 @@
         <target>Dans l’ordre où vous les avez marqués. Pour le changer, utilise Modifier les jeux et les personnes.</target>
       </segment>
     </unit>
+    <unit id="6173540655948694905">
+      <notes>
+        <note category="description">Under the group name field on the page that creates a group</note>
+      </notes>
+      <segment state="translated">
+        <source>Next, add friends by name or invite them by username.</source>
+        <target>Ensuite, ajoute tes amis par leur prénom ou invite-les avec leur nom d’utilisateur.</target>
+      </segment>
+    </unit>
     <unit id="6174219018857528884">
       <notes>
         <note category="description">Password warning in Clerk, the sign-in provider</note>
@@ -10483,6 +10546,15 @@
       <segment state="translated">
         <source><ph id="0" equiv="actor" disp="actor"/> brought back <ph id="1" equiv="person" disp="person"/></source>
         <target><ph id="0" equiv="actor" disp="actor"/> a rétabli <ph id="1" equiv="person" disp="person"/></target>
+      </segment>
+    </unit>
+    <unit id="6186651296544623660">
+      <notes>
+        <note category="description">Switch from recording yesterday to playing now</note>
+      </notes>
+      <segment state="translated">
+        <source>Start the night live</source>
+        <target>Démarrer la soirée en direct</target>
       </segment>
     </unit>
     <unit id="6189485873798990823">
@@ -10528,6 +10600,15 @@
       <segment state="translated">
         <source>Who played <ph id="0" equiv="title" disp="title"/></source>
         <target>Qui a joué à <ph id="0" equiv="title" disp="title"/></target>
+      </segment>
+    </unit>
+    <unit id="6226902673454401614">
+      <notes>
+        <note category="description">Heading of the closing call to action on the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>What will you play on Friday?</source>
+        <target>À quoi allez-vous jouer vendredi ?</target>
       </segment>
     </unit>
     <unit id="6234394398385857937">
@@ -11122,6 +11203,15 @@
         <target>Étiquettes <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;font-normal text-bv-text-muted&quot;&gt;" dispEnd="&lt;/span&gt;">(jeux avec toutes les étiquettes choisies)</pc></target>
       </segment>
     </unit>
+    <unit id="6465489294981550960">
+      <notes>
+        <note category="description">Subtitle of the My Games page</note>
+      </notes>
+      <segment state="translated">
+        <source>Your groups see the games you own and your ratings. Your wishlist stays private.</source>
+        <target>Tes groupes voient les jeux que tu possèdes et tes notes. Ta liste d’envies reste privée.</target>
+      </segment>
+    </unit>
     <unit id="646728710817010836">
       <notes>
         <note category="description">Heading on the privacy page</note>
@@ -11129,6 +11219,15 @@
       <segment state="translated">
         <source>Who is responsible</source>
         <target>Qui est responsable</target>
+      </segment>
+    </unit>
+    <unit id="6468152749249570687">
+      <notes>
+        <note category="description">Third step beside the game proposal form</note>
+      </notes>
+      <segment state="translated">
+        <source>We’ll let you know if it’s added, matched to an existing game or declined.</source>
+        <target>On te dira si le jeu a été ajouté, associé à un jeu existant ou refusé.</target>
       </segment>
     </unit>
     <unit id="6477243893666331441">
@@ -11291,6 +11390,15 @@
         <target>Afficher les soirées plus anciennes (<ph id="0" equiv="INTERPOLATION" disp="{{ hiddenCount() }}"/>)</target>
       </segment>
     </unit>
+    <unit id="6612866566957585521">
+      <notes>
+        <note category="description">Jump to the game night shortlist</note>
+      </notes>
+      <segment state="translated">
+        <source>Choose games together</source>
+        <target>Choisir les jeux ensemble</target>
+      </segment>
+    </unit>
     <unit id="6615119373735355067">
       <notes>
         <note category="description">Search and link preview description of the My submissions page</note>
@@ -11325,6 +11433,15 @@
       <segment state="translated">
         <source>Choose a date and let the group turn this space into a memory.</source>
         <target>Choisis une date et laisse le groupe faire de cet espace un souvenir.</target>
+      </segment>
+    </unit>
+    <unit id="6634714301926631602">
+      <notes>
+        <note category="description">Number of people at the sample game night</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count }}"/> players</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ count }}"/> joueurs</target>
       </segment>
     </unit>
     <unit id="6640246127387615103">
@@ -11478,6 +11595,15 @@
       <segment state="translated">
         <source>This is a commonly used password.</source>
         <target>Ce mot de passe est couramment utilisé.</target>
+      </segment>
+    </unit>
+    <unit id="6684174608863870932">
+      <notes>
+        <note category="description">Search and link preview description of the landing page</note>
+      </notes>
+      <segment state="translated">
+        <source>Find games your group owns, vote on what to play and decide who brings each game.</source>
+        <target>Trouvez des jeux que votre groupe possède, votez et décidez qui apporte chaque jeu.</target>
       </segment>
     </unit>
     <unit id="668561693145822792">
@@ -11760,6 +11886,15 @@
         <target>Cookies et ton navigateur</target>
       </segment>
     </unit>
+    <unit id="683228443256181689">
+      <notes>
+        <note category="description">Heading of the player count demo</note>
+      </notes>
+      <segment state="translated">
+        <source>How many are playing?</source>
+        <target>Vous jouez à combien ?</target>
+      </segment>
+    </unit>
     <unit id="6833264188558306028">
       <notes>
         <note category="description">Toast after you answer that you cannot come to a game night</note>
@@ -11913,15 +12048,6 @@
         <target>A joué une partie, donc était là</target>
       </segment>
     </unit>
-    <unit id="6898946761266708133">
-      <notes>
-        <note category="description">Heading of the card that asks once about usage statistics</note>
-      </notes>
-      <segment state="translated">
-        <source>Lend us a hand? 🎲</source>
-        <target>Un coup de main ? 🎲</target>
-      </segment>
-    </unit>
     <unit id="6910932422025459839">
       <notes>
         <note category="description">Filter button in the landing example: games for this many people</note>
@@ -11938,15 +12064,6 @@
       <segment state="translated">
         <source>The collection’s worth and who brings what could not be loaded.</source>
         <target>Impossible de charger la valeur de la collection et qui apporte quoi.</target>
-      </segment>
-    </unit>
-    <unit id="6919430652558524080">
-      <notes>
-        <note category="description">Name of the group&apos;s numbers on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>Group summary</source>
-        <target>Résumé du groupe</target>
       </segment>
     </unit>
     <unit id="692099386439849120">
@@ -12209,6 +12326,15 @@
       <segment state="translated">
         <source>When?</source>
         <target>Quand ?</target>
+      </segment>
+    </unit>
+    <unit id="7063106229094192784">
+      <notes>
+        <note category="description">Empty state of My Games</note>
+      </notes>
+      <segment state="translated">
+        <source>Add the games you can bring. You can start with one.</source>
+        <target>Ajoute les jeux que tu peux apporter. Un seul suffit pour commencer.</target>
       </segment>
     </unit>
     <unit id="7066364207166726093">
@@ -13061,6 +13187,15 @@
         <target>Présélection enregistrée.</target>
       </segment>
     </unit>
+    <unit id="748015478703347579">
+      <notes>
+        <note category="description">Owner action for a friend without an account</note>
+      </notes>
+      <segment state="translated">
+        <source>Add by name</source>
+        <target>Ajouter par prénom</target>
+      </segment>
+    </unit>
     <unit id="7481083906507561539">
       <notes>
         <note category="description">Heading on Home above your history, before anything is recorded</note>
@@ -13113,15 +13248,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="person" disp="actor"/> removed what you think of <ph id="1" equiv="game" disp="game"/>, in <ph id="2" equiv="group" disp="group"/>.</source>
         <target><ph id="0" equiv="person" disp="actor"/> a retiré ton avis sur <ph id="1" equiv="game" disp="game"/>, dans <ph id="2" equiv="group" disp="group"/>.</target>
-      </segment>
-    </unit>
-    <unit id="7510300062473097008">
-      <notes>
-        <note category="description">One of the group&apos;s numbers on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>Games available</source>
-        <target>Jeux disponibles</target>
       </segment>
     </unit>
     <unit id="7514758293485066886">
@@ -13769,7 +13895,7 @@
     </unit>
     <unit id="7826848079555265267">
       <notes>
-        <note category="description">Heading of the first landing feature</note>
+        <note category="description">Heading of the search landing feature</note>
       </notes>
       <segment state="translated">
         <source>Add a game in seconds</source>
@@ -13812,15 +13938,6 @@
         <target>Masquer les étiquettes</target>
       </segment>
     </unit>
-    <unit id="7853727421705146371">
-      <notes>
-        <note category="description">Text of the fifth landing feature</note>
-      </notes>
-      <segment state="translated">
-        <source> Set a date and see who’s coming. Afterwards, record what you played and who won, so the next pick is easier. </source>
-        <target>Choisis une date et vois qui vient. Ensuite, note à quoi vous avez joué et qui a gagné, pour que le prochain choix soit plus simple.</target>
-      </segment>
-    </unit>
     <unit id="7855844010376462189">
       <notes>
         <note category="description">Button that saves a game night&apos;s shortlist</note>
@@ -13828,15 +13945,6 @@
       <segment state="translated">
         <source>Save shortlist</source>
         <target>Enregistrer la présélection</target>
-      </segment>
-    </unit>
-    <unit id="7857793611629064177">
-      <notes>
-        <note category="description">Under Games available on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>The shared shelf for recommendations</source>
-        <target>L’étagère commune pour les recommandations</target>
       </segment>
     </unit>
     <unit id="7870266735529442386">
@@ -14052,15 +14160,6 @@
         <target>En attente</target>
       </segment>
     </unit>
-    <unit id="7918066115056830799">
-      <notes>
-        <note category="description">Text on the page that creates a group</note>
-      </notes>
-      <segment state="translated">
-        <source>Give the people you play with one place to decide what is available, plan a session, and remember what you played.</source>
-        <target>Donne aux personnes avec qui tu joues un endroit pour voir ce qui est disponible, prévoir une soirée jeux et garder en mémoire ce qui a été joué.</target>
-      </segment>
-    </unit>
     <unit id="7921285825105667701">
       <notes>
         <note category="description">Toast after putting a suggested game on a planned night; the placeholder is its date, such as Sat 24 Oct</note>
@@ -14126,7 +14225,7 @@
     </unit>
     <unit id="793404508160933332">
       <notes>
-        <note category="description">Line under Invite your people on a group card on Home</note>
+        <note category="description">Pending invitations on Home</note>
       </notes>
       <segment state="translated">
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> invitation pending} other {<ph id="1" equiv="INTERPOLATION"/> invitations pending}}</source>
@@ -14140,6 +14239,15 @@
       <segment state="translated">
         <source>Retry</source>
         <target>Réessayer</target>
+      </segment>
+    </unit>
+    <unit id="794330040770448039">
+      <notes>
+        <note category="description">Text on the card that asks once about usage statistics</note>
+      </notes>
+      <segment state="translated">
+        <source>Help us improve by letting us count pages and actions under a pseudonym. No ads or data sharing.</source>
+        <target>Aide-nous à progresser en nous laissant compter les pages et les actions sous un pseudonyme. Ni publicité ni partage de données.</target>
       </segment>
     </unit>
     <unit id="7945882739909775586">
@@ -14239,6 +14347,15 @@
       <segment state="translated">
         <source>Any number</source>
         <target>Peu importe le nombre</target>
+      </segment>
+    </unit>
+    <unit id="8008598444629663334">
+      <notes>
+        <note category="description">Offer to relax the time limit if nothing fits</note>
+      </notes>
+      <segment state="translated">
+        <source>Try <ph id="0" equiv="INTERPOLATION" disp="{{ option.label }}"/></source>
+        <target>Essayer avec <ph id="0" equiv="INTERPOLATION" disp="{{ option.label }}"/></target>
       </segment>
     </unit>
     <unit id="8025228332068674164">
@@ -14624,15 +14741,6 @@
       <segment state="translated">
         <source>Error retrieving user’s meets</source>
         <target>Erreur lors de la récupération de tes soirées jeux</target>
-      </segment>
-    </unit>
-    <unit id="8231750718957131713">
-      <notes>
-        <note category="description">Hint on the form that records a game night; the button switches to starting one now</note>
-      </notes>
-      <segment state="translated">
-        <source>Playing right now, with people coming and going? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Start the night live</pc> and add people and games as they come.</source>
-        <target>Vous jouez en ce moment, avec des gens qui arrivent et repartent ? <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;font-semibold text-bv-primary hover:underline&quot; (click)=&quot;switchToLive()&quot;&gt;" dispEnd="&lt;/button&gt;">Lance la soirée en direct</pc> et ajoute les personnes et les jeux au fur et à mesure.</target>
       </segment>
     </unit>
     <unit id="8235739714710984923">
@@ -15141,15 +15249,6 @@
         <target><ph id="0" equiv="count" disp="wins"/> victoire</target>
       </segment>
     </unit>
-    <unit id="8478983120204577028">
-      <notes>
-        <note category="description">Empty state of My Games</note>
-      </notes>
-      <segment state="translated">
-        <source>A few real games make group suggestions useful. Add your first five, then invite friends or choose what to play together.</source>
-        <target>Quelques vrais jeux rendent les suggestions du groupe utiles. Ajoute tes cinq premiers, puis invite des proches ou choisissez ensemble à quoi jouer.</target>
-      </segment>
-    </unit>
     <unit id="8478991855937272870">
       <notes>
         <note category="description">Label of the note field of the plan form</note>
@@ -15637,15 +15736,6 @@
         <target>Connecte-toi avec un compte administrateur pour accéder à cet espace.</target>
       </segment>
     </unit>
-    <unit id="8694180754500384388">
-      <notes>
-        <note category="description">Search and link preview description of the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source>A private workspace for recurring board-game groups to decide, play, and remember together.</source>
-        <target>Un espace privé pour les groupes de jeux de société réguliers, pour décider, jouer et se souvenir ensemble.</target>
-      </segment>
-    </unit>
     <unit id="8696987393424162492">
       <notes>
         <note category="description">Under Game nights on the page of a person of a group</note>
@@ -15814,6 +15904,15 @@
         <target><ph id="0" equiv="person" disp="actor"/> a rejoint <ph id="1" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
+    <unit id="8742610968312546037">
+      <notes>
+        <note category="description">Copy the username used for invitations</note>
+      </notes>
+      <segment state="translated">
+        <source>Copy username</source>
+        <target>Copier le nom d’utilisateur</target>
+      </segment>
+    </unit>
     <unit id="8753704786620079787">
       <notes>
         <note category="description">Hint next to Live now on Upcoming</note>
@@ -15916,7 +16015,7 @@
     </unit>
     <unit id="8819122373991228583">
       <notes>
-        <note category="description">Heading of the fourth landing feature</note>
+        <note category="description">Heading of the shared shelf landing feature</note>
       </notes>
       <segment state="translated">
         <source>Share the shelf with your group</source>
@@ -16023,13 +16122,13 @@
         <target><ph id="0" equiv="group" disp="group"/> · <ph id="1" equiv="count" disp="people"/> personnes</target>
       </segment>
     </unit>
-    <unit id="88693668940044224">
+    <unit id="887190032895918829">
       <notes>
-        <note category="description">Text on the card that asks once about usage statistics</note>
+        <note category="description">Line under the greeting on Home for a new account</note>
       </notes>
       <segment state="translated">
-        <source>Just counts under a pseudonym, in our own database. No cookies, no ads, nothing shared.</source>
-        <target>Juste des comptages sous un pseudonyme, dans notre propre base de données. Pas de cookies, pas de pub, rien de partagé.</target>
+        <source>Start with your own shelf or choose games with friends.</source>
+        <target>Commence par ton étagère ou choisis des jeux avec tes amis.</target>
       </segment>
     </unit>
     <unit id="8878700331247603166">
@@ -16066,15 +16165,6 @@
       <segment state="translated">
         <source>Back</source>
         <target>Retour</target>
-      </segment>
-    </unit>
-    <unit id="8894032101147847060">
-      <notes>
-        <note category="description">Main heading of the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source> Every game you own, on one tidy shelf. </source>
-        <target>Tous tes jeux, sur une seule étagère bien rangée.</target>
       </segment>
     </unit>
     <unit id="8905995985388209337">
@@ -16285,15 +16375,6 @@
         <target><ph id="0" equiv="actor" disp="actor"/> a retiré <ph id="1" equiv="removed" disp="removed"/> de la présélection d’une soirée jeux</target>
       </segment>
     </unit>
-    <unit id="9014138025274858717">
-      <notes>
-        <note category="description">Browser tab title of the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source>Board Vault — Game night, remembered</source>
-        <target>Board Vault — Les soirées jeux, en mémoire</target>
-      </segment>
-    </unit>
     <unit id="9017823201463969971">
       <notes>
         <note category="description">History page when the history could not load</note>
@@ -16311,15 +16392,6 @@
       <segment state="translated">
         <source>Codenames</source>
         <target>Codenames</target>
-      </segment>
-    </unit>
-    <unit id="9028732455014719985">
-      <notes>
-        <note category="description">Text on the group&apos;s settings page</note>
-      </notes>
-      <segment state="translated">
-        <source>Keep the people in this private group, its invitations, and its shared game context in sync.</source>
-        <target>Garde à jour les personnes de ce groupe privé, ses invitations et ce qu’il partage.</target>
       </segment>
     </unit>
     <unit id="9029286143304711365">
@@ -16377,6 +16449,15 @@
         <target>Fond sombre, toujours.</target>
       </segment>
     </unit>
+    <unit id="9047890068694800528">
+      <notes>
+        <note category="description">After sending a game proposal for a game you own</note>
+      </notes>
+      <segment state="translated">
+        <source>It’s on your shelf now, waiting for review.</source>
+        <target>Il est sur ton étagère, en attente de vérification.</target>
+      </segment>
+    </unit>
     <unit id="9051495169044423604">
       <notes>
         <note category="description">Time of the landing example game night and how far away it is</note>
@@ -16402,15 +16483,6 @@
       <segment state="translated">
         <source>Top pick</source>
         <target>Meilleur choix</target>
-      </segment>
-    </unit>
-    <unit id="9069807487293978018">
-      <notes>
-        <note category="description">Text on the card that asks once about usage statistics</note>
-      </notes>
-      <segment state="translated">
-        <source> Board Vault is made by a tiny indie team. Leaving this on lets us count which pages get opened and where game nights get stuck, so we know what to fix next. </source>
-        <target>Board Vault est fait par une toute petite équipe indépendante. En laissant ceci activé, tu nous permets de compter les pages ouvertes et de voir où les soirées jeux coincent, pour savoir quoi corriger en priorité.</target>
       </segment>
     </unit>
     <unit id="907136822175606758">
@@ -16528,15 +16600,6 @@
       <segment state="translated">
         <source>Browse the catalog and add games that would make a good next group purchase.</source>
         <target>Parcours le catalogue et ajoute des jeux qui feraient un bon prochain achat pour le groupe.</target>
-      </segment>
-    </unit>
-    <unit id="9121545516857496887">
-      <notes>
-        <note category="description">Line under Invite your people on a group card on Home</note>
-      </notes>
-      <segment state="translated">
-        <source>Friends without an account can be added by name</source>
-        <target>Les personnes sans compte peuvent être ajoutées par leur nom</target>
       </segment>
     </unit>
     <unit id="912710545976275946">
@@ -16687,15 +16750,6 @@
       <segment state="translated">
         <source><ph id="0" equiv="actor" disp="actor"/> started the game night of <ph id="1" equiv="date" disp="night"/></source>
         <target><ph id="0" equiv="actor" disp="actor"/> a commencé la soirée jeux du <ph id="1" equiv="date" disp="night"/></target>
-      </segment>
-    </unit>
-    <unit id="926163655842070473">
-      <notes>
-        <note category="description">Paragraph under the main heading of the landing page</note>
-      </notes>
-      <segment state="translated">
-        <source> Board Vault keeps your collection organised. Add a game in seconds, filter by players, rate what you’ve played, and share the shelf with the people you play with. </source>
-        <target>Board Vault garde ta collection en ordre. Ajoute un jeu en quelques secondes, filtre par nombre de personnes, note ce que tu as joué et partage l’étagère avec les personnes avec qui tu joues.</target>
       </segment>
     </unit>
     <unit id="930048184672258456">
@@ -16850,15 +16904,6 @@
       <segment state="translated">
         <source>Loading the group’s people…</source>
         <target>Chargement des personnes du groupe…</target>
-      </segment>
-    </unit>
-    <unit id="982059176211776308">
-      <notes>
-        <note category="description">After sending a game proposal for a game you neither own nor want</note>
-      </notes>
-      <segment state="translated">
-        <source>We’ll add it to Board Vault and let you know when it’s ready.</source>
-        <target>Nous l’ajouterons à Board Vault et te préviendrons quand il sera prêt.</target>
       </segment>
     </unit>
     <unit id="983700320592848340">

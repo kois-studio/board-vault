@@ -1,5 +1,5 @@
 <app-page-header i18n-titleText="Title of the My Games page" titleText="My Games" [showActionButton]="true">
-    <ng-container i18n="Subtitle of the My Games page">The games you can bring. Only you see this list; groups use it when you decide together.</ng-container>
+    <ng-container i18n="Subtitle of the My Games page">Your groups see the games you own and your ratings. Your wishlist stays private.</ng-container>
 
     <a appButton class="action-button text-center" routerLink="/collection/browse" i18n="Button on the Collection and My Games pages that opens Browse">Add games</a>
 </app-page-header>
@@ -23,7 +23,7 @@
         <section class="rounded-2xl border border-dashed border-bv-border p-8 text-center" aria-labelledby="empty-collection-heading">
             <app-icon name="library" [size]="40" className="text-bv-primary" aria-hidden="true" />
             <h2 id="empty-collection-heading" class="mt-3 text-xl font-semibold" i18n="Heading of the empty state of My Games">Start with the games you actually bring to the table</h2>
-            <p class="mx-auto mt-2 max-w-xl text-secondary" i18n="Empty state of My Games">A few real games make group suggestions useful. Add your first five, then invite friends or choose what to play together.</p>
+            <p class="mx-auto mt-2 max-w-xl text-secondary" i18n="Empty state of My Games">Add the games you can bring. You can start with one.</p>
             <div class="mt-5 flex flex-wrap justify-center gap-3">
                 <a appButton routerLink="/collection/browse" i18n="Button in the empty state of My Games that opens Browse">Add your first game</a>
                 <a appButton variant="secondary" routerLink="/dashboard" i18n="Button in the empty state of My Games that opens Home">Go to groups</a>
