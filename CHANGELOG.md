@@ -15,6 +15,16 @@ details.
 
 ### Added
 
+- Try a four- or six-player game night on the landing page. From Home,
+  add friends by name, invite them by username or start a shelf.
+- What to play treats available time as a limit. Choose whether to favor
+  longer games. Unknown durations appear separately when a limit is set.
+- Record a team win, a team loss or a game without scores for each play.
+  Shared outcomes count toward plays without adding individual victories.
+- Planning shows dates on shortcuts, separates confirmed and unconfirmed
+  players and links directly to the shortlist. Group insights and setup
+  analytics now distinguish more ways people use Board Vault.
+
 - "This is me" (#278). Someone who joins a group that recorded people
   without an account picks which of them they are, or says they're new. The
   page shows each person's games and game nights; an invitation that

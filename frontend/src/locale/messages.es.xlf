@@ -5568,6 +5568,15 @@
         <target>Invita a las personas con las que juegas</target>
       </segment>
     </unit>
+    <unit id="3810387146156583247">
+      <notes>
+        <note category="description">On the page of a recorded game night, under its title</note>
+      </notes>
+      <segment state="translated">
+        <source>Saved in group history. You can still add or edit results for each play.</source>
+        <target>Guardada en el historial del grupo. Puedes añadir o editar los resultados de cada partida.</target>
+      </segment>
+    </unit>
     <unit id="3815482329321534258">
       <notes>
         <note category="description">After recording a game night</note>
@@ -16850,15 +16859,6 @@
       <segment state="translated">
         <source>We couldn’t confirm your new avatar was saved. Try again.</source>
         <target>No hemos podido confirmar que tu nuevo avatar se haya guardado. Inténtalo de nuevo.</target>
-      </segment>
-    </unit>
-    <unit id="939181440005684591">
-      <notes>
-        <note category="description">On the page of a recorded game night, under its title</note>
-      </notes>
-      <segment state="translated">
-        <source>Part of the group’s history. You can still record who won each game.</source>
-        <target>Forma parte del historial del grupo. Aún puedes registrar quién ganó cada juego.</target>
       </segment>
     </unit>
     <unit id="940628803239907847">

@@ -31,7 +31,7 @@
             <summary class="cursor-pointer font-semibold text-bv-primary" i18n="Expand the explanation of a game suggestion">Why this pick?</summary>
             <div class="mt-2"><app-badge [text]="fitText()" [attr.aria-label]="fitLabel()" /></div>
             <ul class="mt-2 space-y-1 wrap-anywhere">
-                @for (reason of reasons(); track reason) {
+                @for (reason of reasons().slice(0, -1); track reason) {
                 <li class="flex gap-2"><app-icon name="check" [size]="16" className="mt-0.5 shrink-0 text-bv-success" aria-hidden="true" /><span>{{ reason }}</span></li>
                 }
             </ul>

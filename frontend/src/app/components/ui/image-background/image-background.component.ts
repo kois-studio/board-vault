@@ -65,9 +65,7 @@ export class ImageBackgroundComponent {
     public readonly showsImage = computed(() => !!this.src() && !this.hasError())
     public readonly initials = computed(() => titleInitials(this.title()))
     public readonly tileColours = computed(() =>
-        !this.showsImage() && !this.src() && this.title()
-            ? TILE_COLOURS[Math.abs(Math.trunc(this.seed())) % TILE_COLOURS.length]
-            : 'bg-bv-surface-2',
+        !this.showsImage() && this.title() ? TILE_COLOURS[Math.abs(Math.trunc(this.seed())) % TILE_COLOURS.length] : 'bg-bv-surface-2',
     )
 
     public unavailableLabel(): string {

@@ -44,6 +44,16 @@ describe('ImageBackgroundComponent', () => {
         expect(fixture.nativeElement.textContent).toContain('Artwork unavailable')
     })
 
+    it('uses the title tile for failed covers in small game thumbnails', () => {
+        fixture.componentRef.setInput('src', 'https://images.example.test/broken.webp')
+        fixture.componentRef.setInput('title', 'Root')
+        fixture.detectChanges()
+        fixture.nativeElement.querySelector('img').dispatchEvent(new Event('error'))
+        fixture.detectChanges()
+        expect(fixture.nativeElement.querySelector('.artwork-tile-initials')?.textContent).toBe('RO')
+        expect(fixture.nativeElement.textContent).not.toContain('Artwork unavailable')
+    })
+
     it('draws the title on a tile when a game has no artwork (#387)', () => {
         fixture.componentRef.setInput('title', 'Ticket to Ride')
         fixture.componentRef.setInput('seed', 4)

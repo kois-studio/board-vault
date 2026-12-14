@@ -100,6 +100,7 @@ async function assertKeyboardTraversal(page: Page, route: string, width: number)
                 tagName: element.tagName,
                 name:
                     element.getAttribute('aria-label') ||
+                    element.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent?.trim()).join(' ').trim() ||
                     associatedLabel?.replace(/\s+/g, ' ').trim() ||
                     element.textContent?.replace(/\s+/g, ' ').trim() ||
                     '',

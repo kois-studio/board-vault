@@ -5669,6 +5669,15 @@
         <source>Invite the people you play with</source>
       </segment>
     </unit>
+    <unit id="3810387146156583247">
+      <notes>
+        <note category="location">src/app/components/session-summary/session-summary.component.ts</note>
+        <note category="description">On the page of a recorded game night, under its title</note>
+      </notes>
+      <segment>
+        <source>Saved in group history. You can still add or edit results for each play.</source>
+      </segment>
+    </unit>
     <unit id="3815482329321534258">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -17148,15 +17157,6 @@
       </notes>
       <segment>
         <source>We couldn’t confirm your new avatar was saved. Try again.</source>
-      </segment>
-    </unit>
-    <unit id="939181440005684591">
-      <notes>
-        <note category="location">src/app/components/session-summary/session-summary.component.ts</note>
-        <note category="description">On the page of a recorded game night, under its title</note>
-      </notes>
-      <segment>
-        <source>Part of the group’s history. You can still record who won each game.</source>
       </segment>
     </unit>
     <unit id="940628803239907847">
