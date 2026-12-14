@@ -113,13 +113,13 @@
         <source>View invitations</source>
       </segment>
     </unit>
-    <unit id="1038806206534449996">
+    <unit id="1038553149738130939">
       <notes>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
-        <note category="description">Under a group&apos;s standings before any winner is recorded</note>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Result entry for one play</note>
       </notes>
       <segment>
-        <source>No winners recorded yet. Mark who won on a session page and the table ranks by wins.</source>
+        <source>How did you play?</source>
       </segment>
     </unit>
     <unit id="1039469030033012125">
@@ -5269,6 +5269,15 @@
         <source>Based on <ph id="0" equiv="INTERPOLATION" disp="{{ goingCount }}"/> going and <ph id="1" equiv="INTERPOLATION_1" disp="{{ comingCount - goingCount }}"/> unconfirmed. Suggestions change with attendance.</source>
       </segment>
     </unit>
+    <unit id="3607738367546184247">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Keep scores by player</note>
+      </notes>
+      <segment>
+        <source>Individual results</source>
+      </segment>
+    </unit>
     <unit id="3609832365456512966">
       <notes>
         <note category="location">src/app/pages/privacy/privacy-page.component.html</note>
@@ -6636,6 +6645,15 @@
         <source>Invitations could not be loaded.</source>
       </segment>
     </unit>
+    <unit id="4190038463128912859">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">The group intentionally skipped scoring</note>
+      </notes>
+      <segment>
+        <source>No score kept</source>
+      </segment>
+    </unit>
     <unit id="4190096870730046834">
       <notes>
         <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
@@ -6916,6 +6934,15 @@
         <source><ph id="0" equiv="person" disp="actor"/> removed <ph id="1" equiv="game" disp="game"/> from their games in <ph id="2" equiv="group" disp="group"/>.</source>
       </segment>
     </unit>
+    <unit id="4311696738810687873">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Shared result for a cooperative game</note>
+      </notes>
+      <segment>
+        <source>We won together</source>
+      </segment>
+    </unit>
     <unit id="4332051178768718411">
       <notes>
         <note category="location">src/app/pages/group-person-claim/group-person-claim.component.html</note>
@@ -6977,6 +7004,15 @@
       </notes>
       <segment>
         <source>Your password may be compromised. To protect your account, please continue with an alternative sign-in method. You will be required to reset your password after signing in.</source>
+      </segment>
+    </unit>
+    <unit id="437359169372348692">
+      <notes>
+        <note category="location">src/app/pages/group-view/group-view.component.html</note>
+        <note category="description">Under a group&apos;s standings before any winner is recorded</note>
+      </notes>
+      <segment>
+        <source>No individual wins recorded yet. Team results count as plays without changing personal wins.</source>
       </segment>
     </unit>
     <unit id="4374577067314941890">
@@ -8856,7 +8892,7 @@
     <unit id="5270883622503105591">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
-        <note category="description">Link after recording a game night, to the played games where you mark who won</note>
+        <note category="description">Button that opens the form for who won a game</note>
       </notes>
       <segment>
         <source>Record who won</source>
@@ -9598,6 +9634,15 @@
       </notes>
       <segment>
         <source>a number</source>
+      </segment>
+    </unit>
+    <unit id="5687612469820464178">
+      <notes>
+        <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.html</note>
+        <note category="description">Time preference on What to play</note>
+      </notes>
+      <segment>
+        <source>Prefer games closer to the time limit</source>
       </segment>
     </unit>
     <unit id="5688353602980504681">
@@ -12936,7 +12981,7 @@
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
         <note category="location">src/app/pages/play-page/upcoming-sessions-page/upcoming-sessions-page.component.ts</note>
-        <note category="description">Button on a planned game night whose day has passed: opens it to mark what was played</note>
+        <note category="description">Link after recording a game night, to the played games where you mark who won</note>
       </notes>
       <segment>
         <source>Record results</source>
@@ -15153,6 +15198,15 @@
         <source>Could not save attendance. Your previous attendance state was restored; try again.</source>
       </segment>
     </unit>
+    <unit id="830324235533783647">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Shared outcome replaces scores</note>
+      </notes>
+      <segment>
+        <source>Saving replaces individual results for this play. Personal wins stay separate.</source>
+      </segment>
+    </unit>
     <unit id="8303840094006173473">
       <notes>
         <note category="location">src/app/pages/play-page/recommendations-page/recommendations-page.component.ts</note>
@@ -16941,6 +16995,15 @@
       </notes>
       <segment>
         <source>Error saving review</source>
+      </segment>
+    </unit>
+    <unit id="9172585736322832585">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Shared result for a cooperative game</note>
+      </notes>
+      <segment>
+        <source>We lost together</source>
       </segment>
     </unit>
     <unit id="9174716236566498100">

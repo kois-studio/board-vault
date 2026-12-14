@@ -76,6 +76,9 @@ with the owner. A member with an account whose games or preferences someone
 else changes is told ("Ana says you have Catan").
 
 The What to play filters can be collapsed without resetting selections.
+The time limit is a ceiling. A 45-minute game and a 90-minute game get the
+same duration score under a two-hour limit. “Prefer games closer to the time
+limit” turns the proximity bonus back on. No limit clears this preference.
 With a time limit, suggestions with unknown duration follow known matches
 and are excluded from the count of games that fit. The next longer preset is
 offered on an empty result. Why this pick? opens the score and reasons.
@@ -242,7 +245,13 @@ stay on record as absent. Former people
 already in the recording can stay. Changing active invitations is restricted
 to the organizer. Another edit, results save, or lifecycle change invalidates
 a stale form: saving answers 409 and asks to reload, without overwriting it.
-Any group member can save results separately for each play.
+Any group member can save results separately for each play. On a completed
+night, open Record results and choose individual wins and scores, a team
+win or loss, or No score kept. Saving a shared outcome replaces individual
+results for that play. It still counts as a play for each player. Only
+individual wins affect the ranking. A blank form clears the result, so the
+night can prompt again. The quick editor during live play still records
+individual scores for a single play.
 
 Start the night live, offered on the Record flow's first step, uses the who
 step and creates an active night using the current server time, without requiring games or an earlier planned session.

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsISO8601, IsOptional, Matches, Max, Min } from 'class-validator'
+import { ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, Matches, Max, Min } from 'class-validator'
 
 import { GameCompleteDto } from '../../../common/types/game.type.js'
 import { GROUP_PERSON_STANDINGS, type GroupPersonStanding } from '../../../common/types/group-person.type.js'
@@ -225,6 +225,11 @@ export class RecommendationRequestBody {
     @Max(1440)
     availableMinutes?: number
 
+    @ApiPropertyOptional({ default: false, description: 'Prefer games closer to the limit. No effect without a time limit.' })
+    @IsOptional()
+    @IsBoolean()
+    preferLonger?: boolean
+
     @ApiProperty({ example: 'balanced', enum: ['balanced', 'fresh', 'favorite'], required: false })
     @IsOptional()
     @IsIn(['balanced', 'fresh', 'favorite'])
@@ -251,6 +256,11 @@ export class ParticipantRecommendationRequestBody {
     @Min(1)
     @Max(1440)
     availableMinutes?: number
+
+    @ApiPropertyOptional({ default: false, description: 'Prefer games closer to the limit. No effect without a time limit.' })
+    @IsOptional()
+    @IsBoolean()
+    preferLonger?: boolean
 
     @ApiProperty({ example: 'balanced', enum: ['balanced', 'fresh', 'favorite'], required: false })
     @IsOptional()

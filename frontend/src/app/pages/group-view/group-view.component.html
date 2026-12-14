@@ -292,7 +292,7 @@
                                     <article class="rounded-2xl border border-bv-border bg-bv-surface p-5 shadow-sm">
                                         <h3 class="font-semibold" i18n="Heading of a group's standings">Standings</h3>
                                         @if (insights.gamesWithWinner === 0) {
-                                            <p class="mt-1 text-sm text-secondary" i18n="Under a group's standings before any winner is recorded">No winners recorded yet. Mark who won on a session page and the table ranks by wins.</p>
+                                            <p class="mt-1 text-sm text-secondary" i18n="Under a group's standings before any winner is recorded">No individual wins recorded yet. Team results count as plays without changing personal wins.</p>
                                             @if (recentGroupHistoryComputed()[0]; as last) {
                                                 <a class="text-sm font-semibold text-bv-primary underline" [routerLink]="['/sessions', last.meetData.id]" i18n="Open the most recent night to record results">Open last game night</a>
                                             }

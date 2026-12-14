@@ -186,15 +186,22 @@ describe('PlayService history', () => {
             recommendations: [
                 expect.objectContaining({
                     gameData: expect.objectContaining({ id: 42, title: 'Mejor juego', titleLanguage: 'es' }),
-                    score: 91,
+                    score: 76,
                 }),
-                expect.objectContaining({ gameData: expect.objectContaining({ id: 21 }), score: 70 }),
+                expect.objectContaining({ gameData: expect.objectContaining({ id: 21 }), score: 50 }),
                 // A higher score does not put an unknown duration ahead of a known fit.
                 expect.objectContaining({ gameData: expect.objectContaining({ id: 31 }), score: 80 }),
             ],
             noResultReason: null,
         })
         expect(database.getRecommendationCandidates).toHaveBeenCalledWith(7, [1, 2], 2, 'es', 120)
+        const longer = await service.getRecommendations(
+            1,
+            { groupId: 7, attendeeIds: [1, 2], availableMinutes: 120, preferLonger: true },
+            'es',
+        )
+
+        expect(longer.recommendations.map(game => game.score)).toEqual([91, 70, 80])
     })
 
     it('names selected group people when explaining participant recommendations', async () => {
@@ -275,6 +282,7 @@ describe('PlayService history', () => {
                     groupId: 7,
                     attendeeIds: [1, 2],
                     availableMinutes: 120,
+                    preferLonger: true,
                     decisionLens: 'fresh',
                 },
                 'es',

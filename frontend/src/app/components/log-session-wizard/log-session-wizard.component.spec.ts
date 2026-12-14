@@ -409,6 +409,23 @@ describe('LogSessionWizardComponent games step', () => {
         expect(component.hasParticipantsForEveryGame()).toBe(false)
     })
 
+    it('preserves the shared result of each round when editing a night', async () => {
+        const games = [
+            { gameId: 48, participantIds: [1], outcome: 'team_win' as const },
+            { gameId: 48, participantIds: [1], outcome: 'team_loss' as const },
+        ]
+        await setup([], {
+            groupId: 1,
+            sessionDate: '2026-10-03T12:00:00Z',
+            timezone: 'Europe/Madrid',
+            attendeeIds: [1],
+            games,
+            revision: 8,
+        })
+        await shelfRead()
+        expect(component.recordedPlays()).toEqual(games)
+    })
+
     it('restores mixed legacy accounts and group people with results, despite overlapping same-group loads', async () => {
         const people = new Subject<{ people: Array<ReturnType<typeof linkedPerson>> }>()
         const play = {

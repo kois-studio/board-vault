@@ -112,6 +112,7 @@ export class PlayService {
                     row,
                     body.attendeeIds.length,
                     body.availableMinutes,
+                    body.preferLonger,
                     feedbackByGame.get(Number(row[0])),
                     decisionLens,
                 ),
@@ -192,6 +193,7 @@ export class PlayService {
                     row,
                     body.groupPersonIds.length,
                     body.availableMinutes,
+                    body.preferLonger,
                     feedbackByGame.get(Number(row[0])),
                     decisionLens,
                     Number(row[10] ?? 0),
@@ -294,6 +296,7 @@ export class PlayService {
         row: { [key: number]: unknown },
         attendeeCount: number,
         availableMinutes?: number,
+        preferLonger = false,
         feedback: { interestedCount: number; notForUsCount: number } = { interestedCount: 0, notForUsCount: 0 },
         decisionLens: RecommendationDecisionLens = 'balanced',
         participantPreferenceScore = 0,
@@ -307,7 +310,7 @@ export class PlayService {
         const averageReview = row[8] === null || row[8] === undefined ? null : Number(row[8])
         const lastPlayedAt = row[9] === null || row[9] === undefined ? null : toIsoDate(String(row[9]))
         const durationScore =
-            availableMinutes !== undefined && gameAvgDuration > 0
+            preferLonger && availableMinutes !== undefined && gameAvgDuration > 0
                 ? Math.round(20 * Math.max(0, 1 - Math.abs(availableMinutes - gameAvgDuration) / availableMinutes))
                 : 0
         const feedbackScore = Math.min(12, feedback.interestedCount * 4) - Math.min(12, feedback.notForUsCount * 6)

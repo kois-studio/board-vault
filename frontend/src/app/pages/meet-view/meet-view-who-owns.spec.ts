@@ -72,6 +72,9 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
         }>,
     } = {}) => {
         const api = {
+            savePlayResults: vi
+                .fn()
+                .mockReturnValue(of({ revision: 2, games: [{ gameId: 5, participantIds: [1, 2], outcome: 'team_win' }] })),
             getSessionDetailsById: vi.fn().mockReturnValue(of(meet)),
             getSessionRecording: vi
                 .fn()
@@ -137,6 +140,24 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
             )
         return { element, api, dataService, toast, shelfEditions, settle, played, asking, answer }
     }
+
+    it('saves a cooperative outcome instead of individual scores for a single play', async () => {
+        const { element, api, settle } = await setup({ meet: night({ playedGames: [5] }) })
+        const click = async (label: string) => {
+            const button = [...element.querySelectorAll<HTMLButtonElement>('article button')].find(
+                (item) => item.textContent?.trim() === label,
+            )
+            expect(button).toBeDefined()
+            button?.click()
+            await settle()
+        }
+        await click('Record results')
+        await click('We won together')
+        expect(element.querySelector('article input[type="number"]')).toBeNull()
+        await click('Save results')
+        expect(api.savePlayResults).toHaveBeenCalledWith(70, 0, { revision: 1, outcome: 'team_win', results: [] })
+        expect(element.querySelector('article')?.textContent).toContain('We won together')
+    })
 
     it('asks the people who were there about the played game nobody in the group has, and no other', async () => {
         const { element, played, asking, answer } = await setup()

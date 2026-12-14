@@ -90,6 +90,7 @@ export class RecommendationsPageComponent {
     private requestedAttendeeIds: Array<number> | undefined
     /** Bumped on every load of the group's people, so a slow answer for an older choice is ignored. */
     private peopleLoadVersion = 0
+    public readonly preferLonger = signal(false)
     public readonly availableMinutes = signal<number | null>(120)
     public readonly decisionLens = signal<RecommendationDecisionLens>('balanced')
     public readonly recommendations = signal<RecommendationsType | null>(null)
@@ -229,6 +230,7 @@ export class RecommendationsPageComponent {
                 !this.groupPeopleError() &&
                 this.selectedAttendeeIds().length > 0
             this.availableMinutes()
+            this.preferLonger()
             this.decisionLens()
             if (!ready) return
             const timer = setTimeout(() => untracked(() => void this.loadRecommendations()), RELOAD_DELAY_MS)
@@ -333,6 +335,7 @@ export class RecommendationsPageComponent {
 
     public setAvailableMinutes(minutes: number | null): void {
         this.availableMinutes.set(minutes)
+        if (minutes === null) this.preferLonger.set(false)
     }
 
     public setDecisionLens(value: string): void {
@@ -392,12 +395,14 @@ export class RecommendationsPageComponent {
                           groupId,
                           groupPersonIds: attendeeIds,
                           ...(availableMinutes ? { availableMinutes } : {}),
+                          ...(availableMinutes && this.preferLonger() ? { preferLonger: true } : {}),
                           decisionLens: this.decisionLens(),
                       })
                     : this.api.getRecommendations({
                           groupId,
                           attendeeIds,
                           ...(availableMinutes ? { availableMinutes } : {}),
+                          ...(availableMinutes && this.preferLonger() ? { preferLonger: true } : {}),
                           decisionLens: this.decisionLens(),
                       }),
             )

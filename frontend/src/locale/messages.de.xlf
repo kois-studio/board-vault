@@ -109,13 +109,13 @@
         <target>Einladungen ansehen</target>
       </segment>
     </unit>
-    <unit id="1038806206534449996">
+    <unit id="1038553149738130939">
       <notes>
-        <note category="description">Under a group&apos;s standings before any winner is recorded</note>
+        <note category="description">Result entry for one play</note>
       </notes>
       <segment state="translated">
-        <source>No winners recorded yet. Mark who won on a session page and the table ranks by wins.</source>
-        <target>Noch keine Siege eingetragen. Trag auf der Seite eines Spieleabends ein, wer gewonnen hat, dann sortiert die Tabelle nach Siegen.</target>
+        <source>How did you play?</source>
+        <target>Wie habt ihr gespielt?</target>
       </segment>
     </unit>
     <unit id="1039469030033012125">
@@ -5180,6 +5180,15 @@
         <target>Zusagen: <ph id="0" equiv="INTERPOLATION" disp="{{ goingCount }}"/>. Unbestätigt: <ph id="1" equiv="INTERPOLATION_1" disp="{{ comingCount - goingCount }}"/>. Die Vorschläge ändern sich je nach Teilnehmerzahl.</target>
       </segment>
     </unit>
+    <unit id="3607738367546184247">
+      <notes>
+        <note category="description">Keep scores by player</note>
+      </notes>
+      <segment state="translated">
+        <source>Individual results</source>
+        <target>Einzelergebnisse</target>
+      </segment>
+    </unit>
     <unit id="3609832365456512966">
       <notes>
         <note category="description">Company that processes data for Board Vault, on the privacy page; the EU-US Data Privacy Framework is the legal name of a transfer mechanism</note>
@@ -6517,6 +6526,15 @@
         <target>Die Einladungen konnten nicht geladen werden.</target>
       </segment>
     </unit>
+    <unit id="4190038463128912859">
+      <notes>
+        <note category="description">The group intentionally skipped scoring</note>
+      </notes>
+      <segment state="translated">
+        <source>No score kept</source>
+        <target>Ohne Wertung</target>
+      </segment>
+    </unit>
     <unit id="4190096870730046834">
       <notes>
         <note category="description">Subtitle of the History page filtered to one group</note>
@@ -6795,6 +6813,15 @@
         <target><ph id="0" equiv="person" disp="actor"/> hat <ph id="1" equiv="game" disp="game"/> aus den eigenen Spielen entfernt, in <ph id="2" equiv="group" disp="group"/>.</target>
       </segment>
     </unit>
+    <unit id="4311696738810687873">
+      <notes>
+        <note category="description">Shared result for a cooperative game</note>
+      </notes>
+      <segment state="translated">
+        <source>We won together</source>
+        <target>Gemeinsam gewonnen</target>
+      </segment>
+    </unit>
     <unit id="4332051178768718411">
       <notes>
         <note category="description">One of the numbers on the page where you take over a person prepared for you in a group, followed by 3 / 1</note>
@@ -6856,6 +6883,15 @@
       <segment state="translated">
         <source>Your password may be compromised. To protect your account, please continue with an alternative sign-in method. You will be required to reset your password after signing in.</source>
         <target>Ihr Passwort ist möglicherweise kompromittiert. Melden Sie sich zum Schutz Ihres Kontos mit einer anderen Methode an. Nach der Anmeldung müssen Sie Ihr Passwort zurücksetzen.</target>
+      </segment>
+    </unit>
+    <unit id="437359169372348692">
+      <notes>
+        <note category="description">Under a group&apos;s standings before any winner is recorded</note>
+      </notes>
+      <segment state="translated">
+        <source>No individual wins recorded yet. Team results count as plays without changing personal wins.</source>
+        <target>Noch keine Einzelsiege eingetragen. Teamergebnisse zählen als Partien und ändern die persönlichen Siege nicht.</target>
       </segment>
     </unit>
     <unit id="4374577067314941890">
@@ -8708,7 +8744,7 @@
     </unit>
     <unit id="5270883622503105591">
       <notes>
-        <note category="description">Link after recording a game night, to the played games where you mark who won</note>
+        <note category="description">Button that opens the form for who won a game</note>
       </notes>
       <segment state="translated">
         <source>Record who won</source>
@@ -9438,6 +9474,15 @@
       <segment state="translated">
         <source>a number</source>
         <target>eine Zahl enthalten</target>
+      </segment>
+    </unit>
+    <unit id="5687612469820464178">
+      <notes>
+        <note category="description">Time preference on What to play</note>
+      </notes>
+      <segment state="translated">
+        <source>Prefer games closer to the time limit</source>
+        <target>Spiele bevorzugen, die das Zeitlimit fast ausschöpfen</target>
       </segment>
     </unit>
     <unit id="5688353602980504681">
@@ -12727,7 +12772,7 @@
     </unit>
     <unit id="7219158508769872160">
       <notes>
-        <note category="description">Button on a planned game night whose day has passed: opens it to mark what was played</note>
+        <note category="description">Link after recording a game night, to the played games where you mark who won</note>
       </notes>
       <segment state="translated">
         <source>Record results</source>
@@ -14888,6 +14933,15 @@
         <target>Die Anwesenheit konnte nicht gespeichert werden. Der vorherige Stand wurde wiederhergestellt; versuch es noch einmal.</target>
       </segment>
     </unit>
+    <unit id="830324235533783647">
+      <notes>
+        <note category="description">Shared outcome replaces scores</note>
+      </notes>
+      <segment state="translated">
+        <source>Saving replaces individual results for this play. Personal wins stay separate.</source>
+        <target>Beim Speichern werden die Einzelergebnisse dieser Partie ersetzt. Persönliche Siege zählen separat.</target>
+      </segment>
+    </unit>
     <unit id="8303840094006173473">
       <notes>
         <note category="description">Toast when a suggested game could not be put on a planned night</note>
@@ -16645,6 +16699,15 @@
       <segment state="translated">
         <source>Error saving review</source>
         <target>Die Bewertung konnte nicht gespeichert werden</target>
+      </segment>
+    </unit>
+    <unit id="9172585736322832585">
+      <notes>
+        <note category="description">Shared result for a cooperative game</note>
+      </notes>
+      <segment state="translated">
+        <source>We lost together</source>
+        <target>Gemeinsam verloren</target>
       </segment>
     </unit>
     <unit id="9174716236566498100">

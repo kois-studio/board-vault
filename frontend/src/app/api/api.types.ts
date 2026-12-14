@@ -502,6 +502,7 @@ export type CreatePlaySessionRequest = {
         gameId: number
         participantIds?: Array<number>
         participantPersonIds?: Array<number>
+        outcome?: 'team_win' | 'team_loss' | 'unscored'
         results?: Array<{ accountId?: number; groupPersonId?: number; isWinner: boolean; score?: number | null }>
     }>
 }

@@ -61,6 +61,7 @@ interface MatrixCell {
 }
 
 type PlayChoice = {
+    outcome?: CreatePlaySessionRequest['games'][number]['outcome']
     key: number
     gameId: number
     participantIds: number[]
@@ -137,6 +138,7 @@ export class LogSessionWizardComponent {
     })
     readonly extras = signal<GameCompleteType[]>([])
     readonly additionalPlays = signal<PlayChoice[]>([])
+    readonly primaryOutcomes = signal<Record<number, PlayChoice['outcome']>>({})
     readonly primaryResults = signal<Record<number, PlayChoice['results']>>({})
     private pendingRecording: SessionRecording | null = null
     private revision = 0
@@ -982,6 +984,7 @@ export class LogSessionWizardComponent {
                 participantIds: this.matrix()
                     .filter((cell) => cell.gameId === game.id && cell.selected)
                     .map((cell) => cell.attendeeId),
+                outcome: this.primaryOutcomes()[game.id],
                 results: this.primaryResults()[game.id] ?? {},
             }
             return [first, ...this.playsFor(game.id)].map((play) => {
@@ -1000,6 +1003,7 @@ export class LogSessionWizardComponent {
                     ...(this.usesGroupPeople() && people.some((id) => id > 0)
                         ? { participantPersonIds: people.filter((id) => id > 0) }
                         : {}),
+                    ...(play.outcome ? { outcome: play.outcome } : {}),
                     ...(results.length ? { results } : {}),
                 }
             })
@@ -1051,6 +1055,7 @@ export class LogSessionWizardComponent {
         // The recording lists its games in the order they were played (#379).
         this.playOrder.set([...new Set(recording.games.map((play) => play.gameId))])
         const primary = new Set<number>()
+        const outcomes: Record<number, PlayChoice['outcome']> = {}
         const results: Record<number, PlayChoice['results']> = {}
         const extra: PlayChoice[] = []
         const matrix: MatrixCell[] = []
@@ -1064,9 +1069,11 @@ export class LogSessionWizardComponent {
                     { isWinner: result.isWinner, score: result.score ?? null },
                 ]),
             )
-            if (primary.has(play.gameId)) extra.push({ key: this.nextPlayKey++, gameId: play.gameId, participantIds, results: playResults })
+            if (primary.has(play.gameId))
+                extra.push({ key: this.nextPlayKey++, gameId: play.gameId, participantIds, outcome: play.outcome, results: playResults })
             else {
                 primary.add(play.gameId)
+                outcomes[play.gameId] = play.outcome
                 results[play.gameId] = playResults
                 for (const id of ids) {
                     matrix.push({ gameId: play.gameId, attendeeId: id, selected: participantIds.includes(id) })
@@ -1075,6 +1082,7 @@ export class LogSessionWizardComponent {
             }
         }
         this.matrix.set(matrix)
+        this.primaryOutcomes.set(outcomes)
         this.primaryResults.set(results)
         this.additionalPlays.set(extra)
     }

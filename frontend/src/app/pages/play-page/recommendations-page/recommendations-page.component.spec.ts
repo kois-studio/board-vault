@@ -263,6 +263,13 @@ describe('RecommendationsPageComponent when the group people cannot be loaded', 
         expect(document.activeElement).toBe(byTestId('people-chips')?.querySelector('button'))
         await afterReloadDelay()
         expect(api.getParticipantRecommendations).toHaveBeenCalledWith(expect.objectContaining({ groupId: 7, groupPersonIds: [13] }))
+        expect(component.preferLonger()).toBe(false)
+        component.preferLonger.set(true)
+        fixture.detectChanges()
+        await afterReloadDelay()
+        expect(api.getParticipantRecommendations).toHaveBeenLastCalledWith(expect.objectContaining({ preferLonger: true }))
+        component.setAvailableMinutes(null)
+        expect(component.preferLonger()).toBe(false)
     })
 
     it('shows the message again when Retry fails too', async () => {

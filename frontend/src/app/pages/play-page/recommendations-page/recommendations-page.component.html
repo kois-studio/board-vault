@@ -88,6 +88,12 @@
                             <button type="button" class="app-chip" [attr.aria-pressed]="availableMinutes() === option.minutes" (click)="setAvailableMinutes(option.minutes)">{{ option.label }}</button>
                         }
                     </div>
+                    @if (availableMinutes()) {
+                        <label class="mt-1 flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" [checked]="preferLonger()" (change)="preferLonger.set($any($event.target).checked)" />
+                            <span i18n="Time preference on What to play">Prefer games closer to the time limit</span>
+                        </label>
+                    }
                 </fieldset>
                 <fieldset class="min-w-0">
                     <legend class="mb-2 text-sm font-semibold" i18n="Label of the mood choice on What to play">What are you in the mood for?</legend>

@@ -11135,6 +11135,11 @@
             "example": 120,
             "description": "Maximum desired game duration in minutes."
           },
+          "preferLonger": {
+            "type": "boolean",
+            "default": false,
+            "description": "Prefer games closer to the limit. No effect without a time limit."
+          },
           "decisionLens": {
             "type": "string",
             "example": "balanced",
@@ -11387,6 +11392,11 @@
           "availableMinutes": {
             "type": "number",
             "example": 120
+          },
+          "preferLonger": {
+            "type": "boolean",
+            "default": false,
+            "description": "Prefer games closer to the limit. No effect without a time limit."
           },
           "decisionLens": {
             "type": "string",
@@ -12161,6 +12171,15 @@
       "PlaySessionGameBody": {
         "type": "object",
         "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "team_win",
+              "team_loss",
+              "unscored"
+            ],
+            "description": "Shared outcome instead of individual results. Omit for individual or missing results."
+          },
           "results": {
             "type": "array",
             "items": {
@@ -12323,6 +12342,15 @@
             "items": {
               "$ref": "#/components/schemas/GameResultBody"
             }
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "team_win",
+              "team_loss",
+              "unscored"
+            ],
+            "description": "Shared outcome instead of individual results. Omit for individual or missing results."
           },
           "revision": {
             "type": "number"
