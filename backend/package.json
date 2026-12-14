@@ -70,7 +70,16 @@
       "js-yaml": "5.4.2"
     },
     "multer": "2.5.0",
-    "minimatch@^10.0.0": "11.0.9",
+    "minimatch@^10.0.0": "11.0.13",
+    "@nestjs/cli": {
+      "minimatch": "11.0.13"
+    },
+    "cheerio-select": {
+      "css-what": "8.1.0"
+    },
+    "flat-cache": {
+      "rimraf": "6.1.5"
+    },
     "i18next": "26.3.4"
   },
   "packageManager": "npm@11.19.1",
