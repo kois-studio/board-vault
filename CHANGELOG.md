@@ -34,6 +34,11 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
