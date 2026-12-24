@@ -429,7 +429,7 @@
                                                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                         @for (game of markable; track game.id) {
                                                             @if (!meet.playedGames.includes(game.id)) {
-                                                                <button type="button" class="flex min-w-0 items-center gap-3 rounded-lg border border-bv-border bg-bv-surface p-2 text-left transition hover:border-bv-primary/50 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="isPersistingChanges || !game.active" (click)="onClickGame(game.id)">
+                                                                <button type="button" class="flex min-w-0 items-center gap-3 rounded-lg border border-bv-border bg-bv-surface p-2 text-left transition hover:border-bv-primary/50 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="isPersistingChanges || !(game.active || isOnTheNight(game.id))" (click)="onClickGame(game.id)">
                                                                     <image-background [src]="game.imageUrl" [title]="gameTitle(game)" [seed]="game.id" [alt]="gameTitle(game) | coverAlt" class="h-10 w-10 shrink-0" />
                                                                     <span class="min-w-0 flex-1">
                                                                         <span class="block truncate text-sm font-medium">{{ gameTitle(game) }}</span>
@@ -479,11 +479,11 @@
                                 }
                             </div>
                             @if (canShapeNight && isEditingShortlist) {
-                                <fieldset class="mb-4 rounded-lg border border-bv-primary/30 p-4">
+                                <fieldset class="mb-4 min-w-0 rounded-lg border border-bv-primary/30 p-4">
                                     <legend class="px-1 text-sm font-semibold" i18n="Heading of the shortlist editor of a game night">Choose from the games of the people coming</legend>
                                     <div class="mt-2 flex flex-wrap gap-2">
                                         @for (game of totalGames; track game.id) {
-                                            @if (game.active) {
+                                            @if (game.active || meet.plannedGames.includes(game.id)) {
                                                 <button type="button" class="app-chip" [attr.aria-pressed]="isPlannedGame(game.id)" [disabled]="isUpdatingShortlist" (click)="togglePlannedGame(game.id)">
                                                     <span class="truncate">{{ gameTitle(game) }}</span>
                                                 </button>
