@@ -53,6 +53,10 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Going back in the browser on History undoes the last filter. The address
+  changed, but the page kept the filter.
+- History filtered to a game that a group has not played says so, and the filter
+  still names the game. It read "All games" and said the group had no sessions.
 
 ## 0.1.0 — 2026-11-11
 
