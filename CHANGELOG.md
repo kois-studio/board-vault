@@ -45,6 +45,8 @@ details.
 - In groups with people added by name, your votes on What to play are still
   there when you come back, and count once, as yours, instead of once for each
   person selected.
+- On a phone, your name on your own page is no longer squeezed to one letter a
+  line by the buttons next to it.
 
 ## 0.1.0 — 2026-11-11
 
