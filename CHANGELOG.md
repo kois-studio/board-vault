@@ -53,6 +53,9 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- A long title of a single word breaks into lines instead of leaving the screen
+  on the game page, in recent activity, on History, in short notices and when
+  you choose the language of your copy.
 
 ## 0.1.0 — 2026-11-11
 

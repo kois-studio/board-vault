@@ -60,7 +60,7 @@
         @if (hasFilteredHistory() && (mostPlayedSummary() || groupIdFilter() || summaryLoading())) {
             <div class="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-3 text-sm">
                 @if (mostPlayedSummary(); as mostPlayed) {
-                    <p class="text-bv-text-muted" i18n="On History; the placeholder is a game title and how many game nights it was played in">Most played: <strong class="text-bv-text">{{ mostPlayed }}</strong></p>
+                    <p class="min-w-0 text-bv-text-muted wrap-anywhere" i18n="On History; the placeholder is a game title and how many game nights it was played in">Most played: <strong class="text-bv-text">{{ mostPlayed }}</strong></p>
                 } @else if (summaryLoading()) {
                     <!-- The most played game comes with the totals. -->
                     <span class="flex h-5 items-center" aria-hidden="true" data-testid="most-played-placeholder"><span class="h-3.5 w-56 max-w-full rounded bg-bv-border motion-safe:animate-pulse"></span></span>
