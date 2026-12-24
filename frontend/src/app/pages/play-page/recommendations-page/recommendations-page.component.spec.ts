@@ -97,6 +97,52 @@ describe('RecommendationsPageComponent history context', () => {
     })
 })
 
+describe('RecommendationsPageComponent and your votes', () => {
+    const vote = (gameId: number, yourFeedback: string | null) => ({
+        gameId,
+        yourFeedback,
+        interestedCount: 1,
+        notForUsCount: 0,
+        interestedBy: [],
+    })
+    const setup = () => {
+        const answer = new Subject<unknown>()
+        const component = Object.create(RecommendationsPageComponent.prototype) as RecommendationsPageComponent
+        Object.assign(component, {
+            api: { getRecommendationSignals: vi.fn().mockReturnValue(answer) },
+            selectedGroupId: signal(7),
+            recommendationSignals: signal(null),
+            feedbackState: signal({}),
+        })
+        const reply = (signals: Array<unknown>) => {
+            answer.next({ groupId: 7, signals })
+            answer.complete()
+        }
+        return { component, reply }
+    }
+
+    it('shows them again, without losing one still being saved', async () => {
+        const { component, reply } = setup()
+        const loaded = component.loadRecommendationSignals(7)
+        component.feedbackState.set({ 43: 'saving' })
+        reply([vote(42, 'interested'), vote(43, 'not_for_us'), vote(44, null)])
+        await loaded
+
+        expect(component.feedbackState()).toEqual({ 42: 'interested', 43: 'saving' })
+    })
+
+    it('does not show the votes of a group that is no longer chosen', async () => {
+        const { component, reply } = setup()
+        const loaded = component.loadRecommendationSignals(7)
+        component.selectedGroupId.set(8)
+        reply([vote(42, 'interested')])
+        await loaded
+
+        expect(component.feedbackState()).toEqual({})
+        expect(component.recommendationSignals()).toBeNull()
+    })
+})
+
 describe('RecommendationsPageComponent and the next game night', () => {
     const night = (overrides: Record<string, unknown>) => ({
         id: 21,

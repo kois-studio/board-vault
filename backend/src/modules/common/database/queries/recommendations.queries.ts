@@ -72,26 +72,22 @@ export class RecommendationQueries {
         })
     }
 
-    getParticipantRecommendationFeedbackForGroup(groupId: number) {
-        return this.database.execute({
-            sql: `
-                SELECT id, gameId, accountId, participantIds, feedback, createdAt
-                FROM RecommendationFeedbackParticipant
-                WHERE groupId = ?
-                ORDER BY createdAt DESC, id DESC
-            `,
-            args: [groupId],
-        })
-    }
-
+    /**
+     * The latest vote of each current member on each game. A vote is its author's, whoever was selected: groups with
+     * people keep theirs in a table of their own, and both count.
+     */
     getRecommendationFeedbackForGroup(groupId: number) {
         return this.database.execute({
             sql: `
-                WITH ranked AS (
+                WITH votes AS (
+                    SELECT id, gameId, accountId, groupId, feedback, createdAt FROM RecommendationFeedback WHERE groupId = ?
+                    UNION ALL
+                    SELECT id, gameId, accountId, groupId, feedback, createdAt FROM RecommendationFeedbackParticipant WHERE groupId = ?
+                ),
+                ranked AS (
                     SELECT id, gameId, accountId, groupId, feedback, createdAt,
                         ROW_NUMBER() OVER (PARTITION BY gameId, accountId ORDER BY createdAt DESC, id DESC) AS position
-                    FROM RecommendationFeedback
-                    WHERE groupId = ?
+                    FROM votes
                 )
                 SELECT
                     rf.id,
@@ -109,7 +105,7 @@ export class RecommendationQueries {
                 WHERE rf.position = 1
                 ORDER BY rf.createdAt DESC, rf.id DESC
             `,
-            args: [groupId],
+            args: [groupId, groupId],
         })
     }
 

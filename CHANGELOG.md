@@ -34,6 +34,12 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- In groups with people added by name, your votes on What to play are still
+  there when you come back, and count once, as yours, instead of once for each
+  person selected.
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
