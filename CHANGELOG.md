@@ -36,6 +36,8 @@ details.
 
 ### Fixed
 
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
 - A game night's shortlist, and what was played, can be saved after someone takes
   one of its games off their shelf. That game can be taken off the shortlist or
   marked as played.
