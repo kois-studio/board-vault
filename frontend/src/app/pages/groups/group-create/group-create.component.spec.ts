@@ -35,6 +35,31 @@ describe('GroupCreateComponent onboarding handoff', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/groups', 42, 'edit'])
     })
 
+    it('refuses a name of only spaces before sending it, and takes the spaces around a name off', async () => {
+        const createGroup = vi.fn().mockReturnValue(of({ success: true, groupId: 42 }))
+        await TestBed.configureTestingModule({
+            imports: [GroupCreateComponent],
+            providers: [
+                { provide: DataService, useValue: { currentUser: signal({ id: 7 }), createGroup } },
+                { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
+                { provide: ActivatedRoute, useValue: {} },
+            ],
+        }).compileComponents()
+        const fixture = TestBed.createComponent(GroupCreateComponent)
+        const component = fixture.componentInstance
+
+        component.groupNameForm.setValue('   ')
+        await component.onCreateGroup()
+        fixture.detectChanges()
+
+        expect(createGroup).not.toHaveBeenCalled()
+        expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Choose a group name to continue.')
+
+        component.groupNameForm.setValue('  Friday Crew ')
+        await component.onCreateGroup()
+        expect(createGroup).toHaveBeenCalledWith('Friday Crew')
+    })
+
     it('keeps the name and exposes a retryable error when creation fails', async () => {
         const router = { navigate: vi.fn().mockName('navigate').mockResolvedValue(true) }
         const dataService = {

@@ -53,6 +53,9 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- A name of only spaces is refused where you type it, when you create a group,
+  change your display name or propose a game, and for tags and categories in
+  Administration. Spaces around a name are no longer saved.
 
 ## 0.1.0 — 2026-11-11
 

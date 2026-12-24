@@ -2,6 +2,7 @@ import { ApiProperty, OmitType, PartialType, PickType } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
 import { IsInt, IsNotEmpty, IsString, MaxLength, Min } from 'class-validator'
 
+import { Trim } from '../decorators/trim.decorator.js'
 import { IsPlainName } from '../validators/is-plain-name.js'
 
 import { GameReviewDto } from './game-review.type.js'
@@ -31,6 +32,7 @@ export class LegacyCreateGroupParams {
     userId: number
 
     @ApiProperty({ example: "Friday game's group", description: 'The name of the new group.' })
+    @Trim()
     @IsString()
     @IsNotEmpty()
     @MaxLength(GROUP_NAME_MAX_LENGTH)
@@ -46,6 +48,7 @@ export class GroupDto {
     id: number
 
     @ApiProperty({ example: 'Example Group' })
+    @Trim()
     @IsString()
     @IsNotEmpty()
     @MaxLength(GROUP_NAME_MAX_LENGTH)

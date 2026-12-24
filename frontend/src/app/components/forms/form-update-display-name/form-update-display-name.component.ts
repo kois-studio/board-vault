@@ -4,6 +4,7 @@ import { DataService } from '../../../core/services/data.service'
 import { isSaveOutcomeUnknown } from '../../../core/utils/apiUnavailable'
 import { plainNameValidator } from '../../../core/utils/plainName'
 import { DISPLAY_NAME_MAX_LENGTH } from '../../../core/utils/shortName'
+import { trimmed } from '../../../core/utils/trimmed'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { IconComponent } from '../../ui/icon/icon.component'
 
@@ -37,9 +38,9 @@ export class FormUpdateDisplayNameComponent {
 
     public updateProfileFormGroup = new FormGroup({
         displayName: new FormControl(this.currentUser$()?.displayName ?? '', [
-            Validators.required,
-            Validators.maxLength(DISPLAY_NAME_MAX_LENGTH),
-            plainNameValidator,
+            trimmed(Validators.required),
+            trimmed(Validators.maxLength(DISPLAY_NAME_MAX_LENGTH)),
+            trimmed(plainNameValidator),
         ]),
     })
 
@@ -58,7 +59,7 @@ export class FormUpdateDisplayNameComponent {
 
     // Form controls
     get disableSubmit() {
-        const isUnchanged = this.updateProfileFormGroup.value.displayName === this.currentUser$()?.displayName
+        const isUnchanged = this.updateProfileFormGroup.value.displayName?.trim() === this.currentUser$()?.displayName
         return this.updateProfileFormGroup.invalid || isUnchanged
     }
 
@@ -91,7 +92,7 @@ export class FormUpdateDisplayNameComponent {
      * when the save fails the field opens again with the typed name and the reason next to it.
      */
     public async onSave(): Promise<void> {
-        const displayName = this.updateProfileFormGroup.value.displayName
+        const displayName = this.updateProfileFormGroup.value.displayName?.trim()
         if (!displayName || this.isSaving()) return
 
         this.isSaving.set(true)

@@ -1,6 +1,8 @@
 import { ApiProperty, OmitType } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { IsNumber, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator'
+import { IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator'
+
+import { Trim } from '../decorators/trim.decorator.js'
 
 import type { Locale } from '../i18n/locale.js'
 
@@ -14,24 +16,28 @@ export type NameTranslations = Partial<Record<Exclude<Locale, 'en'>, string>>
 export class NameTranslationsDto implements NameTranslations {
     @ApiProperty({ required: false, example: 'Cooperativo' })
     @IsOptional()
+    @Trim()
     @IsString()
     @MaxLength(100)
     es?: string
 
     @ApiProperty({ required: false, example: 'Coopératif' })
     @IsOptional()
+    @Trim()
     @IsString()
     @MaxLength(100)
     fr?: string
 
     @ApiProperty({ required: false, example: 'Kooperativ' })
     @IsOptional()
+    @Trim()
     @IsString()
     @MaxLength(100)
     de?: string
 
     @ApiProperty({ required: false, example: 'Cooperativo' })
     @IsOptional()
+    @Trim()
     @IsString()
     @MaxLength(100)
     it?: string
@@ -46,7 +52,9 @@ export class TagDto {
     id: number
 
     @ApiProperty({ example: 'Tag Name' })
+    @Trim()
     @IsString()
+    @IsNotEmpty()
     @MaxLength(100)
     name: string
 

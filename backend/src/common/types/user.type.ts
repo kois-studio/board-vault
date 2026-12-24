@@ -15,6 +15,7 @@ import {
     ValidateNested,
 } from 'class-validator'
 
+import { Trim } from '../decorators/trim.decorator.js'
 import { SUPPORTED_LOCALES } from '../i18n/locale.js'
 import { DISPLAY_NAME_MAX_LENGTH } from '../utils/display-name.js'
 import { IsPlainName } from '../validators/is-plain-name.js'
@@ -122,6 +123,7 @@ export class UserPublicDto extends PickType(UserGetDto, ['id', 'username', 'disp
 export class UpdateUserBody {
     @ApiProperty({ example: 'Sample User', required: false })
     @IsOptional()
+    @Trim()
     @IsString()
     @IsNotEmpty()
     @MaxLength(DISPLAY_NAME_MAX_LENGTH)

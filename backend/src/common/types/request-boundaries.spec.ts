@@ -4,8 +4,10 @@ import { validate } from 'class-validator'
 import { CacheKeyParam } from './cache.type.js'
 import { CreateGameProposalBody } from './game-proposal.type.js'
 import { CreateGroupPersonBody, UpdateGroupPersonBody } from './group-person.type.js'
-import { LegacyCreateGroupParams } from './group.type.js'
+import { CreateGroupRequestBody, LegacyCreateGroupParams } from './group.type.js'
 import { CreatePlaySessionBody, UpdateSessionShortlistBody } from './session.type.js'
+import { CreateTagCategoryDto } from './tag-category.type.js'
+import { CreateTagDto } from './tag.type.js'
 import { UpdateUserBody, UserUpdateGamesBody } from './user.type.js'
 
 describe('request boundary limits', () => {
@@ -26,6 +28,22 @@ describe('request boundary limits', () => {
             expect(await validationErrors(type, { displayName: 'a'.repeat(20) })).toEqual([])
             expect((await validationErrors(type, { displayName: 'a'.repeat(21) })).map(error => error.property)).toContain('displayName')
         }
+    })
+
+    it.each([
+        ['a group', CreateGroupRequestBody, 'name', {}],
+        ['a person', CreateGroupPersonBody, 'displayName', {}],
+        ['a renamed person', UpdateGroupPersonBody, 'displayName', {}],
+        ['an account', UpdateUserBody, 'displayName', {}],
+        ['a tag', CreateTagDto, 'name', { categoryId: 1 }],
+        ['a tag category', CreateTagCategoryDto, 'name', {}],
+    ] as const)('refuses only spaces as the name of %s, and takes the ones around it off', async (_, type, field, rest) => {
+        const body = (name: string) => plainToInstance(type as new () => object, { ...rest, [field]: name })
+        const saved = body('  Ana  ')
+
+        expect(saved).toMatchObject({ [field]: 'Ana' })
+        expect(await validate(saved)).toEqual([])
+        expect((await validate(body('   '))).map(error => error.property)).toEqual([field])
     })
 
     it('bounds bulk collection updates', async () => {

@@ -63,6 +63,23 @@ describe('FormUpdateDisplayNameComponent (#242)', () => {
         expect(button('Cancel').disabled).toBe(true)
     })
 
+    it('does not send only spaces, nor the same name with spaces around it', async () => {
+        await typeAndSave('   ')
+        expect(button('Save').disabled).toBe(true)
+
+        input().value = ' Organizer '
+        input().dispatchEvent(new Event('input'))
+        fixture.detectChanges()
+        expect(button('Save').disabled).toBe(true)
+        expect(updateCurrentUserData).not.toHaveBeenCalled()
+
+        input().value = ' Host '
+        input().dispatchEvent(new Event('input'))
+        fixture.detectChanges()
+        button('Save').click()
+        expect(updateCurrentUserData).toHaveBeenCalledWith({ displayName: 'Host' })
+    })
+
     it('leaves edit mode once saved, showing the stored name, with focus on Change display name', async () => {
         await typeAndSave('Host')
         currentUser.set({ ...user, displayName: 'Host' })

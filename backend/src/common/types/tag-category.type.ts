@@ -1,6 +1,8 @@
 import { ApiProperty, OmitType } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { IsNumber, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator'
+import { IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator'
+
+import { Trim } from '../decorators/trim.decorator.js'
 
 import { NameTranslationsDto } from './tag.type.js'
 
@@ -13,7 +15,9 @@ export class TagCategoryDto {
     id: number
 
     @ApiProperty({ example: 'Action' })
+    @Trim()
     @IsString()
+    @IsNotEmpty()
     @MaxLength(100)
     name: string
 
