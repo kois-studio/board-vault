@@ -12855,7 +12855,7 @@
               1,
               2
             ],
-            "description": "Invited members who actually attended the session. Use an empty array when nobody attended.",
+            "description": "Invited members who actually attended the session. Use an empty array when nobody attended. Leave it out to keep what is recorded; send this list, attendedPersonIds, or both.",
             "type": "array",
             "items": {
               "type": "string"
@@ -12866,15 +12866,13 @@
               10,
               11
             ],
+            "description": "Invited group people who actually attended the session. Leave it out to keep what is recorded.",
             "type": "array",
             "items": {
               "type": "string"
             }
           }
-        },
-        "required": [
-          "attendedIds"
-        ]
+        }
       },
       "SessionAttendanceUpdatedDto": {
         "type": "object",
