@@ -88,6 +88,8 @@ file.
 
 ### Game nights
 
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
 - A game night is where the group decides what to play. The games on offer are
   those of the people coming. It shows the best suggestions for them, which
   change as people answer. Anyone coming can add a game to the shortlist and

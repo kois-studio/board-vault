@@ -888,11 +888,18 @@ export class SessionsService {
             throw new BadRequestException(`Cannot record attendance for a ${status} session`)
         }
 
+        if (!body.attendedIds && !body.attendedPersonIds) {
+            throw new BadRequestException('Send who attended in attendedIds, attendedPersonIds, or both')
+        }
+
         const invitedIds = new Set(await this.databaseService.sessions.getMeetAttendeeIds(sessionId))
         const invitedPersonIds = new Set(await this.getMeetPersonIds(sessionId))
 
-        const attendedIds = body.attendedIds ?? []
-        const attendedPersonIds = body.attendedPersonIds ?? []
+        // A list left out keeps what is recorded: a night can have both accounts and group people.
+        const recordedIds = invitedIds.size > 0 ? await this.databaseService.sessions.getMeetAttendedAccountIds(sessionId) : []
+        const recordedPersonIds = invitedPersonIds.size > 0 ? await this.databaseService.sessions.getMeetAttendedPersonIds(sessionId) : []
+        const attendedIds = body.attendedIds ?? recordedIds
+        const attendedPersonIds = body.attendedPersonIds ?? recordedPersonIds
 
         if (attendedIds.some(accountId => !invitedIds.has(accountId))) {
             throw new BadRequestException('Attendance can only be recorded for invited members')
@@ -904,9 +911,8 @@ export class SessionsService {
 
         const sameIds = (a: Array<number>, b: Array<number>) => listChange(a, b).added.length === 0 && listChange(a, b).removed.length === 0
         const unchanged =
-            (invitedIds.size === 0 || sameIds(await this.databaseService.sessions.getMeetAttendedAccountIds(sessionId), attendedIds)) &&
-            (invitedPersonIds.size === 0 ||
-                sameIds(await this.databaseService.sessions.getMeetAttendedPersonIds(sessionId), attendedPersonIds))
+            (invitedIds.size === 0 || sameIds(recordedIds, attendedIds)) &&
+            (invitedPersonIds.size === 0 || sameIds(recordedPersonIds, attendedPersonIds))
         const activity: GroupActivityEntry | undefined = unchanged
             ? undefined
             : {
@@ -917,14 +923,12 @@ export class SessionsService {
                   data: { attendedAccountIds: attendedIds, attendedPersonIds },
               }
 
-        if (invitedIds.size > 0) {
-            await this.databaseService.sessions.updateMeetAttendance(
-                sessionId,
-                attendedIds,
-                invitedPersonIds.size > 0 ? undefined : activity,
-            )
+        const savesPeople = invitedPersonIds.size > 0 && Boolean(body.attendedPersonIds)
+
+        if (invitedIds.size > 0 && body.attendedIds) {
+            await this.databaseService.sessions.updateMeetAttendance(sessionId, attendedIds, savesPeople ? undefined : activity)
         }
-        if (invitedPersonIds.size > 0) {
+        if (savesPeople) {
             await this.databaseService.sessions.updateMeetPersonAttendance(sessionId, attendedPersonIds, activity)
         }
         // Whoever played a game was there, whatever the list said.
