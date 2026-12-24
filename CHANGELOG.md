@@ -53,6 +53,10 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Links that look like buttons centre their text when it takes two lines, as
+  buttons already did.
+- On a narrow phone with large text, the header keeps your avatar on screen; the
+  name next to the logo is left out when it does not fit.
 
 ## 0.1.0 — 2026-11-11
 
