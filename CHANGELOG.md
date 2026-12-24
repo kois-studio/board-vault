@@ -34,6 +34,12 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- A game night with people added by name can be planned with a game that only
+  someone not invited owns. The form no longer offers games nobody in the group
+  owns.
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
