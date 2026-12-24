@@ -36,6 +36,8 @@ details.
 
 ### Fixed
 
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
 - A game night with people added by name can be planned with a game that only
   someone not invited owns. The form no longer offers games nobody in the group
   owns.
