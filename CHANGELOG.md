@@ -51,6 +51,8 @@ details.
 - A game night with people added by name can be planned with a game that only
   someone not invited owns. The form no longer offers games nobody in the group
   owns.
+- On a phone, your name on your own page is no longer squeezed to one letter a
+  line by the buttons next to it.
 - The language you choose when adding a game to My Games shows as chosen on its
   page at once, without reloading the app.
 - Removing a game and adding it again on its page no longer brings back the old
