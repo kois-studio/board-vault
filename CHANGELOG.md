@@ -42,6 +42,9 @@ details.
   and results can be recorded right after another change to the night.
 - On a game night going on, someone who answered "Can't make it" is no longer
   recorded as having come, unless they are marked as there or as a player.
+- In groups with people added by name, your votes on What to play are still
+  there when you come back, and count once, as yours, instead of once for each
+  person selected.
 - A game night with people added by name can be planned with a game that only
   someone not invited owns. The form no longer offers games nobody in the group
   owns.
