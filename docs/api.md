@@ -84,6 +84,10 @@ A `gameAvgDuration` of 0 means the length is unknown (imported games, ADR-0030).
 Browse's `length` filter leaves those games out; suggestions keep them and say
 the length is unknown.
 
+Inviting someone (`POST /invitations/byUsername`) who is already in the group is
+refused with `409 ALREADY_IN_GROUP`, and someone whose invitation to it is still
+waiting with `409 ALREADY_INVITED`. An expired invitation does not count.
+
 A proposal (`POST /profile/users/:userId/proposals`) says which language its
 `title` is in with `titleLanguage` (default: `request.locale`) and may list
 `otherTitles`, up to ten `{ languageCode, title }` in other languages, none in

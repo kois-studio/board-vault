@@ -53,6 +53,8 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Someone already in a group, or with an invitation to it waiting, is not invited
+  again when the page showing the group is out of date.
 
 ## 0.1.0 — 2026-11-11
 

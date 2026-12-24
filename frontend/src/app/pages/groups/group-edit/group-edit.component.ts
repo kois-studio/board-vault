@@ -150,14 +150,13 @@ export class GroupEditComponent {
         if (value.length < 4 || value.length > 20)
             return $localize`:Error under the invite field on the group's settings page:Usernames have 4 to 20 characters.`
         const group = this.groupData
-        if (group?.members.some((member) => member.username.toLowerCase() === value.toLowerCase()))
-            return $localize`:Error under the invite field on the group's settings page:They are already in this group.`
+        if (group?.members.some((member) => member.username.toLowerCase() === value.toLowerCase())) return alreadyInGroup()
         if (
             (this.invitationsGroupIndex[group?.id ?? -1] ?? []).some(
                 (invitation) => invitation.toAccount.username.toLowerCase() === value.toLowerCase(),
             )
         ) {
-            return $localize`:Error under the invite field on the group's settings page:They already have an invitation waiting.`
+            return alreadyInvited()
         }
         return null
     }
@@ -193,6 +192,13 @@ export class GroupEditComponent {
             this.inviteTarget.reset()
             this.selectedClaimPersonId.set(null)
         } catch (error) {
+            // The lists here were old: they joined or were invited from another tab.
+            const refused = alreadyThere(error)
+            if (refused) {
+                this.inviteError.set(refused)
+                this.dataService.refreshUserGroups()
+                return
+            }
             this.inviteError.set(
                 httpStatus(error) === 404
                     ? $localize`:Error under the invite field on the group's settings page, after sending:No Board Vault account has this username. Check it and try again; your entry is still here.`
@@ -304,6 +310,21 @@ export class GroupEditComponent {
             this.isDeletingGroup.set(false)
         }
     }
+}
+
+function alreadyInGroup(): string {
+    return $localize`:Error under the invite field on the group's settings page:They are already in this group.`
+}
+
+function alreadyInvited(): string {
+    return $localize`:Error under the invite field on the group's settings page:They already have an invitation waiting.`
+}
+
+/** Why the API refused to invite someone again (409), in words; null for any other failure. */
+function alreadyThere(error: unknown): string | null {
+    const code = httpStatus(error) === 409 ? (error as HttpErrorResponse).error?.code : undefined
+    if (code === 'ALREADY_IN_GROUP') return alreadyInGroup()
+    return code === 'ALREADY_INVITED' ? alreadyInvited() : null
 }
 
 function httpStatus(error: unknown): number | undefined {
