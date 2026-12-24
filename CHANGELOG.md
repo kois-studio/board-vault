@@ -42,6 +42,9 @@ details.
   and results can be recorded right after another change to the night.
 - On a game night going on, someone who answered "Can't make it" is no longer
   recorded as having come, unless they are marked as there or as a player.
+- In groups with people added by name, your votes on What to play are still
+  there when you come back, and count once, as yours, instead of once for each
+  person selected.
 - A game night's shortlist, and what was played, can be saved after someone takes
   one of its games off their shelf. That game can be taken off the shortlist or
   marked as played.

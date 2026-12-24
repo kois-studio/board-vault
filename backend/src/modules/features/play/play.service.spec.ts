@@ -217,7 +217,7 @@ describe('PlayService history', () => {
             getGroupPersonRecommendationCandidates: vi.fn().mockResolvedValue({
                 rows: [[42, 'image-42', 90, 2, 5, 'Shared Game', 'en', 2, null, null, 2]],
             }),
-            getParticipantRecommendationFeedbackForGroup: vi.fn().mockResolvedValue({ rows: [] }),
+            getRecommendationFeedbackForGroup: vi.fn().mockResolvedValue({ rows: [] }),
         }
         const service = new PlayService(
             {} as UsersService,

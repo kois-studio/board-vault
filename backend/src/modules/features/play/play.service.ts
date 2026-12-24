@@ -81,31 +81,7 @@ export class PlayService {
             body.availableMinutes,
         )
         const decisionLens = body.decisionLens ?? 'balanced'
-        const feedbackByGame = new Map<number, { interestedCount: number; notForUsCount: number }>()
-
-        if (resultSet.rows.length > 0) {
-            const feedbackResult = await this.databaseService.recommendations.getRecommendationFeedbackForGroup(body.groupId)
-            const latestByMemberAndGame = new Set<string>()
-            const attendeeIds = new Set(body.attendeeIds)
-
-            for (const row of feedbackResult.rows) {
-                const gameId = Number(row[1])
-                const accountId = Number(row[2])
-
-                if (!attendeeIds.has(accountId)) continue
-
-                const key = `${gameId}:${accountId}`
-
-                if (latestByMemberAndGame.has(key)) continue
-                latestByMemberAndGame.add(key)
-
-                const current = feedbackByGame.get(gameId) ?? { interestedCount: 0, notForUsCount: 0 }
-
-                if (row[3] === 'interested') current.interestedCount += 1
-                if (row[3] === 'not_for_us') current.notForUsCount += 1
-                feedbackByGame.set(gameId, current)
-            }
-        }
+        const feedbackByGame = resultSet.rows.length > 0 ? await this._votesByGame(body.groupId, new Set(body.attendeeIds)) : new Map()
         const recommendations = resultSet.rows
             .map(row =>
                 this._mapRecommendation(
@@ -161,32 +137,16 @@ export class PlayService {
             locale,
             body.availableMinutes,
         )
-        const feedbackByGame = new Map<number, { interestedCount: number; notForUsCount: number }>()
-        const feedbackResult = await this.databaseService.recommendations.getParticipantRecommendationFeedbackForGroup(body.groupId)
+        // Only someone with an account votes, and only for themselves: the votes of the selected people's accounts count.
         const selectedPeople = new Set(body.groupPersonIds)
+        const selectedAccountIds = new Set(
+            people.rows.filter(row => selectedPeople.has(Number(row[0])) && row[2] !== null).map(row => Number(row[2])),
+        )
+        const feedbackByGame = resultSet.rows.length > 0 ? await this._votesByGame(body.groupId, selectedAccountIds) : new Map()
         const selectedPersonNames = body.groupPersonIds
             .map(personId => people.rows.find(row => Number(row[0]) === personId))
             .filter((row): row is (typeof people.rows)[number] => row !== undefined)
             .map(row => String(row[5]))
-        const latestByPersonAndGame = new Set<string>()
-
-        for (const row of feedbackResult.rows) {
-            const gameId = Number(row[1])
-            const participantIds = this._parseIdList(row[3])
-
-            for (const participantId of participantIds) {
-                if (!selectedPeople.has(participantId)) continue
-                const key = `${gameId}:${participantId}`
-
-                if (latestByPersonAndGame.has(key)) continue
-                latestByPersonAndGame.add(key)
-                const current = feedbackByGame.get(gameId) ?? { interestedCount: 0, notForUsCount: 0 }
-
-                if (row[4] === 'interested') current.interestedCount += 1
-                if (row[4] === 'not_for_us') current.notForUsCount += 1
-                feedbackByGame.set(gameId, current)
-            }
-        }
         const recommendations = resultSet.rows
             .map(row =>
                 this._mapRecommendation(
@@ -390,14 +350,34 @@ export class PlayService {
         }
     }
 
-    private _parseIdList(value: unknown): Array<number> {
-        try {
-            const parsed = JSON.parse(String(value))
+    /** How many of these accounts are interested in each game, or said it is not for them, by their latest vote. */
+    private async _votesByGame(
+        groupId: number,
+        accountIds: Set<number>,
+    ): Promise<Map<number, { interestedCount: number; notForUsCount: number }>> {
+        const votesByGame = new Map<number, { interestedCount: number; notForUsCount: number }>()
 
-            return Array.isArray(parsed) ? parsed.map(Number).filter(Number.isInteger) : []
-        } catch {
-            return []
+        if (accountIds.size === 0) return votesByGame
+
+        const feedbackResult = await this.databaseService.recommendations.getRecommendationFeedbackForGroup(groupId)
+        const latestByMemberAndGame = new Set<string>()
+
+        for (const row of feedbackResult.rows) {
+            const gameId = Number(row[1])
+            const accountId = Number(row[2])
+            const key = `${gameId}:${accountId}`
+
+            if (!accountIds.has(accountId) || latestByMemberAndGame.has(key)) continue
+            latestByMemberAndGame.add(key)
+
+            const votes = votesByGame.get(gameId) ?? { interestedCount: 0, notForUsCount: 0 }
+
+            if (row[3] === 'interested') votes.interestedCount += 1
+            if (row[3] === 'not_for_us') votes.notForUsCount += 1
+            votesByGame.set(gameId, votes)
         }
+
+        return votesByGame
     }
 
     @LogFeature(new Logger('PlayService'))
