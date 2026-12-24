@@ -274,16 +274,7 @@ export class SessionsService {
         }
 
         const plannedGameIds = [...new Set(body.plannedGameIds ?? [])]
-        const availableGameIds = new Set<number>()
-
-        if (selectedAccountIds.length > 0) {
-            for (const gameId of await this.databaseService.groups.getGroupAvailableGameIds(body.groupId)) availableGameIds.add(gameId)
-        }
-        if (groupPersonIds.length > 0) {
-            for (const gameId of await this.getGroupAvailableGameIdsForPeople(body.groupId, groupPersonIds)) {
-                availableGameIds.add(gameId)
-            }
-        }
+        const availableGameIds = plannedGameIds.length > 0 ? await this.gameIdsOnOffer(body.groupId, groupPersonIds) : new Set<number>()
 
         if (plannedGameIds.some(gameId => !availableGameIds.has(gameId))) {
             throw new BadRequestException('Every planned game must be owned by at least one group member')
@@ -483,11 +474,7 @@ export class SessionsService {
 
         const groupId = Number(sessionRow[1])
         const personIds = await this.getMeetPersonIds(sessionId)
-        const availableGameIds = new Set(await this.databaseService.groups.getGroupAvailableGameIds(groupId))
-
-        for (const gameId of await this.getGroupAvailableGameIdsForPeople(groupId, personIds)) {
-            availableGameIds.add(gameId)
-        }
+        const availableGameIds = await this.gameIdsOnOffer(groupId, personIds)
         const plannedGameIds = [...new Set(body.plannedGameIds)]
 
         if (await this.addsUnavailableGame(sessionId, plannedGameIds, availableGameIds)) {
@@ -535,11 +522,7 @@ export class SessionsService {
         }
 
         const groupId = Number(sessionRow[1])
-        const availableGameIds = new Set(await this.databaseService.groups.getGroupAvailableGameIds(groupId))
-
-        for (const id of await this.getGroupAvailableGameIdsForPeople(groupId, await this.getMeetPersonIds(sessionId))) {
-            availableGameIds.add(id)
-        }
+        const availableGameIds = await this.gameIdsOnOffer(groupId, await this.getMeetPersonIds(sessionId))
 
         if (!availableGameIds.has(gameId)) {
             throw new BadRequestException('Every planned game must be owned by at least one group member')
@@ -739,13 +722,7 @@ export class SessionsService {
             throw new ConflictException('Use Edit games and players to keep each play separate.')
         const groupId = Number(sessionRow[1])
         const personIds = await this.getMeetPersonIds(sessionId)
-        const accountIds = await this.databaseService.sessions.getMeetAttendeeIds(sessionId)
-        const availableGameIds = new Set<number>()
-
-        if (accountIds.length > 0) {
-            for (const gameId of await this.databaseService.groups.getGroupAvailableGameIds(groupId)) availableGameIds.add(gameId)
-        }
-        for (const gameId of await this.getGroupAvailableGameIdsForPeople(groupId, personIds)) availableGameIds.add(gameId)
+        const availableGameIds = await this.gameIdsOnOffer(groupId, personIds)
         const playedGameIds = [...new Set(body.playedGameIds)]
 
         if (await this.addsUnavailableGame(sessionId, playedGameIds, availableGameIds)) {
@@ -1102,6 +1079,19 @@ export class SessionsService {
         const groups = this.databaseService.groups
 
         return typeof groups.getGroupPeople === 'function' ? groups.getGroupPeople(groupId) : { rows: [] }
+    }
+
+    /**
+     * The games a night can shortlist or play: anything someone in the group owns, invited or not (who isn't coming
+     * may lend it), and what the people of the night own.
+     */
+    private async gameIdsOnOffer(groupId: number, groupPersonIds: Array<number>): Promise<Set<number>> {
+        const [ofGroup, ofPeople] = await Promise.all([
+            this.databaseService.groups.getGroupAvailableGameIds(groupId),
+            this.getGroupAvailableGameIdsForPeople(groupId, groupPersonIds),
+        ])
+
+        return new Set([...ofGroup, ...ofPeople])
     }
 
     private async getGroupAvailableGameIdsForPeople(groupId: number, groupPersonIds: Array<number>): Promise<Array<number>> {

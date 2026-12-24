@@ -178,6 +178,25 @@ describe('MeetNewComponent social handoff', () => {
         expect(api.scheduleSession).toHaveBeenCalledWith(expect.objectContaining({ groupPersonIds: [12, 13] }), expect.any(String))
     })
 
+    it('offers the games of people not invited, but none that nobody in the group owns', async () => {
+        const person = (id: number, accountId: number | null, gameIds: Array<number>) => ({
+            person: { id, accountId, displayName: `Person ${id}`, status: 'active', avatar: null },
+            ownership: gameIds.map((gameId) => ({ gameId, status: 'asserted' })),
+            preferences: [],
+            claimable: false,
+            suggested: false,
+        })
+        const people = [person(12, 1, []), person(13, null, [43])] as unknown as Array<GroupPersonWorkspaceType>
+        const game = (id: number, title: string) => ({ id, title, titleTranslations: { en: title }, minPlayers: 1, maxPlayers: 4 })
+        const { component } = await setup({ participantIds: '12' }, group, people, of([game(43, 'Brass'), game(44, 'Catan')]))
+
+        expect(component.selectedAttendeeIds()).toEqual([12])
+        expect(component.shortlistGames().map((entry) => [entry.title, entry.owners])).toEqual([
+            ['Cascadia', ['Person 12']],
+            ['Brass', []],
+        ])
+    })
+
     it('plans the night only after at least one person is invited', async () => {
         const { component, api, dataService } = await setup()
         component.clearAttendees()
