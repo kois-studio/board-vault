@@ -34,6 +34,11 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
@@ -88,8 +93,6 @@ file.
 
 ### Game nights
 
-- Marking who came works again in groups with people added by name. It always
-  failed with "Could not save attendance".
 - A game night is where the group decides what to play. The games on offer are
   those of the people coming. It shows the best suggestions for them, which
   change as people answer. Anyone coming can add a game to the shortlist and
