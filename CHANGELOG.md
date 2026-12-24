@@ -45,6 +45,8 @@ details.
 - In groups with people added by name, your votes on What to play are still
   there when you come back, and count once, as yours, instead of once for each
   person selected.
+- Recent game nights on a group's page include one just finished or recorded,
+  without reloading the app.
 
 ## 0.1.0 — 2026-11-11
 
