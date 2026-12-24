@@ -40,6 +40,8 @@ details.
   failed with "Could not save attendance".
 - Winners marked during a game night no longer disappear when it is finished,
   and results can be recorded right after another change to the night.
+- On a game night going on, someone who answered "Can't make it" is no longer
+  recorded as having come, unless they are marked as there or as a player.
 
 ## 0.1.0 — 2026-11-11
 

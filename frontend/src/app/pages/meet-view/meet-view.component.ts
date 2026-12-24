@@ -1210,6 +1210,7 @@ export class MeetViewComponent {
             .filter((game): game is GameCompleteType & { active: boolean } => game !== undefined)
     }
 
+    /** Who played, or who is offered as playing: those marked as there, or else those coming (nobody who declined). */
     getGameParticipantIds(gameId: number): Array<number> {
         const recorded = this.meetData?.playedGameParticipants.find((game) => game.gameId === gameId)?.participantIds
         if (recorded) return recorded
@@ -1217,7 +1218,9 @@ export class MeetViewComponent {
         const attendedIds = this.meetData?.attendeeStatuses
             .filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.accountId)
-        return attendedIds && attendedIds.length > 0 ? attendedIds : [...(this.meetData?.attendees ?? [])]
+        if (attendedIds && attendedIds.length > 0) return attendedIds
+        // Everyone declined, and yet a game is being marked: offer everyone invited, as a game needs a player.
+        return this.comingAccountIds.length > 0 ? this.comingAccountIds : [...(this.meetData?.attendees ?? [])]
     }
 
     getGameParticipantPersonIds(gameId: number): Array<number> {
@@ -1227,7 +1230,8 @@ export class MeetViewComponent {
         const attendedIds = this.meetData?.participantStatuses
             ?.filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.groupPersonId)
-        return attendedIds && attendedIds.length > 0 ? attendedIds : [...(this.meetData?.participants ?? [])]
+        if (attendedIds && attendedIds.length > 0) return attendedIds
+        return this.comingPersonIds.length > 0 ? this.comingPersonIds : [...(this.meetData?.participants ?? [])]
     }
 
     isGameParticipant(gameId: number, memberId: number): boolean {
@@ -1330,6 +1334,18 @@ export class MeetViewComponent {
         }
     }
 
+    /** Someone who can't make it is no longer there, unless they played something: the same rule as the API. */
+    #showAnswer(
+        invited: { rsvpStatus: string; attendanceStatus: string },
+        answer: 'pending' | 'accepted' | 'declined',
+        played: Array<{ participantIds: Array<number> }> | undefined,
+        id: number | undefined,
+    ): void {
+        invited.rsvpStatus = answer
+        const hasPlayed = (played ?? []).some((game) => game.participantIds.some((participantId) => participantId === id))
+        if (answer === 'declined' && invited.attendanceStatus === 'attended' && !hasPlayed) invited.attendanceStatus = 'unknown'
+    }
+
     async updateRsvp(rsvpStatus: 'accepted' | 'declined'): Promise<void> {
         if (!this.meetData || !this.canRespondToRsvp || this.isUpdatingRsvp) return
 
@@ -1340,10 +1356,12 @@ export class MeetViewComponent {
             if (this.isGroupPersonSession) {
                 const currentPersonId = this.groupPeople.find((person) => person.person.accountId === this.userData?.id)?.person.id
                 const attendeeStatus = this.meetData.participantStatuses?.find((attendee) => attendee.groupPersonId === currentPersonId)
-                if (attendeeStatus) attendeeStatus.rsvpStatus = result.rsvpStatus
+                if (attendeeStatus)
+                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGamePersonParticipants, currentPersonId)
             } else {
                 const attendeeStatus = this.meetData.attendeeStatuses.find((attendee) => attendee.accountId === this.userData?.id)
-                if (attendeeStatus) attendeeStatus.rsvpStatus = result.rsvpStatus
+                if (attendeeStatus)
+                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGameParticipants, this.userData?.id)
             }
             this.#refreshShownPlays()
             this.toastService.success(rsvpToast(result.rsvpStatus))
