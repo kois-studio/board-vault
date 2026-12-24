@@ -401,8 +401,11 @@ export class SessionRsvpUpdatedDto {
 export class UpdateSessionAttendanceBody {
     @ApiProperty({
         example: [1, 2],
-        description: 'Invited members who actually attended the session. Use an empty array when nobody attended.',
+        required: false,
+        description:
+            'Invited members who actually attended the session. Use an empty array when nobody attended. Leave it out to keep what is recorded; send this list, attendedPersonIds, or both.',
     })
+    @IsOptional()
     @IsArray()
     @ArrayUnique()
     @ArrayMaxSize(50)
@@ -410,7 +413,11 @@ export class UpdateSessionAttendanceBody {
     @Min(1, { each: true })
     attendedIds?: Array<number>
 
-    @ApiProperty({ example: [10, 11], required: false })
+    @ApiProperty({
+        example: [10, 11],
+        required: false,
+        description: 'Invited group people who actually attended the session. Leave it out to keep what is recorded.',
+    })
     @IsOptional()
     @IsArray()
     @ArrayUnique()
@@ -464,6 +471,14 @@ export class CorrectSessionBody extends CreatePlaySessionBody {
 export class SessionRecordingDto extends CreatePlaySessionBody {
     @ApiProperty()
     revision: number
+
+    @ApiProperty({
+        example: [4],
+        type: [Number],
+        required: false,
+        description: 'Accounts invited to the session that declined. While it is active, attendeeIds has them only if they came after all.',
+    })
+    declinedAttendeeIds?: Array<number>
 }
 
 export class LiveSessionCreatedDto {
