@@ -554,6 +554,13 @@ export class SessionQueries {
         return result.rows.map(row => Number(row[0]))
     }
 
+    /** Every game on the night: shortlisted, played or skipped. */
+    async getMeetGameIds(meetId: number): Promise<Array<number>> {
+        const result = await this.database.execute({ sql: 'SELECT gameId FROM MeetGame WHERE meetId = ?', args: [meetId] })
+
+        return result.rows.map(row => Number(row[0]))
+    }
+
     /** Adds one game to the shortlist; a game already on the night (planned or played) stays as it is, with no history entry. */
     addMeetPlannedGame(meetId: number, gameId: number, activity?: GroupActivityEntry) {
         return this.database.batch([

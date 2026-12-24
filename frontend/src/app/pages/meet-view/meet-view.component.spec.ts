@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http'
-import { signal } from '@angular/core'
+import { ChangeDetectorRef, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs'
@@ -1338,6 +1338,58 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
             expect(text()).toContain('Azul')
             expect(text()).toContain('Nobody coming owns it')
             expect(text()).not.toContain('No games shortlisted yet.')
+        })
+
+        it('can be taken off in the shortlist editor, and stays there to be put back until it is saved', async () => {
+            const { fixture, component, api } = await setup({ list: [group(7, 'Thursday group')] }, { details: shortlisted() })
+            const chip = () =>
+                [...(fixture.nativeElement as HTMLElement).querySelectorAll('fieldset button.app-chip')].find((button) =>
+                    button.textContent?.includes('Azul'),
+                ) as HTMLButtonElement | undefined
+            const updateSessionShortlist = vi.fn().mockReturnValue(of({ sessionId: 59, plannedGameIds: [] }))
+            Object.assign(api, { updateSessionShortlist })
+            component.isEditingShortlist = true
+            fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
+            await fixture.whenStable()
+
+            expect(chip()?.getAttribute('aria-pressed')).toBe('true')
+            chip()?.click()
+            await fixture.whenStable()
+            expect(chip()?.getAttribute('aria-pressed')).toBe('false')
+
+            await component.savePlannedGames()
+            await fixture.whenStable()
+            expect(updateSessionShortlist).toHaveBeenCalledWith(59, { plannedGameIds: [] })
+            expect(chip()).toBeUndefined()
+        })
+
+        it.each([
+            ['shortlisted', { plannedGames: [42] }],
+            ['unmarked before', { skippedGames: [42] }],
+        ])('can be marked as played on the night when %s', async (_state, games) => {
+            const details = of({ ...night(), status: 'active' as const, ...games })
+            const { fixture, component } = await setup({ list: [group(7, 'Thursday group')] }, { details })
+            const mark = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+                (button) => button.textContent?.includes('Azul') && button.textContent.includes('Nobody coming owns it'),
+            )
+
+            expect(component.hiddenPlayableGameCount).toBe(0)
+            expect(mark?.disabled).toBe(false)
+        })
+
+        it('can be unmarked and marked again, and leaves the shortlist being edited', async () => {
+            const details = of({ ...night(), status: 'active' as const, plannedGames: [42] })
+            const { component, api } = await setup({ list: [group(7, 'Thursday group')] }, { details })
+            const updateSessionPlayedGames = vi.fn((_id: number, { playedGameIds }: { playedGameIds: Array<number> }) =>
+                of({ playedGameIds, skippedGameIds: playedGameIds.length > 0 ? [] : [42], playedGameParticipants: [] }),
+            )
+            Object.assign(api, { updateSessionPlayedGames })
+
+            await component.onClickGame(42)
+            expect(component.plannedGameIdsDraftChanged).toBe(false)
+            await component.onClickGame(42)
+            expect(component.meetData?.playedGames).toEqual([])
+            expect(component.playedSectionGames.map((game) => game.id)).toEqual([42])
         })
 
         it('reads nothing more when the group still has every shortlisted game', async () => {

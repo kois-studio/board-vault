@@ -34,6 +34,12 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- A game night's shortlist, and what was played, can be saved after someone takes
+  one of its games off their shelf. That game can be taken off the shortlist or
+  marked as played.
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks

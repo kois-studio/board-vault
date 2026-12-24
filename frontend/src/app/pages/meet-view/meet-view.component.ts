@@ -265,9 +265,9 @@ export class MeetViewComponent {
             // After getting group data, index all reviews by gameId
             this.#indexReviews(groupData)
             // A shortlisted game no one in the group has any more (its owner took it off their shelf) stays on the
-            // shortlist, as nobody's. Rare: read before the shortlist shows, so it does not grow under the reader.
+            // shortlist, as nobody's, and one unmarked as played can be marked again. Rare: read before the shortlist shows, so it does not grow under the reader.
             // If it cannot be read, the shortlist shows without it, as it did before.
-            await this.#addGamesOutsideGroup(meetData.plannedGames, current).catch(() => undefined)
+            await this.#addGamesOutsideGroup([...meetData.plannedGames, ...(meetData.skippedGames ?? [])], current).catch(() => undefined)
             if (!current()) return
             this.detailsState.set(readyState(true))
             this.changeDetector.markForCheck()
@@ -1366,14 +1366,25 @@ export class MeetViewComponent {
 
     get hiddenPlayableGameCount(): number {
         if (!this.canRunNight) return 0
-        return this.totalGames.filter((game) => !game.active && !this.meetData?.playedGames?.includes(game.id)).length
+        return this.totalGames.length - this.playedSectionGamesOnOffer.length
     }
 
     /** Read-only sessions show only what was played; editable ones show what can be marked. */
     get playedSectionGames(): Array<GameCompleteType & { active: boolean }> {
         const played = (game: GameCompleteType) => Boolean(this.meetData?.playedGames?.includes(game.id))
         if (!this.canRunNight) return this.totalGames.filter(played)
-        return this.totalGames.filter((game) => this.showAllGamesForPlayed || game.active || played(game))
+        return this.showAllGamesForPlayed ? this.totalGames : this.playedSectionGamesOnOffer
+    }
+
+    /** What can be marked without asking for more: the games of the people coming and those already on the night. */
+    private get playedSectionGamesOnOffer(): Array<GameCompleteType & { active: boolean }> {
+        return this.totalGames.filter((game) => game.active || this.isOnTheNight(game.id))
+    }
+
+    /** Shortlisted, played, or unmarked as played: it can be marked whoever owns it. */
+    isOnTheNight(gameId: number): boolean {
+        const night = this.meetData
+        return [night?.plannedGames, night?.playedGames, night?.skippedGames].some((ids) => ids?.includes(gameId))
     }
 
     /** Invited accounts who have not declined: their games are on offer for the night. */
@@ -2054,6 +2065,10 @@ export class MeetViewComponent {
         this.meetData.playedGameParticipants = result.playedGameParticipants
         this.meetData.playedGamePersonParticipants = result.playedGamePersonParticipants
         this.meetData.plannedGames = this.meetData.plannedGames.filter(
+            (gameId) => !result.playedGameIds.includes(gameId) && !result.skippedGameIds.includes(gameId),
+        )
+        // Edits to the shortlist not saved yet stay, without the games that just left it.
+        this.plannedGameIdsDraft = this.plannedGameIdsDraft.filter(
             (gameId) => !result.playedGameIds.includes(gameId) && !result.skippedGameIds.includes(gameId),
         )
         this.#pruneResults()

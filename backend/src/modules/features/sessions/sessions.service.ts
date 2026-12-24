@@ -490,7 +490,7 @@ export class SessionsService {
         }
         const plannedGameIds = [...new Set(body.plannedGameIds)]
 
-        if (plannedGameIds.some(gameId => !availableGameIds.has(gameId))) {
+        if (await this.addsUnavailableGame(sessionId, plannedGameIds, availableGameIds)) {
             throw new BadRequestException('Every planned game must be owned by at least one group member')
         }
 
@@ -559,6 +559,16 @@ export class SessionsService {
             plannedGameIds: await this.databaseService.sessions.getMeetPlannedGameIds(sessionId),
             gameVotes: await this.databaseService.sessions.getMeetGameVotes(sessionId),
         }
+    }
+
+    /** Games already on the night stay when their owner takes them off their shelf; only new ones must be available. */
+    private async addsUnavailableGame(sessionId: number, gameIds: Array<number>, availableGameIds: Set<number>): Promise<boolean> {
+        const unavailable = gameIds.filter(gameId => !availableGameIds.has(gameId))
+
+        if (unavailable.length === 0) return false
+        const onTheNight = new Set(await this.databaseService.sessions.getMeetGameIds(sessionId))
+
+        return unavailable.some(gameId => !onTheNight.has(gameId))
     }
 
     /** Anyone coming says whether they would play a shortlisted game on the night. */
@@ -738,7 +748,7 @@ export class SessionsService {
         for (const gameId of await this.getGroupAvailableGameIdsForPeople(groupId, personIds)) availableGameIds.add(gameId)
         const playedGameIds = [...new Set(body.playedGameIds)]
 
-        if (playedGameIds.some(gameId => !availableGameIds.has(gameId))) {
+        if (await this.addsUnavailableGame(sessionId, playedGameIds, availableGameIds)) {
             throw new BadRequestException('Every played game must be owned by at least one group member')
         }
 
