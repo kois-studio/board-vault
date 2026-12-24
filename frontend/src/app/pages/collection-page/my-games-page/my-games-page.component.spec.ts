@@ -51,6 +51,16 @@ describe('MyGamesPageComponent private collection boundary', () => {
         expect(fixture.nativeElement.textContent).toContain('2 games')
     })
 
+    it('keeps a game without a maximum when filtering by more people', async () => {
+        const { fixture, dataService } = await setup()
+        dataService.userGames.set([game(1, 2, 0), ...Array.from({ length: 11 }, (_, index) => game(index + 2, 2, 4))])
+        fixture.componentInstance.setPlayerCount('6')
+        fixture.detectChanges()
+
+        expect(fixture.componentInstance.visibleGames().map((visible) => visible.id)).toEqual([1])
+        expect(fixture.nativeElement.textContent).toContain('2+ players')
+    })
+
     it('filters a long shelf by player count', async () => {
         const { fixture, dataService } = await setup()
         // Twelve games: one solo game and eleven for 2–4 players.

@@ -53,6 +53,8 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- A game without a maximum number of players shows "2+ players" instead of
+  "2–0 players", and stays in the list when you filter by number of players.
 
 ## 0.1.0 — 2026-11-11
 

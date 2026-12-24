@@ -471,7 +471,8 @@ export class GameQueries {
             args.push(containsPattern(filters.search))
         }
         if (filters.players !== undefined) {
-            conditions.push('g.minPlayers <= ? AND g.maxPlayers >= ?')
+            // An end the game does not say does not limit it, as in the recommendations.
+            conditions.push('(g.minPlayers IS NULL OR g.minPlayers <= ?) AND (g.maxPlayers IS NULL OR g.maxPlayers >= ?)')
             args.push(filters.players, filters.players)
         }
         if (filters.length) {

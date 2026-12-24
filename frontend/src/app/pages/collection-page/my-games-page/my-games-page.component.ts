@@ -12,6 +12,7 @@ import { intlLocale } from '../../../core/i18n/format'
 import { GameTitlePipe } from '../../../core/pipes/game-title.pipe'
 import { DataService } from '../../../core/services/data.service'
 import { gameTitle } from '../../../core/utils/gameTitle'
+import { playsWith } from '../../../core/utils/plural'
 @Component({
     imports: [
         GameTitlePipe,
@@ -59,7 +60,7 @@ export class MyGamesPageComponent {
         const games = this.userGames$().filter(
             (game) =>
                 (!query || Object.values(game.titleTranslations).some((title) => title?.toLowerCase().includes(query))) &&
-                (players === null || (game.minPlayers <= players && players <= game.maxPlayers)),
+                (players === null || playsWith(game, players)),
         )
         const byTitle = (a: (typeof games)[number], b: (typeof games)[number]) => gameTitle(a).localeCompare(gameTitle(b), intlLocale())
         return [...games].sort((a, b) => {

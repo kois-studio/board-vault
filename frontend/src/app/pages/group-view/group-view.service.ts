@@ -1,6 +1,7 @@
 import { computed, effect, Injectable, inject, signal, untracked } from '@angular/core'
 import { GameCompleteType, GameType, GroupWithShelfType, UserType } from '../../api/api.types'
 import { DataService } from '../../core/services/data.service'
+import { playsWith } from '../../core/utils/plural'
 
 /**
  * The group view has a lot of logic (signals, computed properties, etc)
@@ -98,7 +99,7 @@ export class GroupViewService {
         const players = this.playerCount()
         const reviews = this.avgReviewsIndexComputed()
         return [...games.values()]
-            .filter((game) => players === null || (game.minPlayers <= players && players <= game.maxPlayers))
+            .filter((game) => players === null || playsWith(game, players))
             .sort((a, b) => {
                 const byAverage = (reviews[b.id]?.average ?? -1) - (reviews[a.id]?.average ?? -1)
                 return byAverage || (reviews[b.id]?.voters ?? 0) - (reviews[a.id]?.voters ?? 0)

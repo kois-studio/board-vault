@@ -1,5 +1,5 @@
 import { CountPipe, PlayersPipe } from '../pipes/count.pipe'
-import { countOf, playerRange } from './plural'
+import { countOf, playerRange, playsWith } from './plural'
 
 describe('plural', () => {
     it('counts one in the singular and the rest in the plural', () => {
@@ -16,6 +16,19 @@ describe('plural', () => {
         expect(playerRange(1, 1)).toBe('1 player')
         expect(playerRange(2, 4, true)).toBe('2–4')
         expect(playerRange(2, 2, true)).toBe('2')
+    })
+
+    it('says only the end a game gives, as the other one comes as 0', () => {
+        expect(playerRange(2, 0)).toBe('2+ players')
+        expect(playerRange(2, 0, true)).toBe('2+')
+        expect(playerRange(0, 4)).toBe('Up to 4 players')
+        expect(playerRange(0, 4, true)).toBe('≤4')
+        expect(playerRange(0, 0)).toBe('')
+    })
+
+    it('lets a game without a maximum play with any larger group', () => {
+        expect([1, 2, 9].map((players) => playsWith({ minPlayers: 2, maxPlayers: 0 }, players))).toEqual([false, true, true])
+        expect([1, 2, 4, 5].map((players) => playsWith({ minPlayers: 2, maxPlayers: 4 }, players))).toEqual([false, true, true, false])
     })
 
     it('works the same through the template pipes', () => {

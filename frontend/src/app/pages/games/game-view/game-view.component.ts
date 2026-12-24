@@ -518,10 +518,7 @@ export class GameViewPageComponent {
     /** "2 players", "2–4 players", or null when unknown. */
     public readonly playersLabelComputed = computed(() => {
         const game = this.gameView$()?.gameData
-        if (!game?.minPlayers && !game?.maxPlayers) return null
-        const min = game.minPlayers ?? game.maxPlayers
-        const max = game.maxPlayers ?? game.minPlayers
-        return playerRange(min, max)
+        return game ? playerRange(game.minPlayers, game.maxPlayers) || null : null
     })
 
     /** Names joined the way the page's language lists them: "Ana, Luis and Marta". */
