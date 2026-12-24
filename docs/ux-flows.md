@@ -242,8 +242,13 @@ session's group/status, and writes a new group-history entry. A game taken out
 of a correction is removed, unless it was shortlisted, voted on or brought,
 in which case it stays as not played. On a completed night, people taken out
 stay on record as absent. Former people
-already in the recording can stay. Changing active invitations is restricted
-to the organizer. Another edit, results save, or lifecycle change invalidates
+already in the recording can stay. While active, everyone invited starts as
+there except whoever declined, who is included only once marked as there or as
+a player; left out, they keep their invitation and their answer. Saying "Can't make it"
+on a night going on undoes being marked as there, unless they played. Marking a
+game played offers the same people as its players. Changing active
+invitations is restricted to the organizer; any player can record that
+someone who declined came after all. Another edit, results save, or lifecycle change invalidates
 a stale form: saving answers 409 and asks to reload, without overwriting it.
 Any group member can save results separately for each play. On a completed
 night, open Record results and choose individual wins and scores, a team

@@ -464,6 +464,14 @@ export class CorrectSessionBody extends CreatePlaySessionBody {
 export class SessionRecordingDto extends CreatePlaySessionBody {
     @ApiProperty()
     revision: number
+
+    @ApiProperty({
+        example: [4],
+        type: [Number],
+        required: false,
+        description: 'Accounts invited to the session that declined. While it is active, attendeeIds has them only if they came after all.',
+    })
+    declinedAttendeeIds?: Array<number>
 }
 
 export class LiveSessionCreatedDto {

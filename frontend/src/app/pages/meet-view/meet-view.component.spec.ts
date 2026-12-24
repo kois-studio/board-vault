@@ -573,6 +573,64 @@ describe('MeetViewComponent participant safeguards', () => {
         expect(component.inviteSaveErrorMessage).toBe('We couldn’t confirm the change for Ana was saved. The list shows what is stored.')
     })
 
+    it('no longer shows as there someone who declines, unless they played', async () => {
+        const decline = async (players: Array<number>) => {
+            const { component, api } = await setup()
+            Object.assign(api, { updateSessionRsvp: vi.fn(() => of({ sessionId: 99, rsvpStatus: 'declined' })) })
+            component.meetData = {
+                ...createMeet(),
+                meetDate: new Date().toISOString(),
+                status: 'active',
+                playedGames: [42],
+                playedGameParticipants: [{ gameId: 42, participantIds: players }],
+            }
+            await component.updateRsvp('declined')
+            TestBed.resetTestingModule()
+            return component.meetData?.attendeeStatuses[0]
+        }
+
+        expect(await decline([2])).toEqual({ accountId: 1, rsvpStatus: 'declined', attendanceStatus: 'unknown' })
+        expect(await decline([1, 2])).toEqual({ accountId: 1, rsvpStatus: 'declined', attendanceStatus: 'attended' })
+    })
+
+    describe('who is offered as playing before anyone is marked as there', () => {
+        const status = (declined: boolean) => ({
+            rsvpStatus: declined ? ('declined' as const) : ('accepted' as const),
+            attendanceStatus: 'unknown' as const,
+        })
+        const open = async (declinedIds: Array<number>) => {
+            const { component } = await setup()
+            component.meetData = {
+                ...createMeet(),
+                playedGames: [],
+                playedGameParticipants: [],
+                attendeeStatuses: [1, 2].map((accountId) => ({ accountId, ...status(declinedIds.includes(accountId)) })),
+                participants: [12, 13],
+                participantStatuses: [12, 13].map((groupPersonId) => ({ groupPersonId, ...status(declinedIds.includes(groupPersonId)) })),
+            }
+            return component
+        }
+
+        it('leaves out whoever said they can’t make it', async () => {
+            const component = await open([2, 13])
+            expect(component.getGameParticipantIds(42)).toEqual([1])
+            expect(component.getGameParticipantPersonIds(42)).toEqual([12])
+        })
+
+        it('includes someone who declined and was marked as there', async () => {
+            const component = await open([2, 13])
+            const [, bo] = component.meetData?.attendeeStatuses ?? []
+            if (bo) bo.attendanceStatus = 'attended'
+            expect(component.getGameParticipantIds(42)).toEqual([2])
+        })
+
+        it('offers everyone invited when they all declined, as a game needs a player', async () => {
+            const component = await open([1, 2, 12, 13])
+            expect(component.getGameParticipantIds(42)).toEqual([1, 2])
+            expect(component.getGameParticipantPersonIds(42)).toEqual([12, 13])
+        })
+    })
+
     it('sends group-person participants for a played game and blocks the last one', async () => {
         const { component, api, toastService } = await setup()
         const meetData = component.meetData

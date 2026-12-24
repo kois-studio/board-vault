@@ -61,11 +61,21 @@ export async function validateRecordingGames(database: DatabaseService, body: Cr
     }
 }
 
+const changedMeanwhile = 'This session changed while you were editing. Reload it before trying again; your changes have not been saved.'
+
 @Injectable()
 export class SessionRecordingService {
     constructor(private readonly database: DatabaseService) {}
 
     async get(actorId: number, sessionId: number): Promise<SessionRecordingDto> {
+        return (await this.read(actorId, sessionId)).recording
+    }
+
+    /** The recording, and who said they can't make it: on an active night they are invited but not among who came. */
+    private async read(
+        actorId: number,
+        sessionId: number,
+    ): Promise<{ recording: SessionRecordingDto; declinedIds: Set<number>; declinedPersonIds: Set<number> }> {
         // Read revision first: any change during the following reads makes this token stale safely.
         const revision = await this.database.recordings.getRecordingRevision(sessionId)
         const session = mapMeetDetailsResult(await this.database.sessions.getMeetDetailsByIdForAccount(sessionId, actorId))
@@ -89,6 +99,24 @@ export class SessionRecordingService {
                   })),
               }))
 
+        const declinedIds = new Set(
+            session.attendeeStatuses.filter(person => person.rsvpStatus === 'declined').map(person => person.accountId),
+        )
+        const declinedPersonIds = new Set(
+            (session.participantStatuses ?? []).filter(person => person.rsvpStatus === 'declined').map(person => person.groupPersonId),
+        )
+        // Someone who declined and turned up anyway: marked as there, or a player of something.
+        const cameIds = new Set([
+            ...session.attendeeStatuses.filter(person => person.attendanceStatus === 'attended').map(person => person.accountId),
+            ...games.flatMap(game => game.participantIds ?? []),
+        ])
+        const camePersonIds = new Set([
+            ...(session.participantStatuses ?? [])
+                .filter(person => person.attendanceStatus === 'attended')
+                .map(person => person.groupPersonId),
+            ...games.flatMap(game => game.participantPersonIds ?? []),
+        ])
+
         const recording: SessionRecordingDto = {
             groupId: session.groupId,
             sessionDate: session.meetDate,
@@ -104,9 +132,7 @@ export class SessionRecordingService {
                               ...session.playedGameParticipants.flatMap(game => game.participantIds),
                           ]),
                       ]
-                    : session.attendees.length
-                      ? session.attendees
-                      : undefined,
+                    : session.attendees.filter(id => !declinedIds.has(id) || cameIds.has(id)),
             groupPersonIds:
                 session.status === 'completed'
                     ? [
@@ -117,16 +143,15 @@ export class SessionRecordingService {
                               ...(session.playedGamePersonParticipants ?? []).flatMap(game => game.participantIds),
                           ]),
                       ]
-                    : session.participants?.length
-                      ? session.participants
-                      : undefined,
+                    : session.participants?.filter(id => !declinedPersonIds.has(id) || camePersonIds.has(id)),
             games,
             revision,
+            ...(declinedIds.size ? { declinedAttendeeIds: [...declinedIds] } : {}),
         }
 
         if (!recording.attendeeIds?.length) delete recording.attendeeIds
         if (!recording.groupPersonIds?.length) delete recording.groupPersonIds
-        return recording
+        return { recording, declinedIds, declinedPersonIds }
     }
 
     async correct(actorId: number, sessionId: number, body: CorrectSessionBody): Promise<SessionRecordingDto> {
@@ -138,20 +163,32 @@ export class SessionRecordingService {
             throw new BadRequestException('Only active or completed sessions can be corrected')
         if (Number(access[2]) !== actorId && Number(access[8]) !== 1 && (!access[9] || access[9] === 'declined'))
             throw new ForbiddenException('Only the organizer, group owner or a player may correct a session')
-        const previous = await this.get(actorId, sessionId)
+        const { recording: previous, declinedIds, declinedPersonIds } = await this.read(actorId, sessionId)
+
+        // Before comparing who is invited: a form opened before the last change is stale, not forbidden.
+        if (body.revision !== previous.revision) throw new ConflictException(changedMeanwhile)
         const organizer = Number(access[2]) === actorId || Number(access[8]) === 1
-        const same = (left: number[] = [], right: number[] = []) =>
-            [...left].sort((a, b) => a - b).join(',') === [...right].sort((a, b) => a - b).join(',')
+        // Whether someone who declined came after all changes no invitation: any player may record it.
+        const same = (left: number[] = [], right: number[] = [], declined: Set<number>) => {
+            const invited = (ids: number[]) =>
+                ids
+                    .filter(id => !declined.has(id))
+                    .sort((a, b) => a - b)
+                    .join(',')
+
+            return invited(left) === invited(right)
+        }
 
         if (
             String(access[5]) === 'active' &&
             !organizer &&
-            (!same(body.attendeeIds, previous.attendeeIds) || !same(body.groupPersonIds, previous.groupPersonIds))
+            (!same(body.attendeeIds, previous.attendeeIds, declinedIds) ||
+                !same(body.groupPersonIds, previous.groupPersonIds, declinedPersonIds))
         )
             throw new ForbiddenException('Only the organizer or group owner may change who is invited while a night is active')
         const members = new Set(await this.database.groups.getGroupMemberIds(body.groupId))
 
-        if (body.attendeeIds?.some(id => !members.has(id) && !previous.attendeeIds?.includes(id)))
+        if (body.attendeeIds?.some(id => !members.has(id) && !previous.attendeeIds?.includes(id) && !declinedIds.has(id)))
             throw new BadRequestException('New attendees must be group members')
         const groupPeople = await this.database.groups.getGroupPeople(body.groupId, true)
         const allowedPeople = new Set(
@@ -162,10 +199,7 @@ export class SessionRecordingService {
 
         if (body.groupPersonIds?.some(id => !allowedPeople.has(id))) throw new BadRequestException('People must belong to this group')
         await validateRecordingGames(this.database, body)
-        if (!(await this.database.recordings.correctRecording(sessionId, actorId, body)))
-            throw new ConflictException(
-                'This session changed while you were editing. Reload it before trying again; your changes have not been saved.',
-            )
+        if (!(await this.database.recordings.correctRecording(sessionId, actorId, body))) throw new ConflictException(changedMeanwhile)
         return this.get(actorId, sessionId)
     }
 

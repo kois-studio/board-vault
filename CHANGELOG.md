@@ -34,6 +34,11 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- On a game night going on, someone who answered "Can't make it" is no longer
+  recorded as having come, unless they are marked as there or as a player.
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
