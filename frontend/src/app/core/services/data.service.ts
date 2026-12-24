@@ -27,6 +27,7 @@ import { isPending, ResourceSignal, settledValue } from '../async/resource-state
 import { intlLocale } from '../i18n/format'
 import { withoutReadRetry } from '../interceptors/resilience.interceptor'
 import { withShelf } from '../utils/groupShelf'
+import { isNotFound } from '../utils/notFound'
 import { rsvpToast } from '../utils/rsvp'
 import { ConnectivityService } from './connectivity.service'
 import { LogService } from './log.service'
@@ -851,23 +852,39 @@ export class DataService {
         )
     }
 
+    /**
+     * Withdraws an invitation. One that is gone, because the person answered it or it was withdrawn in another tab,
+     * leaves the list too, and your groups are read again: they may be a member now.
+     */
     public removeInvitedFromGroup(invitationId: number) {
         return this.api.deleteInvitation(invitationId).pipe(
             tap(() => {
-                this.invitationsGroupIndex.update((index) =>
-                    Object.fromEntries(
-                        Object.entries(index).map(([groupId, invitations]) => [
-                            groupId,
-                            invitations.filter((invitation) => invitation.id !== invitationId),
-                        ]),
-                    ),
-                )
+                this.forgetInvitation(invitationId)
                 this.toastService.success($localize`:Toast after withdrawing a group invitation:Invitation removed`)
             }),
             catchError((error) => {
+                if (isNotFound(error)) {
+                    this.forgetInvitation(invitationId)
+                    this.toastService.info(
+                        $localize`:Toast when withdrawing a group invitation that is no longer waiting:This invitation was already answered or withdrawn.`,
+                    )
+                    this.invalidateGroups()
+                    return of({ success: true as const })
+                }
                 this.toastService.error($localize`:Toast when a group invitation could not be withdrawn:Error removing invitation`)
                 return throwError(() => error)
             }),
+        )
+    }
+
+    private forgetInvitation(invitationId: number): void {
+        this.invitationsGroupIndex.update((index) =>
+            Object.fromEntries(
+                Object.entries(index).map(([groupId, invitations]) => [
+                    groupId,
+                    invitations.filter((invitation) => invitation.id !== invitationId),
+                ]),
+            ),
         )
     }
 

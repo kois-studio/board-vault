@@ -1273,6 +1273,60 @@ describe('DataService lists loaded when shown (#263)', () => {
         expect([calls['getGroupOverviews'], calls['getGroupInvitations']]).toEqual([2, 2])
     })
 
+    describe('withdrawing an invitation', () => {
+        const waiting = [{ id: 30 }, { id: 31 }]
+        const listed = (deleteInvitation: () => Observable<unknown>) => {
+            // The person of invitation 30 joined since the page read the lists.
+            const getGroupOverviews = vi
+                .fn()
+                .mockReturnValueOnce(of([{ id: 7, createdBy: 1, name: 'Mine', members: [{ id: 1 }] }]))
+                .mockReturnValue(of([{ id: 7, createdBy: 1, name: 'Mine', members: [{ id: 1 }, { id: 2 }] }]))
+            const getGroupInvitations = vi
+                .fn()
+                .mockReturnValueOnce(of(waiting))
+                .mockReturnValue(of(waiting.slice(1)))
+            const toasts = { success: vi.fn(), info: vi.fn(), error: vi.fn() }
+            TestBed.overrideProvider(ToastService, { useValue: toasts })
+            const result = setup({ getGroupOverviews, getGroupInvitations, deleteInvitation })
+            result.signIn()
+            result.open(['groups', 'groupInvitations'])
+            expect(result.service.invitationsGroupIndex()).toEqual({ 7: waiting })
+            return { ...result, toasts, getGroupOverviews, getGroupInvitations }
+        }
+
+        it('takes it off the list', async () => {
+            const { service, toasts, getGroupOverviews } = listed(() => of({ success: true }))
+
+            await firstValueFrom(service.removeInvitedFromGroup(30))
+
+            expect(service.invitationsGroupIndex()).toEqual({ 7: [{ id: 31 }] })
+            expect(toasts.success).toHaveBeenCalledWith('Invitation removed')
+            expect(getGroupOverviews).toHaveBeenCalledTimes(1)
+        })
+
+        it('says one already answered is no longer waiting, and shows who joined', async () => {
+            const { service, toasts, getGroupInvitations } = listed(() => throwError(() => new HttpErrorResponse({ status: 404 })))
+
+            await firstValueFrom(service.removeInvitedFromGroup(30))
+
+            expect(service.invitationsGroupIndex()).toEqual({ 7: [{ id: 31 }] })
+            expect(toasts.info).toHaveBeenCalledExactlyOnceWith('This invitation was already answered or withdrawn.')
+            expect(toasts.error).not.toHaveBeenCalled()
+            expect(service.userGroups()[0]?.members).toHaveLength(2)
+            expect(getGroupInvitations).toHaveBeenCalledTimes(2)
+        })
+
+        it('keeps it when it could not be withdrawn', async () => {
+            const { service, toasts, getGroupOverviews } = listed(() => throwError(() => new HttpErrorResponse({ status: 500 })))
+
+            await expect(firstValueFrom(service.removeInvitedFromGroup(30))).rejects.toThrow()
+
+            expect(service.invitationsGroupIndex()).toEqual({ 7: waiting })
+            expect(toasts.error).toHaveBeenCalledWith('Error removing invitation')
+            expect(getGroupOverviews).toHaveBeenCalledTimes(1)
+        })
+    })
+
     it('reads the invitations with your groups when a page asks for both before they load', () => {
         const { signIn, open, calls } = setup({
             getGroupOverviews: () => of([{ id: 7, createdBy: 1, name: 'Mine', members: [] }]),
