@@ -45,6 +45,9 @@ details.
 - In groups with people added by name, your votes on What to play are still
   there when you come back, and count once, as yours, instead of once for each
   person selected.
+- A game night's shortlist, and what was played, can be saved after someone takes
+  one of its games off their shelf. That game can be taken off the shortlist or
+  marked as played.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
 

@@ -41,6 +41,7 @@ function createDatabaseMock() {
         markPlayersAttended: vi.fn().mockResolvedValue(undefined),
         getMeetGameVotes: vi.fn().mockResolvedValue([]),
         getMeetPlannedGameIds: vi.fn().mockResolvedValue([42]),
+        getMeetGameIds: vi.fn().mockResolvedValue([42]),
         addMeetPlannedGame: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
         addMeetGameVote: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
         removeMeetGameVote: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
