@@ -53,6 +53,7 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- On phones, short notices show above the bottom bar instead of covering it.
 
 ## 0.1.0 — 2026-11-11
 

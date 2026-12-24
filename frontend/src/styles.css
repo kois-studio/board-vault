@@ -191,6 +191,20 @@ html[data-text-size="larger"] {
     font-size: 125%;
 }
 
+/*
+ * How much of the bottom of the screen the phones' tab bar takes, where there is one: what floats at the bottom adds it.
+ * The same height as in bottom-tabs.component.html, which hides the bar from `lg`.
+ */
+:root {
+    --bottom-bar: 0px;
+}
+
+@media (width < 64rem) {
+    :root:has(app-layout-bottom-tabs) {
+        --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
+    }
+}
+
 @theme inline {
     --color-bv-bg: var(--bv-bg);
     --color-bv-surface: var(--bv-surface);
