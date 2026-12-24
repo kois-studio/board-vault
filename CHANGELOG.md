@@ -34,6 +34,11 @@ details.
   themselves with the nights since. The history shows the undo, and the
   member is told (ADR-0027).
 
+### Fixed
+
+- Winners marked during a game night no longer disappear when it is finished,
+  and results can be recorded right after another change to the night.
+
 ## 0.1.0 — 2026-11-11
 
 The public launch. Anyone can now create an account (#157), and the app speaks
@@ -88,8 +93,6 @@ file.
 
 ### Game nights
 
-- Winners marked during a game night no longer disappear when it is finished,
-  and results can be recorded right after another change to the night.
 - A game night is where the group decides what to play. The games on offer are
   those of the people coming. It shows the best suggestions for them, which
   change as people answer. Anyone coming can add a game to the shortlist and
