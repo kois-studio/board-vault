@@ -302,6 +302,24 @@ describe('LogSessionWizardComponent games step', () => {
         expect(element.querySelector('[data-testid="recorder-left-out"]')).toBeNull()
     })
 
+    it('lists someone invited by account who declined once, unticked, and still as that account', async () => {
+        await setup([linkedPerson(1, 1, 'David', [48]), linkedPerson(3, 6, 'Bloody', [48])], {
+            groupId: 1,
+            sessionDate: '2026-09-04T19:00:00Z',
+            timezone: 'Europe/Madrid',
+            attendeeIds: [6],
+            declinedAttendeeIds: [1],
+            games: [{ gameId: 48, participantIds: [6] }],
+            revision: 3,
+        })
+        await shelfRead()
+
+        expect(component.attendees().map((attendee) => [attendee.user.id, attendee.user.displayName, attendee.selected])).toEqual([
+            [-6, 'Bloody', true],
+            [-1, 'David', false],
+        ])
+    })
+
     it('keeps Save session disabled while a game has no players', async () => {
         await setup([linkedPerson(1, 1, 'David', [10]), linkedPerson(3, 6, 'Bloody', [48])])
         reachReviewStep()

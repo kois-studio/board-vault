@@ -573,6 +573,64 @@ describe('MeetViewComponent participant safeguards', () => {
         expect(component.inviteSaveErrorMessage).toBe('We couldn’t confirm the change for Ana was saved. The list shows what is stored.')
     })
 
+    it('no longer shows as there someone who declines, unless they played', async () => {
+        const decline = async (players: Array<number>) => {
+            const { component, api } = await setup()
+            Object.assign(api, { updateSessionRsvp: vi.fn(() => of({ sessionId: 99, rsvpStatus: 'declined' })) })
+            component.meetData = {
+                ...createMeet(),
+                meetDate: new Date().toISOString(),
+                status: 'active',
+                playedGames: [42],
+                playedGameParticipants: [{ gameId: 42, participantIds: players }],
+            }
+            await component.updateRsvp('declined')
+            TestBed.resetTestingModule()
+            return component.meetData?.attendeeStatuses[0]
+        }
+
+        expect(await decline([2])).toEqual({ accountId: 1, rsvpStatus: 'declined', attendanceStatus: 'unknown' })
+        expect(await decline([1, 2])).toEqual({ accountId: 1, rsvpStatus: 'declined', attendanceStatus: 'attended' })
+    })
+
+    describe('who is offered as playing before anyone is marked as there', () => {
+        const status = (declined: boolean) => ({
+            rsvpStatus: declined ? ('declined' as const) : ('accepted' as const),
+            attendanceStatus: 'unknown' as const,
+        })
+        const open = async (declinedIds: Array<number>) => {
+            const { component } = await setup()
+            component.meetData = {
+                ...createMeet(),
+                playedGames: [],
+                playedGameParticipants: [],
+                attendeeStatuses: [1, 2].map((accountId) => ({ accountId, ...status(declinedIds.includes(accountId)) })),
+                participants: [12, 13],
+                participantStatuses: [12, 13].map((groupPersonId) => ({ groupPersonId, ...status(declinedIds.includes(groupPersonId)) })),
+            }
+            return component
+        }
+
+        it('leaves out whoever said they can’t make it', async () => {
+            const component = await open([2, 13])
+            expect(component.getGameParticipantIds(42)).toEqual([1])
+            expect(component.getGameParticipantPersonIds(42)).toEqual([12])
+        })
+
+        it('includes someone who declined and was marked as there', async () => {
+            const component = await open([2, 13])
+            const [, bo] = component.meetData?.attendeeStatuses ?? []
+            if (bo) bo.attendanceStatus = 'attended'
+            expect(component.getGameParticipantIds(42)).toEqual([2])
+        })
+
+        it('offers everyone invited when they all declined, as a game needs a player', async () => {
+            const component = await open([1, 2, 12, 13])
+            expect(component.getGameParticipantIds(42)).toEqual([1, 2])
+            expect(component.getGameParticipantPersonIds(42)).toEqual([12, 13])
+        })
+    })
+
     it('sends group-person participants for a played game and blocks the last one', async () => {
         const { component, api, toastService } = await setup()
         const meetData = component.meetData
@@ -1626,6 +1684,160 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
 
         expect(component.recording).toEqual(fresh)
         expect(component.recordingError).toBe(false)
+    })
+
+    describe('the plays after a change to the night', () => {
+        const play = (winner: boolean) => ({
+            gameId: 42,
+            participantIds: [1],
+            results: winner ? [{ accountId: 1, isWinner: true, score: null }] : [],
+        })
+        const plays = (revision: number, winner: boolean) => of({ sessionId: 59, revision, games: [play(winner)] })
+        const played = (status: 'active' | 'completed') =>
+            of({
+                ...night(),
+                status,
+                attendeeStatuses: [{ accountId: 1, rsvpStatus: 'accepted' as const, attendanceStatus: 'attended' as const }],
+                playedGames: [42],
+                playedGameParticipants: [{ gameId: 42, participantIds: [1] }],
+                gameResults: [],
+            })
+        const open = async (status: 'active' | 'completed') => {
+            const night = await setup({ list: [group(7, 'Thursday group')] }, { details: played(status), recording: plays(1, false) })
+            const saves = {
+                updateGameResults: vi.fn(() =>
+                    of({ gameId: 42, results: [{ accountId: 1, groupPersonId: null, isWinner: true, score: null }] }),
+                ),
+                updateSessionStatus: vi.fn(() => of({ sessionId: 59, status: 'completed', sessionDate: '2026-12-14T17:00:00.000Z' })),
+                updateSessionAttendance: vi.fn(() => of({ sessionId: 59, attendedIds: [] })),
+                savePlayResults: vi.fn(() => plays(9, true)),
+            }
+            Object.assign(night.api, saves)
+            night.api.getSessionRecording.mockClear()
+            return { ...night, saves }
+        }
+
+        it('keeps the winner marked while the night was live once it is finished', async () => {
+            const { fixture, component, api, saves, settle } = await open('active')
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a1')
+            await component.saveResults()
+            expect(saves.updateGameResults).toHaveBeenCalledTimes(1)
+            // Its plays are not on screen while it is live: nothing more to read.
+            expect(api.getSessionRecording).not.toHaveBeenCalled()
+
+            const answer = new Subject<unknown>()
+            api.getSessionRecording.mockReturnValue(answer)
+            const finished = component.updateStatus('completed')
+            await settle()
+            // Finished only once its plays are read, so the winner never drops out of sight.
+            expect(component.meetData?.status).toBe('active')
+            answer.next({ sessionId: 59, revision: 5, games: [play(true)] })
+            answer.complete()
+            await finished
+            fixture.changeDetectorRef.markForCheck()
+            await settle()
+
+            expect(component.meetData?.status).toBe('completed')
+            expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="played-games"]')?.textContent).toContain('Winner')
+        })
+
+        it('saves results with the revision left by the change just before', async () => {
+            const { component, api, saves } = await open('completed')
+            const answer = new Subject<unknown>()
+            api.getSessionRecording.mockReturnValue(answer)
+
+            await component.toggleAttendance(1)
+            component.beginRoundResults(0)
+            const saved = component.saveRoundResults()
+            answer.next({ sessionId: 59, revision: 4, games: [play(false)] })
+            answer.complete()
+            await saved
+
+            expect(saves.savePlayResults).toHaveBeenCalledWith(59, 0, expect.objectContaining({ revision: 4 }))
+            expect(component.actionError()).toBeNull()
+        })
+
+        it('does not take a newer revision when someone else changed the play being filled in', async () => {
+            const { component, api, saves } = await open('completed')
+            component.beginRoundResults(0)
+            api.getSessionRecording.mockReturnValue(plays(4, true))
+
+            await component.toggleAttendance(1)
+            await component.saveRoundResults()
+
+            expect(saves.savePlayResults).toHaveBeenCalledWith(59, 0, expect.objectContaining({ revision: 1 }))
+        })
+
+        it('holds back a change to that play on Retry too, and shows it once the form is closed', async () => {
+            const { component, api, saves, settle } = await open('completed')
+            component.beginRoundResults(0)
+            api.getSessionRecording.mockReturnValue(down())
+            await component.toggleAttendance(1)
+            await settle()
+            expect(component.recordingError).toBe(true)
+
+            api.getSessionRecording.mockReturnValue(plays(4, true))
+            await component.loadRecordingDetails()
+            await component.saveRoundResults()
+            expect(saves.savePlayResults).toHaveBeenCalledWith(59, 0, expect.objectContaining({ revision: 1 }))
+
+            component.beginRoundResults(0)
+            component.cancelRoundResults()
+            await settle()
+            expect(component.resultPlay).toBeNull()
+            expect(component.recording?.revision).toBe(4)
+        })
+
+        it('saves on the second try when only the revision had moved on', async () => {
+            const { component, api, saves, settle } = await open('completed')
+            api.getSessionRecording.mockReturnValue(plays(4, false))
+            saves.savePlayResults.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })) as never)
+            component.beginRoundResults(0)
+            await component.saveRoundResults()
+            await settle()
+            expect(component.actionError()).not.toBeNull()
+            expect(component.resultPlay).toBe(0)
+
+            await component.saveRoundResults()
+            expect(saves.savePlayResults).toHaveBeenLastCalledWith(59, 0, expect.objectContaining({ revision: 4 }))
+        })
+
+        it('shows results saved while the night was being finished, whichever read answers last', async () => {
+            const { component, api, settle } = await open('active')
+            const first = new Subject<unknown>()
+            const second = new Subject<unknown>()
+            api.getSessionRecording.mockReturnValueOnce(first).mockReturnValueOnce(second)
+            const finished = component.updateStatus('completed')
+            await settle()
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a1')
+            await component.saveResults()
+            expect(api.getSessionRecording).toHaveBeenCalledTimes(2)
+
+            second.next({ sessionId: 59, revision: 7, games: [play(true)] })
+            second.complete()
+            await settle()
+            first.next({ sessionId: 59, revision: 5, games: [play(false)] })
+            first.complete()
+            await finished
+
+            expect(component.recording?.revision).toBe(7)
+        })
+
+        it('drops plays it could not read again, says so, and shows them on Retry', async () => {
+            const { component, api, settle } = await open('completed')
+            api.getSessionRecording.mockReturnValue(down())
+            await component.toggleAttendance(1)
+            await settle()
+            expect(component.recording).toBeNull()
+            expect(component.recordingError).toBe(true)
+
+            api.getSessionRecording.mockReturnValue(plays(6, true))
+            await component.loadRecordingDetails()
+            expect(component.recording?.revision).toBe(6)
+            expect(component.recordingError).toBe(false)
+        })
     })
 
     it('builds the reviews afresh on Retry, without those of someone who has left since', async () => {

@@ -976,6 +976,7 @@ export const sessionRecordingSchema = z.object({
     notes: z.optional(z.string()),
     attendeeIds: z.optional(z.array(z.number())),
     groupPersonIds: z.optional(z.array(z.number())),
+    declinedAttendeeIds: z.optional(z.array(z.number())),
     revision: z.number(),
     games: z.array(
         z.object({

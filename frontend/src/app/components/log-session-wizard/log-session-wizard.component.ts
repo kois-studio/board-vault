@@ -547,7 +547,11 @@ export class LogSessionWizardComponent {
                     this.groupPersonCatalog.set(catalog)
                     this.groupPeople.set(activePeople)
                     this.usesGroupPeople.set(true)
-                    const legacyAccountIds = new Set(this.pendingRecording?.attendeeIds ?? [])
+                    // Invited by account: kept as that account, also when they declined, never offered as another person.
+                    const legacyAccountIds = new Set([
+                        ...(this.pendingRecording?.attendeeIds ?? []),
+                        ...(this.pendingRecording?.declinedAttendeeIds ?? []),
+                    ])
                     this.attendees.set(
                         activePeople
                             .filter(

@@ -966,4 +966,8 @@ export type UserProposalStatsType = {
 
 export type HomePreferences = { pinnedGroupIds: number[]; groupOrder: 'recent' | 'upcoming' | 'name'; dismissedRatingGameIds: number[] }
 
-export type SessionRecording = CreatePlaySessionRequest & { revision: number }
+export type SessionRecording = CreatePlaySessionRequest & {
+    revision: number
+    /** Accounts invited that declined; on a night going on, `attendeeIds` has them only if they came after all. */
+    declinedAttendeeIds?: Array<number>
+}

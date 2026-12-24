@@ -160,28 +160,31 @@ export class RecordingQueries {
             const accounts = body.attendeeIds ?? []
             const people = body.groupPersonIds ?? []
 
-            if (status === 'completed') {
-                // A finished night keeps its invitations and answers; whoever is no longer recorded simply did not come.
+            if (status !== 'completed') {
+                // While a night is on, the organizer's correction is the invitation list (checked by the service).
+                // Whoever declined is not in it unless they came: they keep their invitation and their answer.
                 await transaction.batch([
                     {
-                        sql: `UPDATE MeetAttendee SET attendanceStatus = 'absent' WHERE meetId = ? AND attendanceStatus = 'attended' ${notIn('accountId', accounts)}`,
+                        sql: `DELETE FROM MeetAttendee WHERE meetId = ? AND rsvpStatus <> 'declined' ${notIn('accountId', accounts)}`,
                         args: [meetId, ...accounts],
                     },
                     {
-                        sql: `UPDATE MeetPersonAttendee SET attendanceStatus = 'absent' WHERE meetId = ? AND attendanceStatus = 'attended' ${notIn('groupPersonId', people)}`,
-                        args: [meetId, ...people],
-                    },
-                ])
-            } else {
-                // While a night is on, the organizer's correction is the invitation list (checked by the service).
-                await transaction.batch([
-                    { sql: `DELETE FROM MeetAttendee WHERE meetId = ? ${notIn('accountId', accounts)}`, args: [meetId, ...accounts] },
-                    {
-                        sql: `DELETE FROM MeetPersonAttendee WHERE meetId = ? ${notIn('groupPersonId', people)}`,
+                        sql: `DELETE FROM MeetPersonAttendee WHERE meetId = ? AND rsvpStatus <> 'declined' ${notIn('groupPersonId', people)}`,
                         args: [meetId, ...people],
                     },
                 ])
             }
+            // Whoever stays invited but is no longer recorded simply did not come.
+            await transaction.batch([
+                {
+                    sql: `UPDATE MeetAttendee SET attendanceStatus = 'absent' WHERE meetId = ? AND attendanceStatus = 'attended' ${notIn('accountId', accounts)}`,
+                    args: [meetId, ...accounts],
+                },
+                {
+                    sql: `UPDATE MeetPersonAttendee SET attendanceStatus = 'absent' WHERE meetId = ? AND attendanceStatus = 'attended' ${notIn('groupPersonId', people)}`,
+                    args: [meetId, ...people],
+                },
+            ])
             const statements: InStatement[] = []
 
             for (const id of body.attendeeIds ?? [])
