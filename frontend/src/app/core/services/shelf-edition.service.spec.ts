@@ -23,7 +23,7 @@ describe('ShelfEditionService', () => {
     it('adds a game with one edition without asking', async () => {
         const { api, service } = setup(codenames.slice(0, 1))
 
-        await expect(service.addToShelf(7, { id: 3 }, 'Codenames')).resolves.toBe(true)
+        await expect(service.addToShelf(7, { id: 3 }, 'Codenames')).resolves.toEqual({ editionId: null })
 
         expect(service.question()).toBeNull()
         expect(api.addGameToUserCollection).toHaveBeenCalledWith(7, 3, null)
@@ -38,7 +38,7 @@ describe('ShelfEditionService', () => {
         expect(service.question()).toMatchObject({ selectedId: 1, gameTitle: 'Codenames' })
         service.question()?.answer({ editionId: 2 })
 
-        await expect(added).resolves.toBe(true)
+        await expect(added).resolves.toEqual({ editionId: 2 })
         expect(api.addGameToUserCollection).toHaveBeenCalledWith(7, 3, 2)
         expect(service.question()).toBeNull()
     })
@@ -50,7 +50,7 @@ describe('ShelfEditionService', () => {
         await vi.waitFor(() => expect(service.question()).not.toBeNull())
         service.question()?.answer(null)
 
-        await expect(added).resolves.toBe(false)
+        await expect(added).resolves.toBeNull()
         expect(api.addGameToUserCollection).not.toHaveBeenCalled()
     })
 
@@ -61,7 +61,7 @@ describe('ShelfEditionService', () => {
         await vi.waitFor(() => expect(service.question()).not.toBeNull())
         service.question()?.answer({ editionId: null })
 
-        await expect(added).resolves.toBe(true)
+        await expect(added).resolves.toEqual({ editionId: null })
         expect(api.getGameEditions).not.toHaveBeenCalled()
         expect(api.addGameToUserCollection).toHaveBeenCalledWith(7, 3, null)
     })
