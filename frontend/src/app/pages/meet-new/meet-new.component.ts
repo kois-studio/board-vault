@@ -189,13 +189,18 @@ export class MeetNewComponent {
         return this.people().filter((person) => selected.has(person.id))
     })
 
-    /** Every game someone in the group owns, by title. */
+    /**
+     * Every game someone in the group owns, by title. The people's catalogue is the start of Board Vault's whole one:
+     * a game in it that nobody here owns can't be planned, so it isn't offered.
+     */
     public readonly availableGames = computed<Array<GameCompleteType>>(() => {
         const games = new Map<number, GameCompleteType>()
         const shelf = this.shelf()
-        const memberGameIds = new Set(shelf?.owners.filter((owner) => owner.accountId !== null).flatMap((owner) => owner.gameIds))
-        for (const game of shelf?.games ?? []) if (memberGameIds.has(game.id)) games.set(game.id, game)
-        for (const game of this.personCatalog()) games.set(game.id, game)
+        const owned = new Set([
+            ...(shelf?.owners ?? []).flatMap((owner) => owner.gameIds),
+            ...this.people().flatMap((person) => [...person.gameIds]),
+        ])
+        for (const game of [...(shelf?.games ?? []), ...this.personCatalog()]) if (owned.has(game.id)) games.set(game.id, game)
         return [...games.values()].sort((a, b) => this.titleOf(a).localeCompare(this.titleOf(b)))
     })
 

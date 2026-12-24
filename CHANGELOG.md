@@ -48,6 +48,9 @@ details.
 - A game night's shortlist, and what was played, can be saved after someone takes
   one of its games off their shelf. That game can be taken off the shortlist or
   marked as played.
+- A game night with people added by name can be planned with a game that only
+  someone not invited owns. The form no longer offers games nobody in the group
+  owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
 
