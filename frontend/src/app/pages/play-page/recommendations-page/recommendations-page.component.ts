@@ -426,15 +426,21 @@ export class RecommendationsPageComponent {
     public async loadRecommendationSignals(groupId: number): Promise<void> {
         try {
             const signals = await firstValueFrom(this.api.getRecommendationSignals(groupId))
+            // Another group was chosen meanwhile: these are not its votes.
+            if (this.selectedGroupId() !== groupId) return
             this.recommendationSignals.set(signals)
-            this.feedbackState.set(
-                Object.fromEntries(
-                    signals.signals
-                        .filter((signal) => signal.yourFeedback === 'interested' || signal.yourFeedback === 'not_for_us')
-                        .map((signal) => [signal.gameId, signal.yourFeedback]),
-                ) as Record<number, 'interested' | 'not_for_us'>,
-            )
+            const votes = Object.fromEntries(
+                signals.signals
+                    .filter((signal) => signal.yourFeedback === 'interested' || signal.yourFeedback === 'not_for_us')
+                    .map((signal) => [signal.gameId, signal.yourFeedback]),
+            ) as Record<number, 'interested' | 'not_for_us'>
+            // A vote on another game may still be saving: it stays so until it answers.
+            this.feedbackState.update((state) => ({
+                ...votes,
+                ...Object.fromEntries(Object.entries(state).filter(([, vote]) => vote === 'saving')),
+            }))
         } catch {
+            if (this.selectedGroupId() !== groupId) return
             // Group signals enrich the decision surface; they should not hide usable recommendations.
             this.recommendationSignals.set(null)
         }

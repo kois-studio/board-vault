@@ -1062,7 +1062,7 @@ describe('DatabaseService logging', () => {
 
         expect(execute).toHaveBeenCalledWith({
             sql: expect.stringContaining('INNER JOIN GroupMembership'),
-            args: [7],
+            args: [7, 7],
         })
         expect(execute.mock.calls[0]![0].sql).toContain('PARTITION BY gameId, accountId ORDER BY createdAt DESC, id DESC')
         expect(execute.mock.calls[0]![0].sql).toContain('WHERE rf.position = 1')
