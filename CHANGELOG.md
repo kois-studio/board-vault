@@ -36,6 +36,8 @@ details.
 
 ### Fixed
 
+- Marking who came works again in groups with people added by name. It always
+  failed with "Could not save attendance".
 - Winners marked during a game night no longer disappear when it is finished,
   and results can be recorded right after another change to the night.
 

@@ -8,8 +8,6 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "compodoc": "compodoc -p tsconfig.json --port 9001 --includes docs -w -s",
-    "docs:cov": "compodoc -p tsconfig.json --coverageTest 80",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "dev": "nest start --watch",
@@ -40,7 +38,6 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@compodoc/compodoc": "^2.0.0",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.12",
     "@nestjs/testing": "^12.6.3",
@@ -74,13 +71,9 @@
     "@nestjs/cli": {
       "minimatch": "11.0.13"
     },
-    "cheerio-select": {
-      "css-what": "8.1.0"
-    },
     "flat-cache": {
       "rimraf": "6.1.5"
-    },
-    "i18next": "26.3.4"
+    }
   },
   "packageManager": "npm@11.19.1",
   "engines": {
