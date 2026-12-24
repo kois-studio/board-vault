@@ -53,6 +53,10 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- In groups with people added by name, a game just marked as played counts each
+  player once. It showed twice as many until the page was reloaded.
+- In the API, saving the played games of a night that has both accounts and group
+  people keeps the players it was not sent, and their results.
 
 ## 0.1.0 — 2026-11-11
 

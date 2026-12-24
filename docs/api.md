@@ -266,7 +266,9 @@ order is kept. `GET /sessions/:sessionId/recording` returns the ordered plays an
 that revision; the order of its plays becomes the night's order.
 `PATCH /sessions/:sessionId/played-games` keeps the place of the games already
 played, whatever order `playedGameIds` comes in, and puts a newly played game
-last; a game taken off and marked again goes last too. Every played games list
+last; a game taken off and marked again goes last too. On a session with both
+accounts and group people, a list of players left out of a game
+(`participantIds` or `participantPersonIds`) keeps what is recorded. Every played games list
 (the night's `playedGames`, History, the recording) follows that order; a play
 of a game played more than once stays under the game, which takes the place
 of its first play. Group and lifecycle state are preserved; roles and identities
