@@ -38,6 +38,10 @@ details.
 
 - Marking who came works again in groups with people added by name. It always
   failed with "Could not save attendance".
+- Winners marked during a game night no longer disappear when it is finished,
+  and results can be recorded right after another change to the night.
+- On a game night going on, someone who answered "Can't make it" is no longer
+  recorded as having come, unless they are marked as there or as a player.
 - A game night's shortlist, and what was played, can be saved after someone takes
   one of its games off their shelf. That game can be taken off the shortlist or
   marked as played.

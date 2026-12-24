@@ -73,6 +73,9 @@ type ResultDraft = Record<string, { isWinner: boolean; score: number | null }>
 const resultKey = (entry: Pick<GameResultEntryType, 'accountId' | 'groupPersonId'>): string =>
     entry.accountId !== null ? `a${entry.accountId}` : `p${entry.groupPersonId}`
 
+/** One read of the night's plays, numbered in the order they were asked for; null when it failed. */
+type RecordingRead = { read: number; recording: SessionRecording | null }
+
 @Component({
     imports: [
         InPageLinkDirective,
@@ -137,6 +140,10 @@ export class MeetViewComponent {
     public ownershipSaving: Record<number, boolean> = {}
     public ownershipSaved: Record<number, boolean> = {}
     public recordingError = false
+    /** Reads of the plays asked for so far, and the newest one shown: an older answer never replaces a newer one. */
+    #recordingReads = 0
+    #recordingShown = 0
+    #recordingRefresh: Promise<void> = Promise.resolve()
     public resultPlay: number | null = null
     public roundOutcome: SessionRecording['games'][number]['outcome']
     readonly outcomeLabels = {
@@ -301,21 +308,56 @@ export class MeetViewComponent {
     }
 
     /** The plays of a night; null when they could not be read, which the page says next to them. */
-    #fetchRecording(meetId: number, current: () => boolean): Promise<SessionRecording | null> {
-        if (typeof this.api.getSessionRecording !== 'function') return Promise.resolve(null)
+    async #fetchRecording(meetId: number, current: () => boolean): Promise<RecordingRead> {
+        const read = ++this.#recordingReads
+        if (typeof this.api.getSessionRecording !== 'function') return { read, recording: null }
         this.recordingError = false
-        return firstValueFrom(this.api.getSessionRecording(meetId)).catch(() => {
-            if (current()) this.recordingError = true
-            return null
-        })
+        try {
+            return { read, recording: await firstValueFrom(this.api.getSessionRecording(meetId)) }
+        } catch {
+            if (current() && read === this.#recordingReads) this.recordingError = true
+            return { read, recording: null }
+        }
+    }
+
+    /**
+     * Reads the plays again after a change to the night. Any change moves the night's revision on, so results saved
+     * with the plays read before it are refused; and who won is part of them. If they cannot be read, the old ones go
+     * too: the page says so and offers Retry.
+     */
+    #refreshRecording(): Promise<void> {
+        const meet = this.meetData
+        if (!meet || typeof this.api.getSessionRecording !== 'function') return Promise.resolve()
+        const version = this.loadVersion
+        const current = () => version === this.loadVersion && !this.destroyRef.destroyed
+        this.#recordingRefresh = (async () => {
+            const answer = await this.#fetchRecording(meet.id, current)
+            if (!answer.recording && this.resultPlay === null && current() && answer.read === this.#recordingReads) this.recording = null
+            await this.#applyRecording(answer, current)
+            if (current()) this.changeDetector.markForCheck()
+        })()
+        return this.#recordingRefresh
+    }
+
+    #samePlay(recording: SessionRecording | null, position: number): boolean {
+        return JSON.stringify(recording?.games[position]) === JSON.stringify(this.recording?.games[position])
+    }
+
+    /** After a save: only when the plays are on screen, one by one, or about to be (the night is being finished). */
+    #refreshShownPlays(): void {
+        if (this.isUpdatingStatus || this.meetData?.status === 'completed' || this.requiresRecordingEditor) void this.#refreshRecording()
     }
 
     /**
      * Shows the plays, with the details of any game played that no one in the group has. `current` says whether
      * the load that asked for them still counts: a newer load or leaving the page makes them count for nothing.
      */
-    async #applyRecording(recording: SessionRecording | null, current: () => boolean): Promise<void> {
-        if (!recording || !current()) return
+    async #applyRecording({ read, recording }: RecordingRead, current: () => boolean): Promise<void> {
+        if (!recording || !current() || read < this.#recordingShown) return
+        // Someone else changed the play whose results are being filled in: keep the plays as read, so saving is
+        // refused and says so, instead of writing over theirs. Closing the form reads them again.
+        if (this.resultPlay !== null && !this.#samePlay(recording, this.resultPlay)) return
+        this.#recordingShown = read
         this.recording = recording
         try {
             await this.#addGamesOutsideGroup(
@@ -392,6 +434,11 @@ export class MeetViewComponent {
             ]),
         )
     }
+    /** Closes the form without saving, and shows the plays as they are now: a change made meanwhile was held back. */
+    cancelRoundResults(): void {
+        this.resultPlay = null
+        this.#refreshShownPlays()
+    }
     async saveRoundResults(): Promise<void> {
         if (this.resultPlay === null || !this.recording || !this.meetData || this.savingRound) return
         const results = this.roundOutcome
@@ -411,6 +458,10 @@ export class MeetViewComponent {
         }
         this.savingRound = true
         try {
+            // A change saved just before moves the revision on: use the one it left.
+            await this.#recordingRefresh
+            if (!this.recording) throw new Error('The plays could not be read')
+            const readsBefore = this.#recordingReads
             this.recording = await firstValueFrom(
                 this.api.savePlayResults(this.meetData.id, this.resultPlay, {
                     revision: this.recording.revision,
@@ -418,7 +469,11 @@ export class MeetViewComponent {
                     outcome: this.roundOutcome,
                 }),
             )
+            const changedMeanwhile = this.#recordingReads !== readsBefore
+            this.#recordingShown = ++this.#recordingReads
             this.resultPlay = null
+            // Another change saved meanwhile may have moved the revision on.
+            if (changedMeanwhile) this.#refreshShownPlays()
             this.dataService.refreshUserHistory()
             this.toastService.success(
                 $localize`:Toast after saving who won one play of a game on a game night:Results saved for this play.`,
@@ -427,6 +482,8 @@ export class MeetViewComponent {
             this.actionError.set(
                 $localize`:Error on a game night's page when the results of one play could not be saved:The results could not be saved. The session may have changed; reload it before trying again.`,
             )
+            // If only the revision had moved on, trying again works; if this play changed, it is refused again.
+            this.#refreshShownPlays()
         } finally {
             this.savingRound = false
             this.changeDetector.markForCheck()
@@ -1029,6 +1086,7 @@ export class MeetViewComponent {
                 ...(saved.results.length > 0 ? [{ gameId, results: saved.results }] : []),
             ]
             this.cancelEditingResults()
+            this.#refreshShownPlays()
             // Winners show in Play › History and the group page.
             this.dataService.refreshUserHistory()
             this.toastService.success($localize`:Toast after saving who won a game on a game night:Results saved.`)
@@ -1152,6 +1210,7 @@ export class MeetViewComponent {
             .filter((game): game is GameCompleteType & { active: boolean } => game !== undefined)
     }
 
+    /** Who played, or who is offered as playing: those marked as there, or else those coming (nobody who declined). */
     getGameParticipantIds(gameId: number): Array<number> {
         const recorded = this.meetData?.playedGameParticipants.find((game) => game.gameId === gameId)?.participantIds
         if (recorded) return recorded
@@ -1159,7 +1218,9 @@ export class MeetViewComponent {
         const attendedIds = this.meetData?.attendeeStatuses
             .filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.accountId)
-        return attendedIds && attendedIds.length > 0 ? attendedIds : [...(this.meetData?.attendees ?? [])]
+        if (attendedIds && attendedIds.length > 0) return attendedIds
+        // Everyone declined, and yet a game is being marked: offer everyone invited, as a game needs a player.
+        return this.comingAccountIds.length > 0 ? this.comingAccountIds : [...(this.meetData?.attendees ?? [])]
     }
 
     getGameParticipantPersonIds(gameId: number): Array<number> {
@@ -1169,7 +1230,8 @@ export class MeetViewComponent {
         const attendedIds = this.meetData?.participantStatuses
             ?.filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.groupPersonId)
-        return attendedIds && attendedIds.length > 0 ? attendedIds : [...(this.meetData?.participants ?? [])]
+        if (attendedIds && attendedIds.length > 0) return attendedIds
+        return this.comingPersonIds.length > 0 ? this.comingPersonIds : [...(this.meetData?.participants ?? [])]
     }
 
     isGameParticipant(gameId: number, memberId: number): boolean {
@@ -1250,6 +1312,8 @@ export class MeetViewComponent {
             const result = await firstValueFrom(
                 this.api.updateSessionStatus(this.meetData.id, noGamesPlayed ? { status, noGamesPlayed } : { status }),
             )
+            // A finished night shows its plays one by one: read them first, with the winners marked while it was live.
+            if (result.status === 'completed') await this.#refreshRecording()
             this.meetData.status = result.status
             this.meetData.meetDate = result.sessionDate
             this.meetDataCopyOriginal = JSON.parse(JSON.stringify(this.meetData))
@@ -1270,6 +1334,18 @@ export class MeetViewComponent {
         }
     }
 
+    /** Someone who can't make it is no longer there, unless they played something: the same rule as the API. */
+    #showAnswer(
+        invited: { rsvpStatus: string; attendanceStatus: string },
+        answer: 'pending' | 'accepted' | 'declined',
+        played: Array<{ participantIds: Array<number> }> | undefined,
+        id: number | undefined,
+    ): void {
+        invited.rsvpStatus = answer
+        const hasPlayed = (played ?? []).some((game) => game.participantIds.some((participantId) => participantId === id))
+        if (answer === 'declined' && invited.attendanceStatus === 'attended' && !hasPlayed) invited.attendanceStatus = 'unknown'
+    }
+
     async updateRsvp(rsvpStatus: 'accepted' | 'declined'): Promise<void> {
         if (!this.meetData || !this.canRespondToRsvp || this.isUpdatingRsvp) return
 
@@ -1280,11 +1356,14 @@ export class MeetViewComponent {
             if (this.isGroupPersonSession) {
                 const currentPersonId = this.groupPeople.find((person) => person.person.accountId === this.userData?.id)?.person.id
                 const attendeeStatus = this.meetData.participantStatuses?.find((attendee) => attendee.groupPersonId === currentPersonId)
-                if (attendeeStatus) attendeeStatus.rsvpStatus = result.rsvpStatus
+                if (attendeeStatus)
+                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGamePersonParticipants, currentPersonId)
             } else {
                 const attendeeStatus = this.meetData.attendeeStatuses.find((attendee) => attendee.accountId === this.userData?.id)
-                if (attendeeStatus) attendeeStatus.rsvpStatus = result.rsvpStatus
+                if (attendeeStatus)
+                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGameParticipants, this.userData?.id)
             }
+            this.#refreshShownPlays()
             this.toastService.success(rsvpToast(result.rsvpStatus))
             // Home and Upcoming show your answer too.
             this.dataService.refreshUserMeets()
@@ -1317,6 +1396,7 @@ export class MeetViewComponent {
         this.isUpdatingAttendance = true
         try {
             await firstValueFrom(this.api.updateSessionAttendance(this.meetData.id, { attendedIds: nextAttendedIds }))
+            this.#refreshShownPlays()
             this.toastService.success($localize`:Toast after saving who came to a game night:Attendance saved.`)
         } catch {
             this.meetData.attendeeStatuses = previousStatuses
@@ -1347,6 +1427,7 @@ export class MeetViewComponent {
         this.isUpdatingAttendance = true
         try {
             await firstValueFrom(this.api.updateSessionAttendance(this.meetData.id, { attendedPersonIds: nextAttendedIds }))
+            this.#refreshShownPlays()
             this.toastService.success($localize`:Toast after saving who came to a game night:Attendance saved.`)
         } catch {
             this.meetData.participantStatuses = previousStatuses
@@ -1569,6 +1650,7 @@ export class MeetViewComponent {
         try {
             const result = await firstValueFrom(this.api.setSessionGameBringer(this.meetData.id, gameId, bringer))
             this.meetData.gameBringers = result.gameBringers
+            this.#refreshShownPlays()
             // Home lists what you are bringing.
             this.dataService.refreshUserMeets()
         } catch {
@@ -1634,6 +1716,7 @@ export class MeetViewComponent {
             )
             this.meetData.plannedGames = result.plannedGameIds
             this.meetDataCopyOriginal = JSON.parse(JSON.stringify(this.meetData))
+            this.#refreshShownPlays()
             this.toastService.success($localize`:Toast after saving a game night's shortlist:Shortlist saved.`)
         } catch {
             this.plannedGameIdsDraft = previousIds
@@ -1694,6 +1777,7 @@ export class MeetViewComponent {
             this.meetData.gameVotes = result.gameVotes
             this.plannedGameIdsDraft = [...result.plannedGameIds]
             this.meetDataCopyOriginal = JSON.parse(JSON.stringify(this.meetData))
+            this.#refreshShownPlays()
             this.toastService.success(
                 $localize`:Toast after adding a suggested game to a game night's shortlist:Added to the shortlist, with your vote.`,
             )
@@ -1772,6 +1856,7 @@ export class MeetViewComponent {
             if (this.meetData !== meet) return true
             if (body.groupPersonIds) meet.participants = [...(result.groupPersonIds ?? body.groupPersonIds)]
             else meet.attendees = [...result.attendeeIds]
+            this.#refreshShownPlays()
             if (this.meetDataCopyOriginal) {
                 this.meetDataCopyOriginal.attendees = [...meet.attendees]
                 this.meetDataCopyOriginal.participants = [...(meet.participants ?? [])]
@@ -2085,6 +2170,7 @@ export class MeetViewComponent {
         }))
         this.meetDataCopyOriginal.plannedGames = [...this.meetData.plannedGames]
         this.meetDataCopyOriginal.skippedGames = [...result.skippedGameIds]
+        this.#refreshShownPlays()
     }
 }
 

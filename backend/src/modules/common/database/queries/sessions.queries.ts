@@ -1017,13 +1017,20 @@ export class SessionQueries {
         })
     }
 
+    /**
+     * Saves an answer. A night started on the spot counts everyone as there: whoever then says they can't make it
+     * no longer is, unless they played something.
+     */
     async updateMeetAttendeeRsvp(meetId: number, accountId: number, rsvpStatus: 'accepted' | 'declined', activity?: GroupActivityEntry) {
         const [result] = await this.database.batch([
             {
                 sql: `
                     UPDATE MeetAttendee
-                    SET rsvpStatus = ?, respondedAt = CURRENT_TIMESTAMP
-                    WHERE meetId = ? AND accountId = ?
+                    SET rsvpStatus = ?1, respondedAt = CURRENT_TIMESTAMP, attendanceStatus = CASE
+                        WHEN ?1 = 'declined' AND attendanceStatus = 'attended' AND NOT EXISTS (
+                            SELECT 1 FROM MeetAccountGame g WHERE g.meetId = MeetAttendee.meetId AND g.accountId = MeetAttendee.accountId
+                        ) THEN 'unknown' ELSE attendanceStatus END
+                    WHERE meetId = ?2 AND accountId = ?3
                 `,
                 args: [rsvpStatus, meetId, accountId],
             },
@@ -1097,6 +1104,7 @@ export class SessionQueries {
         })
     }
 
+    /** As updateMeetAttendeeRsvp, for a group person. */
     async updateMeetPersonAttendeeRsvp(
         meetId: number,
         groupPersonId: number,
@@ -1107,8 +1115,12 @@ export class SessionQueries {
             {
                 sql: `
                     UPDATE MeetPersonAttendee
-                    SET rsvpStatus = ?, respondedAt = CURRENT_TIMESTAMP
-                    WHERE meetId = ? AND groupPersonId = ?
+                    SET rsvpStatus = ?1, respondedAt = CURRENT_TIMESTAMP, attendanceStatus = CASE
+                        WHEN ?1 = 'declined' AND attendanceStatus = 'attended' AND NOT EXISTS (
+                            SELECT 1 FROM MeetPersonGame g
+                            WHERE g.meetId = MeetPersonAttendee.meetId AND g.groupPersonId = MeetPersonAttendee.groupPersonId
+                        ) THEN 'unknown' ELSE attendanceStatus END
+                    WHERE meetId = ?2 AND groupPersonId = ?3
                 `,
                 args: [rsvpStatus, meetId, groupPersonId],
             },
