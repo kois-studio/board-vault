@@ -3,9 +3,9 @@
         @if (user(); as user) {
             <section class="flex flex-wrap items-center gap-4" aria-labelledby="you-name">
                 <app-image-profile size="large" class="shrink-0" [avatar]="user.avatar" />
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1 basis-48">
                     <h1 id="you-name" class="line-clamp-2 text-3xl font-bold tracking-tight wrap-anywhere" [title]="user.displayName">{{ user.displayName }}</h1>
-                    <p class="mt-1 text-secondary" i18n="Under your name on your own page; the placeholder is your username">{{ user.username }} · Only you see this page</p>
+                    <p class="mt-1 text-secondary wrap-anywhere" i18n="Under your name on your own page; the placeholder is your username">{{ user.username }} · Only you see this page</p>
                 </div>
                 <app-copy-text [text]="user.username"><ng-container i18n="Copy the username used for invitations">Copy username</ng-container></app-copy-text>
                 <a routerLink="/settings/profile" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-bv-primary hover:underline" i18n="Link on your own page to the Profile settings">Edit profile</a>
