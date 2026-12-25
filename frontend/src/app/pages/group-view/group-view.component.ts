@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common'
-import { afterNextRender, Component, computed, DestroyRef, effect, Injector, inject, signal } from '@angular/core'
-import { toSignal } from '@angular/core/rxjs-interop'
+import { afterNextRender, Component, computed, DestroyRef, effect, Injector, inject, signal, untracked } from '@angular/core'
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { firstValueFrom, map } from 'rxjs'
 import { Api } from '../../api/api'
@@ -176,6 +176,9 @@ export class GroupViewComponent {
     public readonly isLoading = signal(false)
     public readonly groupHistoryError = signal(false)
     public readonly groupHistory$ = signal<Array<HistoryRecordType>>([])
+    /** The group and history revision last read, so other changes on the page do not read it again. */
+    private historyKey: string | null = null
+    private historyVersion = 0
     public readonly acquisitionBoard$ = signal<Array<GroupAcquisitionEntryType>>([])
     public readonly insights$ = signal<GroupInsightsType | null>(null)
     public readonly insightsError = signal(false)
@@ -493,6 +496,8 @@ export class GroupViewComponent {
                 this.groupData$.set(null)
                 this.groupHistory$.set([])
                 this.groupHistoryError.set(false)
+                this.historyKey = null
+                this.historyVersion++
                 // The previous group's loads no longer finish here (isShowing); this group's loads set them again.
                 this.isLoading.set(false)
                 this.acquisitionBoardLoading.set(false)
@@ -537,14 +542,16 @@ export class GroupViewComponent {
                 this.loadGroupPeople(groupId)
             }
 
-            // get the group history
-            const groupHistoryByGroupId = this.groupHistoryByGroupId$()
+            // The group's history: what is kept shows at once, and each visit, or change to your history, reads it again.
+            const kept = this.groupHistoryByGroupId$()[groupId]
+            const historyKey = this.historyKeyOf(groupId, this.dataService.userHistoryRevision())
 
-            if (groupHistoryByGroupId[groupId] !== undefined) {
+            if (kept !== undefined) {
                 this.groupHistoryError.set(false)
-                this.groupHistory$.set(groupHistoryByGroupId[groupId])
-            } else {
-                this.loadGroupHistory(currentUser.id, groupId)
+                this.groupHistory$.set(kept)
+            }
+            if (this.historyKey !== historyKey) {
+                this.loadGroupHistory(currentUser.id, groupId, kept !== undefined)
             }
         })
     }
@@ -1133,27 +1140,40 @@ export class GroupViewComponent {
         })
     }
 
-    private loadGroupHistory(userId: number, groupId: number): void {
-        this.isLoading.set(true)
-        this.groupHistoryError.set(false)
-        this.api.getGroupMeetings(userId, groupId).subscribe({
-            next: (groupMeetings) => {
-                if (this.isShowing(groupId)) this.groupHistory$.set(groupMeetings)
-                this.dataService.groupHistoryByGroupId.set({
-                    ...this.dataService.groupHistoryByGroupId(),
-                    [groupId]: groupMeetings,
-                })
-            },
-            error: (error) => {
-                console.error(error)
-                if (!this.isShowing(groupId)) return
-                this.isLoading.set(false)
-                this.groupHistoryError.set(true)
-                // Keep the cache unset so a retry can request the data again.
-                this.groupHistory$.set([])
-            },
-            complete: () => this.isShowing(groupId) && this.isLoading.set(false),
-        })
+    private historyKeyOf(groupId: number, revision: number): string {
+        return `${groupId}:${revision}`
+    }
+
+    /** `quiet` keeps what is shown while it reads, and if it fails. Only the latest read counts. */
+    private loadGroupHistory(userId: number, groupId: number, quiet = false): void {
+        const version = ++this.historyVersion
+        this.historyKey = this.historyKeyOf(groupId, untracked(this.dataService.userHistoryRevision))
+        const isCurrent = () => version === this.historyVersion && this.isShowing(groupId)
+        this.isLoading.set(!quiet)
+        if (!quiet) this.groupHistoryError.set(false)
+        this.api
+            .getGroupMeetings(userId, groupId)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (groupMeetings) => {
+                    if (!isCurrent()) return
+                    this.groupHistory$.set(groupMeetings)
+                    this.dataService.groupHistoryByGroupId.set({
+                        ...this.dataService.groupHistoryByGroupId(),
+                        [groupId]: groupMeetings,
+                    })
+                },
+                error: (error) => {
+                    console.error(error)
+                    if (!isCurrent() || quiet) return
+                    this.isLoading.set(false)
+                    this.groupHistoryError.set(true)
+                    // Nothing is kept, so Retry, or your groups loading again, asks for it again.
+                    this.historyKey = null
+                    this.groupHistory$.set([])
+                },
+                complete: () => isCurrent() && this.isLoading.set(false),
+            })
     }
 
     /** An answer for another group, asked for before the switcher moved on, must not land on this one. */
