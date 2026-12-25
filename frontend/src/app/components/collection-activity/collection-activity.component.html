@@ -53,8 +53,8 @@
                                     <app-icon [name]="getActivityIcon(activity.actionType)" [size]="18" [fill]="activity.actionType === 'rated' || activity.actionType === 'wishlisted' ? 'currentColor' : 'none'" />
                                 </div>
                                 
-                                <div>
-                                    <p class="text-sm text-bv-text">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm text-bv-text wrap-anywhere">
                                         @switch (activity.actionType) {
                                             @case ('added') {
                                                 <ng-container i18n="Line in Recent Activity; the link is the game title">You added <a [routerLink]="['/games/', activity.gameData.id]" class="font-medium hover:underline" [attr.lang]="titleLanguage(activity.gameData)">{{ activity.gameData | gameTitle }}</a> to your collection</ng-container>

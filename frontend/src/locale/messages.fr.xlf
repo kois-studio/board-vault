@@ -253,6 +253,15 @@
         <target>Parcours et gère ta collection de jeux de société</target>
       </segment>
     </unit>
+    <unit id="109865382381108880">
+      <notes>
+        <note category="description">Button on History, filtered to a game with no nights, that removes the game filter</note>
+      </notes>
+      <segment state="translated">
+        <source>Show all games</source>
+        <target>Afficher tous les jeux</target>
+      </segment>
+    </unit>
     <unit id="1099970632023969760">
       <notes>
         <note category="description">Label on the page where you take over a person prepared for you in a group, after you saved</note>
@@ -5315,6 +5324,15 @@
         <target>Modifier les filtres</target>
       </segment>
     </unit>
+    <unit id="3684399286035937402">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played</note>
+      </notes>
+      <segment state="translated">
+        <source>No game nights with this game</source>
+        <target>Aucune soirée avec ce jeu</target>
+      </segment>
+    </unit>
     <unit id="3685738030898037324">
       <notes>
         <note category="description">Button that records who owns a game, before an owner is chosen</note>
@@ -7765,6 +7783,15 @@
       <segment state="translated">
         <source>I won’t bring it</source>
         <target>Je ne l’apporte pas</target>
+      </segment>
+    </unit>
+    <unit id="4780867691526137725">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played, under No game nights with this game</note>
+      </notes>
+      <segment state="translated">
+        <source>Choose another game, or see the nights with any game.</source>
+        <target>Choisis un autre jeu, ou regarde les soirées avec n’importe quel jeu.</target>
       </segment>
     </unit>
     <unit id="478513218583344631">
@@ -16031,6 +16058,15 @@
         <target>3 h</target>
       </segment>
     </unit>
+    <unit id="87852287986118738">
+      <notes>
+        <note category="description">Stands for the title of a game that is not loaded, in the game filter on History</note>
+      </notes>
+      <segment state="translated">
+        <source>Selected game</source>
+        <target>Jeu choisi</target>
+      </segment>
+    </unit>
     <unit id="8800760183607133825">
       <notes>
         <note category="description">Toast after deleting a group</note>
@@ -16895,6 +16931,15 @@
       <segment state="translated">
         <source>Error deleting group</source>
         <target>Erreur lors de la suppression du groupe</target>
+      </segment>
+    </unit>
+    <unit id="944675148122585929">
+      <notes>
+        <note category="description">Toast when withdrawing a group invitation that is no longer waiting</note>
+      </notes>
+      <segment state="translated">
+        <source>This invitation was already answered or withdrawn.</source>
+        <target>Cette invitation avait déjà reçu une réponse ou été retirée.</target>
       </segment>
     </unit>
     <unit id="946695861657906429">
