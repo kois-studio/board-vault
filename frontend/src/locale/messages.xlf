@@ -5531,6 +5531,15 @@
         <source>Sessions</source>
       </segment>
     </unit>
+    <unit id="3753832136729314914">
+      <notes>
+        <note category="location">src/app/core/utils/plural.ts</note>
+        <note category="description">How many can play a game that has no maximum, such as 2+</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="min" disp="min"/>+ players</source>
+      </segment>
+    </unit>
     <unit id="3754729295562748338">
       <notes>
         <note category="location">src/app/pages/group-person-choose/group-person-choose.component.html</note>
@@ -6561,6 +6570,15 @@
       </notes>
       <segment>
         <source>Expires <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></source>
+      </segment>
+    </unit>
+    <unit id="4147115361469152256">
+      <notes>
+        <note category="location">src/app/core/utils/plural.ts</note>
+        <note category="description">How many can play a game that does not say its minimum</note>
+      </notes>
+      <segment>
+        <source>Up to <ph id="0" equiv="max" disp="max"/> players</source>
       </segment>
     </unit>
     <unit id="415153707465395556">

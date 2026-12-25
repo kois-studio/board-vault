@@ -32,6 +32,15 @@ describe('RecommendationCardComponent', () => {
         expect(details()).toBe('45 min · 2–4 players · New to this group')
     })
 
+    it('leaves out the players when the game does not say them', () => {
+        fixture.componentRef.setInput('minutes', 45)
+        fixture.componentRef.setInput('minPlayers', 0)
+        fixture.componentRef.setInput('maxPlayers', 0)
+        fixture.detectChanges()
+
+        expect(details()).toBe('45 min · New to this group')
+    })
+
     it('leaves out an unknown length instead of showing 0 min', () => {
         fixture.componentRef.setInput('minutes', 0)
         fixture.detectChanges()

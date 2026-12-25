@@ -80,6 +80,8 @@ details.
 - A long title of a single word breaks into lines instead of leaving the screen
   on the game page, in recent activity, on History, in short notices and when
   you choose the language of your copy.
+- A game without a maximum number of players shows "2+ players" instead of
+  "2–0 players", and stays in the list when you filter by number of players.
 
 ## 0.1.0 — 2026-11-11
 

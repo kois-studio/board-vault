@@ -5433,6 +5433,15 @@
         <target>Noches</target>
       </segment>
     </unit>
+    <unit id="3753832136729314914">
+      <notes>
+        <note category="description">How many can play a game that has no maximum, such as 2+</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="min" disp="min"/>+ players</source>
+        <target><ph id="0" equiv="min" disp="min"/>+ jugadores</target>
+      </segment>
+    </unit>
     <unit id="3754729295562748338">
       <notes>
         <note category="description">Button under an error, to the home page</note>
@@ -6442,6 +6451,15 @@
       <segment state="translated">
         <source>Expires <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></source>
         <target>Caduca el <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></target>
+      </segment>
+    </unit>
+    <unit id="4147115361469152256">
+      <notes>
+        <note category="description">How many can play a game that does not say its minimum</note>
+      </notes>
+      <segment state="translated">
+        <source>Up to <ph id="0" equiv="max" disp="max"/> players</source>
+        <target>Hasta <ph id="0" equiv="max" disp="max"/> jugadores</target>
       </segment>
     </unit>
     <unit id="415153707465395556">
