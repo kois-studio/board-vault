@@ -356,7 +356,8 @@ export class UpdateSessionPlayedGamesBody {
     @ApiProperty({
         type: [PlaySessionGameBody],
         required: false,
-        description: 'Optional per-game participants. Older clients may omit this and record only the games played.',
+        description:
+            'Optional per-game participants. Older clients may omit this and record only the games played. On a session with both accounts and group people, a list left out of a game (participantIds or participantPersonIds) keeps what is recorded.',
     })
     @IsOptional()
     @IsArray()
@@ -377,10 +378,17 @@ export class SessionPlayedGamesUpdatedDto {
     @ApiProperty({ example: [99] })
     skippedGameIds: Array<number>
 
-    @ApiProperty({ type: [PlaySessionGameBody], description: 'The participants recorded for each played game.' })
+    @ApiProperty({
+        type: [PlaySessionGameBody],
+        description: 'The accounts recorded for each played game; an empty list where only group people played.',
+    })
     playedGameParticipants: Array<PlaySessionGameBody>
 
-    @ApiProperty({ type: [PlaySessionGameBody], required: false })
+    @ApiProperty({
+        type: [PlaySessionGameBody],
+        required: false,
+        description: 'The group people recorded for each played game, on a night that has any; an empty list where only accounts played.',
+    })
     playedGamePersonParticipants?: Array<PlaySessionGameBody>
 }
 

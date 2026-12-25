@@ -64,6 +64,10 @@ details.
   and says so, instead of failing every time.
 - Someone already in a group, or with an invitation to it waiting, is not invited
   again when the page showing the group is out of date.
+- In groups with people added by name, a game just marked as played counts each
+  player once. It showed twice as many until the page was reloaded.
+- In the API, saving the played games of a night that has both accounts and group
+  people keeps the players it was not sent, and their results.
 
 ## 0.1.0 — 2026-11-11
 
