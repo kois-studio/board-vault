@@ -16915,6 +16915,15 @@
         <target>Erreur lors de la suppression du groupe</target>
       </segment>
     </unit>
+    <unit id="944675148122585929">
+      <notes>
+        <note category="description">Toast when withdrawing a group invitation that is no longer waiting</note>
+      </notes>
+      <segment state="translated">
+        <source>This invitation was already answered or withdrawn.</source>
+        <target>Cette invitation avait déjà reçu une réponse ou été retirée.</target>
+      </segment>
+    </unit>
     <unit id="946695861657906429">
       <notes>
         <note category="description">Error when the search in the editor of a person&apos;s games on the group page fails</note>

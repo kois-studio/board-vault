@@ -17213,6 +17213,15 @@
         <source>Error deleting group</source>
       </segment>
     </unit>
+    <unit id="944675148122585929">
+      <notes>
+        <note category="location">src/app/core/services/data.service.ts</note>
+        <note category="description">Toast when withdrawing a group invitation that is no longer waiting</note>
+      </notes>
+      <segment>
+        <source>This invitation was already answered or withdrawn.</source>
+      </segment>
+    </unit>
     <unit id="946695861657906429">
       <notes>
         <note category="location">src/app/components/add-person-game/add-person-game.component.ts</note>

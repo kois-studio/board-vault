@@ -731,19 +731,28 @@ export class SessionsService {
 
         const attendees = new Set(await this.databaseService.sessions.getMeetAttendeeIds(sessionId))
         const personAttendees = new Set(personIds)
-        const existingAccountParticipants = body.games ? [] : await this.databaseService.sessions.getMeetPlayedGameParticipants(sessionId)
-        const existingPersonParticipants = body.games ? [] : await this.getMeetPlayedGameParticipants(sessionId)
+        // On a night with accounts and group people, a list left out keeps what is recorded, as with attendance.
+        // Taking it as empty erased those players and their results.
+        const keepsLeftOut = !body.games || (attendees.size > 0 && personAttendees.size > 0)
+        const existingAccountParticipants = keepsLeftOut ? await this.databaseService.sessions.getMeetPlayedGameParticipants(sessionId) : []
+        const existingPersonParticipants = keepsLeftOut ? await this.getMeetPlayedGameParticipants(sessionId) : []
         const games = body.games
-            ? body.games.map(game => ({ gameId: game.gameId, participantIds: [...new Set(game.participantIds ?? [])] }))
+            ? body.games.map(game => ({
+                  gameId: game.gameId,
+                  participantIds: [...new Set(game.participantIds ?? playersIn(existingAccountParticipants, game.gameId))],
+              }))
             : playedGameIds.map(gameId => ({
                   gameId,
-                  participantIds: existingAccountParticipants.find(existing => existing.gameId === gameId)?.participantIds ?? [],
+                  participantIds: playersIn(existingAccountParticipants, gameId),
               }))
         const personGames = body.games
-            ? body.games.map(game => ({ gameId: game.gameId, participantIds: [...new Set(game.participantPersonIds ?? [])] }))
+            ? body.games.map(game => ({
+                  gameId: game.gameId,
+                  participantIds: [...new Set(game.participantPersonIds ?? playersIn(existingPersonParticipants, game.gameId))],
+              }))
             : playedGameIds.map(gameId => ({
                   gameId,
-                  participantIds: existingPersonParticipants.find(existing => existing.gameId === gameId)?.participantIds ?? [],
+                  participantIds: playersIn(existingPersonParticipants, gameId),
               }))
 
         if (body.games) {
@@ -799,13 +808,17 @@ export class SessionsService {
         const updatedSession = {
             playedGameIds: result.playedGameIds,
             skippedGameIds: result.skippedGameIds,
-            playedGameParticipants: result.playedGameParticipants,
+            playedGameParticipants: forEveryGame(result.playedGameIds, result.playedGameParticipants),
         }
 
         return {
             sessionId,
             ...updatedSession,
-            ...(personIds.length > 0 ? { playedGamePersonParticipants: await this.getMeetPlayedGameParticipants(sessionId) } : {}),
+            ...(personIds.length > 0
+                ? {
+                      playedGamePersonParticipants: forEveryGame(result.playedGameIds, await this.getMeetPlayedGameParticipants(sessionId)),
+                  }
+                : {}),
         }
     }
 
@@ -1110,6 +1123,17 @@ export class SessionsService {
             ? sessions.getMeetPlayedGamePersonParticipants(meetId)
             : []
     }
+}
+
+type GamePlayers = { gameId: number; participantIds: Array<number> }
+
+function playersIn(games: Array<GamePlayers>, gameId: number): Array<number> {
+    return games.find(game => game.gameId === gameId)?.participantIds ?? []
+}
+
+/** Lists a game nobody of that kind played as empty, as reading the night does: left out, the page offers everyone. */
+function forEveryGame(gameIds: Array<number>, games: Array<GamePlayers>): Array<GamePlayers> {
+    return gameIds.map(gameId => ({ gameId, participantIds: playersIn(games, gameId) }))
 }
 
 /** The `Idempotency-Key` of a creation, and what to do when it repeats an earlier one (#246). */

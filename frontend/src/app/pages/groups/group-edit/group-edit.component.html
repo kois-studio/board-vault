@@ -81,7 +81,8 @@
                             </select>
                             <p class="mt-2 text-xs text-secondary" i18n="Under the menu on the group's settings page that links an invitation to a person without an account">They review what was recorded for that person and take over its history when they join.</p>
                         }
-                        @if (inviteError()) { <p class="mt-4 rounded-2xl border border-bv-danger/30 bg-bv-danger/10 p-4 text-sm text-bv-danger" role="alert">{{ inviteError() }}</p> }
+                        <!-- Once the lists here are read again the field itself says it, so not twice. -->
+                        @if (inviteError() && inviteError() !== inviteProblem()) { <p class="mt-4 rounded-2xl border border-bv-danger/30 bg-bv-danger/10 p-4 text-sm text-bv-danger" role="alert">{{ inviteError() }}</p> }
                     </form>
                 </section>
 

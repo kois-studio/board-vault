@@ -139,6 +139,7 @@ export class GameViewPageComponent {
         return language && language !== 'en' && language !== pageLocale() ? language : null
     }
     private playsCountRequest: Subscription | null = null
+    private refreshRequest: Subscription | null = null
 
     // --------------------------------------------------------------------------
     //        Component props
@@ -191,6 +192,7 @@ export class GameViewPageComponent {
         inject(DestroyRef).onDestroy(() => {
             this.plays.destroy()
             this.playsCountRequest?.unsubscribe()
+            this.refreshRequest?.unsubscribe()
         })
 
         // Once Board Vault answers again, or on Try again in the banner, a game that could not load loads (#241).
@@ -220,14 +222,7 @@ export class GameViewPageComponent {
             next: (game) => {
                 this.gameView$.set(game)
                 this.isLoadingGameData.set(false)
-                // ownership form
-                if (game.ownedGameData) {
-                    this.ownershipFormGroup.patchValue({
-                        purchaseDate: game.ownedGameData.purchaseDate,
-                        purchasePrice: game.ownedGameData.purchasePrice,
-                        purchaseNotes: game.ownedGameData.purchaseNotes,
-                    })
-                }
+                this.fillOwnershipForm(game.ownedGameData)
             },
             error: (error: unknown) => {
                 this.isLoadingGameData.set(false)
@@ -240,6 +235,55 @@ export class GameViewPageComponent {
                 if (!this.connectivity.isDegraded())
                     this.toastService.error($localize`:Toast when a game page could not load:Error loading game data`)
             },
+        })
+    }
+
+    /**
+     * After a change failed, reads the game again without the skeleton, since what the page shows may be old: the
+     * game was added or removed in another tab. A failure is silent (a toast already told of the change), and an
+     * answer that comes after another change here, or after a newer read started, is ignored.
+     */
+    private refreshGameData(userId: number, gameId: number): void {
+        const shown = this.gameView$()
+        this.refreshRequest?.unsubscribe()
+        this.refreshRequest = this.api.getGameView(userId, gameId).subscribe({
+            next: (game) => {
+                if (this.gameView$() !== shown) return
+                this.gameView$.set(game)
+                if (game.ownedGameData && shown?.ownedGameData) {
+                    this.updateOwnershipForm(game.ownedGameData, shown.ownedGameData)
+                    return
+                }
+                if (!game.ownedGameData && !shown?.ownedGameData) return
+                this.fillOwnershipForm(game.ownedGameData)
+                this.copyLanguageFailed.set(false)
+                this.dataService.refreshUserGames()
+                this.dataService.refreshUserWishlist()
+            },
+            error: () => {},
+        })
+    }
+
+    /** The purchase details of the copy in view; empty without one, so they never carry over to the next copy. */
+    private fillOwnershipForm(owned: GameViewType['ownedGameData']): void {
+        this.ownershipFormGroup.reset({
+            purchaseDate: owned?.purchaseDate ?? null,
+            purchasePrice: owned?.purchasePrice ?? null,
+            purchaseNotes: owned?.purchaseNotes ?? null,
+        })
+    }
+
+    /**
+     * Your copy as read again, which can be another one: removed and added again in another tab. What you typed and
+     * have not saved stays; every other field takes the stored value.
+     */
+    private updateOwnershipForm(owned: OwnedCopy, shown: OwnedCopy): void {
+        const form = this.ownershipFormGroup.getRawValue()
+        const typed = (field: keyof typeof form) => (form[field] || null) !== (shown[field] || null)
+        this.ownershipFormGroup.patchValue({
+            ...(typed('purchaseDate') ? {} : { purchaseDate: owned.purchaseDate }),
+            ...(typed('purchasePrice') ? {} : { purchasePrice: owned.purchasePrice }),
+            ...(typed('purchaseNotes') ? {} : { purchaseNotes: owned.purchaseNotes }),
         })
     }
 
@@ -312,8 +356,7 @@ export class GameViewPageComponent {
                 },
                 error: () => {
                     this.toastService.error($localize`:Toast when rating a game failed:Error saving review`)
-                    // On error, reload the game data
-                    this._loadGameData(currentUser.id, gameId)
+                    this.refreshGameData(currentUser.id, gameId)
                 },
                 complete: () => {
                     this.dataService.refreshGameReviews()
@@ -344,7 +387,7 @@ export class GameViewPageComponent {
                 // Check if the game was in the wishlist before adding to collection
                 const wasInWishlist = this.isWishlistedComputed()
 
-                // The copy's edition is saved as chosen; reload the page's data to show it.
+                // The language just chosen shows as your copy's at once.
                 this.gameView$.update((game) => {
                     if (!game) {
                         return null
@@ -356,9 +399,7 @@ export class GameViewPageComponent {
                             purchaseDate: null,
                             purchasePrice: null,
                             purchaseNotes: null,
-                            editionId: null,
-                            title: game.gameData.title ?? '',
-                            titleLanguage: game.gameData.titleLanguage ?? 'en',
+                            ...copyEdition(game, added.editionId),
                         },
                         // Automatically remove from wishlist when added to collection
                         wishlistedGameData: null,
@@ -375,14 +416,12 @@ export class GameViewPageComponent {
                 // Refresh the wishlist to ensure consistency with server state
                 this.dataService.refreshUserWishlist()
                 this.dataService.refreshUserGames()
-                this._loadGameData(currentUser.id, gameId)
             })
             .catch(() => {
                 this.toastService.error(
                     $localize`:Toast when adding a game to My Games from its page failed:Error adding game to collection`,
                 )
-                // On error, reload the game data
-                this._loadGameData(currentUser.id, gameId)
+                this.refreshGameData(currentUser.id, gameId)
             })
             .finally(() => {
                 this.PREVENT_SPAM.isLoadingAddToCollection = false
@@ -426,10 +465,7 @@ export class GameViewPageComponent {
                                   ...game,
                                   ownedGameData: {
                                       ...game.ownedGameData,
-                                      editionId,
-                                      // ADR-0025 rule 1: the copy's title is its edition's, else the one the page shows.
-                                      title: edition?.title ?? game.gameData.title ?? '',
-                                      titleLanguage: edition?.languageCode ?? game.gameData.titleLanguage ?? 'en',
+                                      ...copyEdition(game, editionId),
                                   },
                               }
                             : game,
@@ -446,7 +482,10 @@ export class GameViewPageComponent {
                         },
                     )
                 },
-                error: () => this.copyLanguageFailed.set(true),
+                error: () => {
+                    this.copyLanguageFailed.set(true)
+                    this.refreshGameData(userId, gameId)
+                },
             })
     }
 
@@ -477,12 +516,13 @@ export class GameViewPageComponent {
 
                         return { ...game, ownedGameData: null }
                     })
+                    this.fillOwnershipForm(null)
+                    this.copyLanguageFailed.set(false)
                     this.dataService.refreshUserGames()
                 },
                 error: () => {
                     this.toastService.error($localize`:Toast when taking a game off My Games failed:Error removing game from collection`)
-                    // On error, reload the game data
-                    this._loadGameData(currentUser.id, gameId)
+                    this.refreshGameData(currentUser.id, gameId)
                 },
             })
     }
@@ -593,9 +633,20 @@ export class GameViewPageComponent {
                     this.toastService.error(
                         $localize`:Toast when saving the details of your copy of a game failed:Error updating purchase details`,
                     )
-                    // On error, reload the game data
-                    this._loadGameData(currentUser.id, gameId)
+                    this.refreshGameData(currentUser.id, gameId)
                 },
             })
+    }
+}
+
+type OwnedCopy = NonNullable<GameViewType['ownedGameData']>
+
+/** Which edition your copy is, with its title: the edition's, else the one the page shows (ADR-0025 rule 1). */
+function copyEdition(game: GameViewType, editionId: number | null) {
+    const edition = game.editions.find((candidate) => candidate.id === editionId)
+    return {
+        editionId,
+        title: edition?.title ?? game.gameData.title ?? '',
+        titleLanguage: edition?.languageCode ?? game.gameData.titleLanguage ?? 'en',
     }
 }

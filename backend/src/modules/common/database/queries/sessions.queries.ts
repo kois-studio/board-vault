@@ -753,6 +753,10 @@ export class SessionQueries {
         }
     }
 
+    /**
+     * For a night with only group people. `playedGameParticipants` lists accounts, as everywhere, so it is empty: a group
+     * person's id there reads as someone else's account, and each player counts twice.
+     */
     async replaceMeetPlayedPersonGames(
         meetId: number,
         games: Array<{ gameId: number; participantIds: Array<number> }>,
@@ -830,29 +834,15 @@ export class SessionQueries {
                 sql: `SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ? AND gameStatus IN ('played', 'skipped') ORDER BY ${BY_PLAY_ORDER}`,
                 args: [meetId],
             })
-            const participantResult = await transaction.execute({
-                sql: 'SELECT gameId, groupPersonId FROM MeetPersonGame WHERE meetId = ? ORDER BY gameId ASC, groupPersonId ASC',
-                args: [meetId],
-            })
 
             await recordInTransaction(transaction, activity)
             await transaction.commit()
-
-            const participantMap = new Map<number, Array<number>>()
-
-            for (const row of participantResult.rows) {
-                const gameId = Number(row[0])
-                const participantIds = participantMap.get(gameId) ?? []
-
-                participantIds.push(Number(row[1]))
-                participantMap.set(gameId, participantIds)
-            }
 
             return {
                 applied: true,
                 playedGameIds: result.rows.filter(row => String(row[1]) === 'played').map(row => Number(row[0])),
                 skippedGameIds: result.rows.filter(row => String(row[1]) === 'skipped').map(row => Number(row[0])),
-                playedGameParticipants: [...participantMap.entries()].map(([gameId, participantIds]) => ({ gameId, participantIds })),
+                playedGameParticipants: [],
             }
         } catch (error) {
             await transaction.rollback()

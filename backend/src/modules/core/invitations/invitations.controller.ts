@@ -16,6 +16,8 @@ import { UserPublicDto } from '../../../common/types/user.type.js'
 
 import { InvitationsService } from './invitations.service.js'
 
+const ALREADY_THERE = 'Already in the group (`code` ALREADY_IN_GROUP) or already invited to it (`code` ALREADY_INVITED)'
+
 @UseGuards(AuthGuard)
 @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
 @ApiTags('invitations')
@@ -36,6 +38,7 @@ export class InvitationsController {
     @Post('/')
     @ApiOperation({ summary: 'Create a new invitation', deprecated: true })
     @ApiResponse({ status: 201, type: SuccessDto, description: 'The invitation has been succesfully created' })
+    @ApiResponse({ status: 409, description: ALREADY_THERE })
     async createInvitation(@Req() request: { user: { userId: number } }, @Body() invitationDto: CreateInvitationRequestBody) {
         return this.invitationsService.createInvitation({
             ...invitationDto,
@@ -57,6 +60,7 @@ export class InvitationsController {
     @ApiOperation({ summary: 'Create a new invitation' })
     @ApiResponse({ status: 201, type: UserPublicDto, description: 'The invitation has been succesfully created' })
     @ApiResponse({ status: 404, description: 'User not found' })
+    @ApiResponse({ status: 409, description: ALREADY_THERE })
     async createInvitationByUsername(
         @Req() request: { user: { userId: number } },
         @Body() invitationDto: CreateInvitationByUsernameRequestBody,

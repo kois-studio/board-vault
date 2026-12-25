@@ -53,6 +53,21 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Recent game nights on a group's page include one just finished or recorded,
+  without reloading the app.
+- The language you choose when adding a game to My Games shows as chosen on its
+  page at once, without reloading the app.
+- Removing a game and adding it again on its page no longer brings back the old
+  copy's purchase details. When adding or removing one fails because it was
+  already done in another tab, the page now shows it.
+- Withdrawing a group invitation that was already answered takes it off the list
+  and says so, instead of failing every time.
+- Someone already in a group, or with an invitation to it waiting, is not invited
+  again when the page showing the group is out of date.
+- In groups with people added by name, a game just marked as played counts each
+  player once. It showed twice as many until the page was reloaded.
+- In the API, saving the played games of a night that has both accounts and group
+  people keeps the players it was not sent, and their results.
 - Going back in the browser on History undoes the last filter. The address
   changed, but the page kept the filter.
 - History filtered to a game that a group has not played says so, and the filter

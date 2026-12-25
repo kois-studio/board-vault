@@ -106,7 +106,7 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
             refreshUserGroups: vi.fn(),
         }
         const toast = { success: vi.fn(), error: vi.fn() }
-        const shelfEditions = { addToShelf: vi.fn().mockResolvedValue(true) }
+        const shelfEditions = { addToShelf: vi.fn().mockResolvedValue({ editionId: null }) }
 
         await TestBed.configureTestingModule({
             imports: [MeetViewComponent],
@@ -241,7 +241,7 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
     it('keeps asking when you cancel the edition question, or adding fails', async () => {
         const { settle, asking, answer, shelfEditions, toast } = await setup()
 
-        shelfEditions.addToShelf.mockResolvedValueOnce(false)
+        shelfEditions.addToShelf.mockResolvedValueOnce(null)
         answer('Azul', 'It’s mine')?.click()
         await settle()
         expect(asking()).toEqual(['Azul'])
@@ -282,8 +282,10 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
         const [, undo] = toast.success.mock.calls[0] as [string, { label: string; run: () => void }]
 
         // "It’s mine" on another game waits for the edition question while Undo comes in.
-        let chooseEdition: (added: boolean) => void = () => {}
-        shelfEditions.addToShelf.mockReturnValueOnce(new Promise<boolean>((resolve) => (chooseEdition = resolve)))
+        let chooseEdition: (added: { editionId: number | null } | null) => void = () => {}
+        shelfEditions.addToShelf.mockReturnValueOnce(
+            new Promise<{ editionId: number | null } | null>((resolve) => (chooseEdition = resolve)),
+        )
         answer('Dixit', 'It’s mine')?.click()
         await settle()
         api.setSessionGameNotOwned.mockReturnValue(of({ sessionId: 70, notOwnedGameIds: [] }))
@@ -294,7 +296,7 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
         expect(asking()).toEqual(['Azul', 'Dixit'])
         // The pending answer still holds its buttons until it is done.
         expect(answer('Dixit', 'It’s mine')?.disabled).toBe(true)
-        chooseEdition(false)
+        chooseEdition(null)
         await settle()
         expect(answer('Dixit', 'It’s mine')?.disabled).toBe(false)
     })
