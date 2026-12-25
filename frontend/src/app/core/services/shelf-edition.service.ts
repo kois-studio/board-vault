@@ -28,16 +28,17 @@ export class ShelfEditionService {
     public readonly question = signal<EditionQuestion | null>(null)
 
     /**
-     * Adds the game to My Games, asking which edition first when it has several. Resolves false when the person
-     * cancels (nothing was added); rejects when the editions or the add fail. A page that already has the game's
-     * editions passes them instead of asking the API again.
+     * Adds the game to My Games, asking which edition first when it has several. Resolves with the edition the
+     * person chose (null: not said, or not asked), or with null when they cancel and nothing was added; rejects when
+     * the editions or the add fail. A page that already has the game's editions passes them instead of asking the
+     * API again.
      */
     public async addToShelf(
         userId: number,
         game: { id: number },
         gameTitle: string,
         knownEditions?: ReadonlyArray<GameEditionType>,
-    ): Promise<boolean> {
+    ): Promise<{ editionId: number | null } | null> {
         const editions = knownEditions ?? (await firstValueFrom(this.api.getGameEditions(game.id)))
         let editionId: number | null = null
 
@@ -48,12 +49,12 @@ export class ShelfEditionService {
                 selectedId: preselectedEdition(editions)?.id ?? null,
             })
 
-            if (!answer) return false
+            if (!answer) return null
             editionId = answer.editionId
         }
 
         await firstValueFrom(this.api.addGameToUserCollection(userId, game.id, editionId))
-        return true
+        return { editionId }
     }
 
     private ask(question: Omit<EditionQuestion, 'answer'>): Promise<{ editionId: number | null } | null> {

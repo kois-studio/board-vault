@@ -226,6 +226,37 @@ describe('GroupEditComponent (Manage group)', () => {
         await component.withdrawInvitation(30)
         expect(dataService.removeInvitedFromGroup).toHaveBeenCalledWith(30)
     })
+
+    it('shows who joined once your groups are read again, keeping what you typed', async () => {
+        const { fixture, component, dataService, groupsStatus } = await setup()
+        fixture.autoDetectChanges()
+        const text = () => (fixture.nativeElement as HTMLElement).textContent ?? ''
+        component.inviteTarget.setValue('someone')
+        groupsStatus.set('refreshing')
+        await fixture.whenStable()
+        expect(text()).not.toContain('Loading group management')
+
+        const joined = { id: 3, username: 'invited', displayName: 'Newcomer', avatar: null, games: [], reviews: [] }
+        dataService.userGroups.set([{ ...group, members: [...group.members, joined] }])
+        groupsStatus.set('ready')
+        await fixture.whenStable()
+
+        expect(text()).toContain('Newcomer')
+        expect((fixture.nativeElement.querySelector('#group-invite') as HTMLInputElement).value).toBe('someone')
+    })
+
+    it('stays on screen when reading your groups again fails', async () => {
+        const { fixture, groupsStatus } = await setup()
+        fixture.autoDetectChanges()
+
+        groupsStatus.set('error')
+        await fixture.whenStable()
+
+        expect(fixture.nativeElement.textContent).toContain('Fridays')
+        expect(fixture.nativeElement.textContent).not.toContain('This group could not be loaded.')
+        expect(fixture.nativeElement.textContent).not.toContain('This group is not available.')
+    })
+
     it('asks for the group people once per visit, however often your groups and invitations change (#257)', async () => {
         const { fixture, component, dataService, groupsStatus } = await setup({}, true)
         const getGroupPeople = vi.mocked(TestBed.inject(Api).getGroupPeople)

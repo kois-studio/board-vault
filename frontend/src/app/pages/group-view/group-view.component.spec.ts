@@ -41,6 +41,7 @@ describe('GroupViewComponent switching groups', () => {
             userMeets: signal([]),
             invitationsGroupIndex: signal({}),
             groupHistoryByGroupId: signal<Record<number, Array<never>>>({}),
+            userHistoryRevision: signal(0),
         }
 
         TestBed.configureTestingModule({
@@ -144,13 +145,104 @@ describe('GroupViewComponent switching groups', () => {
         component.retryGroupHistory()
         expect(component.isLoading()).toBe(true)
 
-        // Group 4's history is already known, so nothing new loads for it.
-        dataService.groupHistoryByGroupId.set({ 4: [] })
+        // Group 4 is not one of yours, so nothing loads for it.
+        dataService.userGroups.update((groups) => groups.filter((candidate) => candidate.id !== 4))
         params.next(convertToParamMap({ groupId: '4' }))
         TestBed.tick()
-        pending.complete()
 
         expect(component.isLoading()).toBe(false)
+        pending.complete()
+        expect(component.isLoading()).toBe(false)
+    })
+
+    describe('history kept from an earlier visit', () => {
+        const nights = (...ids: Array<number>) => ids.map((id) => ({ meetData: { id } })) as unknown as Array<never>
+        const shown = (component: GroupViewComponent) => component.groupHistory$().map((record) => record.meetData.id)
+        /** Group 1's page, then group 4's, whose history an earlier visit kept. */
+        const visit = async () => {
+            const page = await setup()
+            page.api.getGroupMeetings.mockClear()
+            const answer = new Subject<Array<never>>()
+            page.api.getGroupMeetings.mockReturnValue(answer)
+            page.dataService.groupHistoryByGroupId.set({ 4: nights(1) })
+            page.params.next(convertToParamMap({ groupId: '4' }))
+            TestBed.tick()
+            return { ...page, answer }
+        }
+
+        it('shows at once, without a skeleton, while it is read again once', async () => {
+            const { component, api, dataService, answer } = await visit()
+
+            expect(shown(component)).toEqual([1])
+            expect(component.isLoading()).toBe(false)
+            answer.next(nights(2, 1))
+            answer.complete()
+            TestBed.tick()
+
+            expect(shown(component)).toEqual([2, 1])
+            expect(dataService.groupHistoryByGroupId()[4]).toHaveLength(2)
+            expect(api.getGroupMeetings).toHaveBeenCalledTimes(1)
+        })
+
+        it('is read again by a new visit to the page', async () => {
+            const { api } = await setup()
+            api.getGroupMeetings.mockClear()
+
+            const again = TestBed.runInInjectionContext(() => new GroupViewComponent())
+            TestBed.tick()
+
+            expect(again.groupHistory$()).toEqual([])
+            expect(api.getGroupMeetings).toHaveBeenCalledExactlyOnceWith(6, 1)
+        })
+
+        it('is read once when Retry works after a failed load', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => undefined)
+            const { component, params, api } = await setup()
+            const failing = new Subject<never>()
+            api.getGroupMeetings.mockReturnValueOnce(failing)
+            params.next(convertToParamMap({ groupId: '4' }))
+            TestBed.tick()
+            failing.error(new Error('down'))
+            TestBed.tick()
+            expect(component.groupHistoryError()).toBe(true)
+            api.getGroupMeetings.mockClear()
+
+            component.retryGroupHistory()
+            TestBed.tick()
+
+            expect(component.groupHistoryError()).toBe(false)
+            expect(api.getGroupMeetings).toHaveBeenCalledTimes(1)
+        })
+
+        it('stays when reading it again fails', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => undefined)
+            const { component, answer } = await visit()
+
+            answer.error(new Error('down'))
+            TestBed.tick()
+
+            expect(shown(component)).toEqual([1])
+            expect(component.groupHistoryError()).toBe(false)
+        })
+
+        it('is read again when your history changes, and an answer from before the change is ignored', async () => {
+            const { component, api, dataService, answer } = await visit()
+            const after = new Subject<Array<never>>()
+            api.getGroupMeetings.mockReturnValue(after)
+
+            // As DataService.refreshUserHistory does.
+            dataService.userHistoryRevision.set(1)
+            dataService.groupHistoryByGroupId.set({})
+            TestBed.tick()
+            expect(component.isLoading()).toBe(true)
+            after.next(nights(3, 1))
+            after.complete()
+            answer.next(nights(1))
+            TestBed.tick()
+
+            expect(shown(component)).toEqual([3, 1])
+            expect(component.isLoading()).toBe(false)
+        })
     })
 
     it('ignores an answer for the previous group that arrives after switching', async () => {
@@ -278,6 +370,7 @@ describe('GroupViewComponent collection worth', () => {
             userMeets: signal([]),
             invitationsGroupIndex: signal({}),
             groupHistoryByGroupId: signal({}),
+            userHistoryRevision: signal(0),
         }
         TestBed.configureTestingModule({
             providers: [
@@ -355,6 +448,7 @@ describe('GroupViewComponent collection worth retries', () => {
                         userMeets: signal([]),
                         invitationsGroupIndex: signal({}),
                         groupHistoryByGroupId: signal({}),
+                        userHistoryRevision: signal(0),
                     }),
                 },
             ],
@@ -431,6 +525,7 @@ describe('GroupViewComponent page layout', () => {
                         userMeets: signal([]),
                         invitationsGroupIndex: signal({}),
                         groupHistoryByGroupId: signal<Record<number, Array<never>>>({ 1: [] }),
+                        userHistoryRevision: signal(0),
                     }),
                 },
             ],
@@ -793,6 +888,7 @@ describe('GroupViewComponent while its parts load (#260)', () => {
                             refreshUserMeets,
                             invitationsGroupIndex: signal({}),
                             groupHistoryByGroupId: signal({}),
+                            userHistoryRevision: signal(0),
                         },
                         { userGroups: groupsStatus, userMeets: meetsStatus },
                     ),
