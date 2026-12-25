@@ -60,6 +60,8 @@ details.
 - Removing a game and adding it again on its page no longer brings back the old
   copy's purchase details. When adding or removing one fails because it was
   already done in another tab, the page now shows it.
+- Withdrawing a group invitation that was already answered takes it off the list
+  and says so, instead of failing every time.
 
 ## 0.1.0 — 2026-11-11
 
