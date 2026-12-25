@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common'
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core'
+import { Component, computed, DestroyRef, effect, inject, linkedSignal, signal, untracked } from '@angular/core'
+import { toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import type { Subscription } from 'rxjs'
 import { Api } from '../../../api/api'
@@ -62,28 +63,39 @@ export class HistoryPageComponent {
     /** The totals are on their way: the numbers keep their place with a bar each, so the nights do not move when they come. */
     public readonly summaryLoading = signal(false)
     public readonly isLoadingHistory = computed(() => !this.currentUser$() || this.history.loading())
-    public readonly groupIdFilter = signal(this.readGroupIdFilter())
+    /** The address holds the filters, so Back, Forward and a link to History all show what they say. */
+    private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true })
+    public readonly groupIdFilter = computed(() => this.readIdFilter('groupId'))
     /** Only the nights that played this game (#392); the group page's library links here. */
-    public readonly gameIdFilter = signal(this.readIdFilter('gameId'))
+    public readonly gameIdFilter = computed(() => this.readIdFilter('gameId'))
     /** The games you played, for the Game filter; empty until they load, and if they cannot. */
     private readonly playedGames = signal<Array<GameCompleteType>>([])
     /** The games you played are on their way: the Game filter keeps its place, disabled, as most histories have more than one game. */
     public readonly playedGamesLoading = signal(true)
-    /** The Game filter's choices by title, with the chosen game even when you never played it (a group's night without you). */
-    public readonly gameOptions = computed(() => {
-        const games = new Map(this.playedGames().map((game) => [game.id, game]))
-        const chosen = this.gameIdFilter()
-        if (chosen !== null && !games.has(chosen)) {
+    /** The chosen game as a night shown names it; kept when another group has no night with it. */
+    private readonly chosenGame = linkedSignal<{ id: number | null; found?: GameCompleteType }, GameCompleteType | null>({
+        source: () => {
+            const id = this.gameIdFilter()
             const found = this.history
                 .entries()
                 .flatMap((record) => record.gamesPlayed)
-                .find((played) => played.gameData.id === chosen)?.gameData
-            if (found) games.set(chosen, found as GameCompleteType)
+                .find((played) => played.gameData.id === id)?.gameData
+            return { id, found: found as GameCompleteType | undefined }
+        },
+        computation: ({ id, found }, previous) => found ?? (previous?.value?.id === id ? previous.value : null),
+    })
+    /** The Game filter's choices by title, with the chosen game even when you never played it (a group's night without you). */
+    public readonly gameOptions = computed(() => {
+        const titles = new Map(this.playedGames().map((game) => [game.id, gameTitle(game)]))
+        const chosen = this.gameIdFilter()
+        const chosenGame = this.chosenGame()
+        if (chosen !== null && !titles.has(chosen)) {
+            // Without its option, the filter would read "All games" while it is on.
+            const unknown = $localize`:Stands for the title of a game that is not loaded, in the game filter on History:Selected game`
+            titles.set(chosen, chosenGame ? gameTitle(chosenGame) : unknown)
         }
         const collator = new Intl.Collator(intlLocale())
-        return [...games.values()]
-            .map((game) => ({ id: game.id, title: gameTitle(game) }))
-            .sort((a, b) => collator.compare(a.title, b.title))
+        return [...titles].map(([id, title]) => ({ id, title })).sort((a, b) => collator.compare(a.title, b.title))
     })
     /** Only the id, so editing your profile keeps the older sessions already shown. */
     private readonly userId = computed(() => this.currentUser$()?.id)
@@ -264,7 +276,6 @@ export class HistoryPageComponent {
         const value = (event.target as HTMLSelectElement).value
         const groupId = Number(value)
         const nextGroupId = Number.isInteger(groupId) && groupId > 0 ? groupId : null
-        this.groupIdFilter.set(nextGroupId)
         void this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { groupId: nextGroupId },
@@ -275,7 +286,6 @@ export class HistoryPageComponent {
     public setGameFilter(event: Event): void {
         const gameId = Number((event.target as HTMLSelectElement).value)
         const nextGameId = Number.isInteger(gameId) && gameId > 0 ? gameId : null
-        this.gameIdFilter.set(nextGameId)
         void this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { gameId: nextGameId },
@@ -318,12 +328,8 @@ export class HistoryPageComponent {
         })
     }
 
-    private readGroupIdFilter(): number | null {
-        return this.readIdFilter('groupId')
-    }
-
     private readIdFilter(name: 'groupId' | 'gameId'): number | null {
-        const id = Number(this.route.snapshot.queryParamMap.get(name))
+        const id = Number(this.queryParams().get(name))
         return Number.isInteger(id) && id > 0 ? id : null
     }
 }

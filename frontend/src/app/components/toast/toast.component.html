@@ -1,4 +1,4 @@
-<div class="fixed inset-x-4 bottom-5 z-50 flex flex-col items-end gap-3 sm:left-auto" aria-live="polite" aria-atomic="false">
+<div class="fixed inset-x-4 bottom-[calc(1.25rem+var(--bottom-bar))] z-50 flex flex-col items-end gap-3 sm:left-auto" aria-live="polite" aria-atomic="false">
     @for (toast of toastService.toasts(); track toast.id) {
     <div class="animate-toast-enter w-full max-w-sm motion-reduce:animate-none">
         <div

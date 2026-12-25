@@ -81,7 +81,11 @@
         } @else if (!hasFilteredHistory()) {
             <div class="rounded-lg border border-dashed border-bv-border px-6 py-12 text-center">
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-bv-success/15 text-bv-success" aria-hidden="true"><app-icon name="history" [size]="28" /></div>
-                @if (groupIdFilter()) {
+                @if (gameIdFilter()) {
+                    <h2 class="mt-5 text-xl font-bold" i18n="History filtered to a game that none of the nights played">No game nights with this game</h2>
+                    <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-bv-text-muted" i18n="History filtered to a game that none of the nights played, under No game nights with this game">Choose another game, or see the nights with any game.</p>
+                    <a appButton class="mt-6 text-center" [routerLink]="[]" [queryParams]="{ gameId: null }" queryParamsHandling="merge" i18n="Button on History, filtered to a game with no nights, that removes the game filter">Show all games</a>
+                } @else if (groupIdFilter()) {
                     <h2 class="mt-5 text-xl font-bold wrap-anywhere" i18n="History filtered to a group with nothing recorded; the placeholder is the group name">{{ historyGroupName() }} has no recorded sessions yet</h2>
                     <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-bv-text-muted" i18n="History filtered to a group with nothing recorded">Plan the first night with this group, or record one you already played.</p>
                     <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">

@@ -350,6 +350,9 @@ from screen readers unless it has a `label`.
   to the toast instead of asking for confirmation first:
   `toastService.success('Removed from your wishlist', { label: 'Undo', run: () => … })`.
   Destructive or shared changes still confirm first.
+- **Floating at the bottom:** add `var(--bottom-bar)` to the `bottom` of anything
+  fixed there, as toasts do, so it stays above the phones' tab bar. It is `0px`
+  on pages without the bar and on wide screens.
 
 ### Buttons and links
 
