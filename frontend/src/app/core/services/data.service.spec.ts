@@ -417,9 +417,12 @@ describe('DataService while Board Vault cannot be reached (#241)', () => {
         expect(service.userHistory()).toEqual(page.entries)
         expect(service.userHistorySummary()).toEqual(summary)
 
+        service.groupHistoryByGroupId.set({ 7: [] })
         service.refreshUserHistory()
 
         expect(service.userHistoryRevision()).toBe(1)
+        // A group's page reads its nights again too.
+        expect(service.groupHistoryByGroupId()).toEqual({})
         expect(extra.getUserGamesHistory).toHaveBeenCalledTimes(2)
         expect(extra.getUserHistorySummary).toHaveBeenCalledTimes(2)
     })

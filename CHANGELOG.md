@@ -53,6 +53,8 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Recent game nights on a group's page include one just finished or recorded,
+  without reloading the app.
 
 ## 0.1.0 — 2026-11-11
 
