@@ -11,6 +11,7 @@ import { canonicalLanguageCode } from '../../../core/i18n/language-names'
 import { GameTitlePipe } from '../../../core/pipes/game-title.pipe'
 import { DataService } from '../../../core/services/data.service'
 import { plainNameValidator } from '../../../core/utils/plainName'
+import { trimmed } from '../../../core/utils/trimmed'
 import { ToastService } from '../../toast/toast.service'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { IconComponent } from '../../ui/icon/icon.component'
@@ -68,7 +69,10 @@ export class FormGameSubmissionComponent implements OnInit, OnChanges {
     public readonly notesMaxLength = 500
 
     public gameSubmissionForm = new FormGroup({
-        title: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(100), plainNameValidator]),
+        title: new FormControl(
+            '',
+            [Validators.required, Validators.minLength(2), Validators.maxLength(100), plainNameValidator].map(trimmed),
+        ),
         notes: new FormControl('', [Validators.maxLength(this.notesMaxLength)]),
         addTo: new FormControl<ProposalAddTo>('shelf', { nonNullable: true }),
     })

@@ -6,6 +6,7 @@ import { BackLinkComponent } from '../../../components/ui/back-link/back-link.co
 import { ButtonComponent } from '../../../components/ui/button/button.component'
 import { DataService } from '../../../core/services/data.service'
 import { plainNameValidator } from '../../../core/utils/plainName'
+import { trimmed } from '../../../core/utils/trimmed'
 
 @Component({
     imports: [ReactiveFormsModule, BackLinkComponent, ButtonComponent, RouterLink],
@@ -18,7 +19,10 @@ export class GroupCreateComponent {
     // --------------------------------------------------------------------------
     //        DATA for this component
     // --------------------------------------------------------------------------
-    public groupNameForm = new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(40), plainNameValidator])
+    public groupNameForm = new FormControl(
+        '',
+        [Validators.required, Validators.minLength(2), Validators.maxLength(40), plainNameValidator].map(trimmed),
+    )
     public readonly isLoading = signal(false)
     public readonly createError = signal<string | null>(null)
     public readonly currentUser$ = this.dataService.currentUser
@@ -51,7 +55,7 @@ export class GroupCreateComponent {
         this.createError.set(null)
 
         try {
-            const createdGroup = await firstValueFrom(this.dataService.createGroup(this.groupNameForm.value))
+            const createdGroup = await firstValueFrom(this.dataService.createGroup(this.groupNameForm.value.trim()))
             this.groupNameForm.reset()
             // Inviting people is the next step, so start there.
             await this.router.navigate(['/groups', createdGroup.groupId, 'edit'])

@@ -110,6 +110,15 @@ describe('admin tag categories (e2e)', () => {
         expect(updated.body.translations).toEqual({ es: 'Número de jugadores' })
     })
 
+    it('refuses a tag or category named with only spaces', async () => {
+        const server = app.getHttpServer()
+
+        await request(server).post('/admin/tag-categories').set(asAdmin).send({ name: '   ' }).expect(400)
+        await request(server).put('/admin/tag-categories/3').set(asAdmin).send({ name: '' }).expect(400)
+        await request(server).post('/admin/tags').set(asAdmin).send({ name: '   ', categoryId: 2 }).expect(400)
+        await request(server).put('/admin/tags/3').set(asAdmin).send({ name: '   ', categoryId: 2 }).expect(400)
+    })
+
     it('creates and renames a tag with what Administration sends', async () => {
         const created = await request(app.getHttpServer())
             .post('/admin/tags')

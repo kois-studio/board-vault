@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Api } from '../../../api/api'
 import type { TagCategoryType } from '../../../api/api.types'
 import { LogService } from '../../../core/services/log.service'
+import { trimmed } from '../../../core/utils/trimmed'
 import { ToastService } from '../../toast/toast.service'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { DialogDirective } from '../../ui/dialog/dialog.directive'
@@ -38,7 +39,7 @@ export class ModalAddCategoryComponent {
     //        Form
     // --------------------------------------------------------------------------
     public addCategoryForm = new FormGroup({
-        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]),
+        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)].map(trimmed)),
         translations: nameTranslationsForm(),
     })
 
@@ -66,19 +67,21 @@ export class ModalAddCategoryComponent {
         this.isLoading.set(true)
 
         // Call API to create category
-        this.api.createAdminTagCategory(formValue.name, nameTranslationsPayload(this.addCategoryForm.controls.translations)).subscribe({
-            next: (newCategory: TagCategoryType) => {
-                this.isLoading.set(false)
-                this.toastService.success('Category created successfully!')
-                this.categoryCreated.emit(newCategory)
-                this.hideDialog()
-            },
-            error: (error: any) => {
-                this.isLoading.set(false)
-                this.logger.error('Error creating category:', error)
-                this.toastService.error('Failed to create category. Please try again.')
-            },
-        })
+        this.api
+            .createAdminTagCategory(formValue.name.trim(), nameTranslationsPayload(this.addCategoryForm.controls.translations))
+            .subscribe({
+                next: (newCategory: TagCategoryType) => {
+                    this.isLoading.set(false)
+                    this.toastService.success('Category created successfully!')
+                    this.categoryCreated.emit(newCategory)
+                    this.hideDialog()
+                },
+                error: (error: any) => {
+                    this.isLoading.set(false)
+                    this.logger.error('Error creating category:', error)
+                    this.toastService.error('Failed to create category. Please try again.')
+                },
+            })
     }
 
     // --------------------------------------------------------------------------

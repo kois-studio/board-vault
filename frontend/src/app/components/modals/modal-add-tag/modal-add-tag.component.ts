@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Api } from '../../../api/api'
 import type { TagCategoryType, TagType } from '../../../api/api.types'
 import { LogService } from '../../../core/services/log.service'
+import { trimmed } from '../../../core/utils/trimmed'
 import { ToastService } from '../../toast/toast.service'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { DialogDirective } from '../../ui/dialog/dialog.directive'
@@ -39,7 +40,7 @@ export class ModalAddTagComponent {
     //        Form
     // --------------------------------------------------------------------------
     public addTagForm = new FormGroup({
-        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]),
+        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)].map(trimmed)),
         categoryId: new FormControl<number | null>(null, [Validators.required]),
         translations: nameTranslationsForm(),
     })
@@ -72,7 +73,7 @@ export class ModalAddTagComponent {
         // Call API to create tag
         this.api
             .createAdminTag({
-                name: formValue.name,
+                name: formValue.name.trim(),
                 categoryId: formValue.categoryId,
                 translations: nameTranslationsPayload(this.addTagForm.controls.translations),
             })

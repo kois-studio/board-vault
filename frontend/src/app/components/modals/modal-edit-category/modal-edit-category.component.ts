@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Api } from '../../../api/api'
 import type { TagCategoryType } from '../../../api/api.types'
 import { LogService } from '../../../core/services/log.service'
+import { trimmed } from '../../../core/utils/trimmed'
 import { ToastService } from '../../toast/toast.service'
 import { ButtonComponent } from '../../ui/button/button.component'
 import { DialogDirective } from '../../ui/dialog/dialog.directive'
@@ -43,7 +44,7 @@ export class ModalEditCategoryComponent {
     //        Form
     // --------------------------------------------------------------------------
     public editCategoryForm = new FormGroup({
-        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]),
+        name: new FormControl('', [Validators.required, Validators.minLength(2), Validators.maxLength(50)].map(trimmed)),
         translations: nameTranslationsForm(),
     })
 
@@ -78,7 +79,11 @@ export class ModalEditCategoryComponent {
 
         // Call API to update category
         this.api
-            .updateAdminTagCategory(category.id, formValue.name, nameTranslationsPayload(this.editCategoryForm.controls.translations))
+            .updateAdminTagCategory(
+                category.id,
+                formValue.name.trim(),
+                nameTranslationsPayload(this.editCategoryForm.controls.translations),
+            )
             .subscribe({
                 next: (updatedCategory: TagCategoryType) => {
                     this.isLoading.set(false)

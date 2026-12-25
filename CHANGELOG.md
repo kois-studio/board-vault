@@ -82,6 +82,9 @@ details.
   you choose the language of your copy.
 - A game without a maximum number of players shows "2+ players" instead of
   "2–0 players", and stays in the list when you filter by number of players.
+- A name of only spaces is refused where you type it, when you create a group,
+  change your display name or propose a game, and for tags and categories in
+  Administration. Spaces around a name are no longer saved.
 
 ## 0.1.0 — 2026-11-11
 
