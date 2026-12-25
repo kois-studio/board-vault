@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
@@ -163,6 +164,48 @@ describe('GroupEditComponent (Manage group)', () => {
         expect(dataService.addInvitedToGroup).not.toHaveBeenCalled()
     })
 
+    it.each([
+        ['ALREADY_IN_GROUP', 'They are already in this group.'],
+        ['ALREADY_INVITED', 'They already have an invitation waiting.'],
+    ])('says why when they were added from elsewhere meanwhile (%s), and reads the lists again', async (code, message) => {
+        const { fixture, component, dataService } = await setup()
+        dataService.addInvitedToGroup.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409, error: { code } })))
+        const said = () => (fixture.nativeElement as HTMLElement).textContent?.split(message).length ?? 0
+
+        submit(component, 'leo_plays')
+        await vi.waitFor(() => expect(component.isLoading()).toBe(false))
+        fixture.detectChanges()
+
+        expect(said() - 1).toBe(1)
+        expect(component.inviteTarget.value).toBe('leo_plays')
+        expect(dataService.refreshUserGroups).toHaveBeenCalledTimes(1)
+
+        // Once the lists here show it, the field says it: still once.
+        const leo = { id: 4, username: 'leo_plays', displayName: 'Leo', avatar: null, games: [], reviews: [] }
+        if (code === 'ALREADY_IN_GROUP') dataService.userGroups.set([{ ...group, members: [...group.members, leo] }])
+        else dataService.invitationsGroupIndex.set({ 7: [{ id: 31, toAccountId: 4, toAccount: leo }] })
+        fixture.detectChanges()
+        component.pendingRemoval.set('i31')
+        fixture.detectChanges()
+        expect(fixture.nativeElement.querySelector('form [role="alert"]')).toBeNull()
+        expect(fixture.nativeElement.querySelector('#group-invite-error').textContent).toContain(message)
+    })
+
+    it('keeps saying it could not be sent, even if the field was emptied meanwhile', async () => {
+        const { fixture, component, dataService } = await setup()
+        const answer = new Subject<never>()
+        dataService.addInvitedToGroup.mockReturnValue(answer)
+
+        submit(component, 'leo_plays')
+        component.inviteTarget.setValue('')
+        answer.error(new HttpErrorResponse({ status: 500 }))
+        await vi.waitFor(() => expect(component.isLoading()).toBe(false))
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelector('form [role="alert"]')?.textContent).toContain('We could not send this invite.')
+        expect(dataService.refreshUserGroups).not.toHaveBeenCalled()
+    })
+
     it('opens with the person to invite already chosen when coming from their card', async () => {
         const { component, dataService } = await setup({ person: '32' })
 
@@ -183,6 +226,37 @@ describe('GroupEditComponent (Manage group)', () => {
         await component.withdrawInvitation(30)
         expect(dataService.removeInvitedFromGroup).toHaveBeenCalledWith(30)
     })
+
+    it('shows who joined once your groups are read again, keeping what you typed', async () => {
+        const { fixture, component, dataService, groupsStatus } = await setup()
+        fixture.autoDetectChanges()
+        const text = () => (fixture.nativeElement as HTMLElement).textContent ?? ''
+        component.inviteTarget.setValue('someone')
+        groupsStatus.set('refreshing')
+        await fixture.whenStable()
+        expect(text()).not.toContain('Loading group management')
+
+        const joined = { id: 3, username: 'invited', displayName: 'Newcomer', avatar: null, games: [], reviews: [] }
+        dataService.userGroups.set([{ ...group, members: [...group.members, joined] }])
+        groupsStatus.set('ready')
+        await fixture.whenStable()
+
+        expect(text()).toContain('Newcomer')
+        expect((fixture.nativeElement.querySelector('#group-invite') as HTMLInputElement).value).toBe('someone')
+    })
+
+    it('stays on screen when reading your groups again fails', async () => {
+        const { fixture, groupsStatus } = await setup()
+        fixture.autoDetectChanges()
+
+        groupsStatus.set('error')
+        await fixture.whenStable()
+
+        expect(fixture.nativeElement.textContent).toContain('Fridays')
+        expect(fixture.nativeElement.textContent).not.toContain('This group could not be loaded.')
+        expect(fixture.nativeElement.textContent).not.toContain('This group is not available.')
+    })
+
     it('asks for the group people once per visit, however often your groups and invitations change (#257)', async () => {
         const { fixture, component, dataService, groupsStatus } = await setup({}, true)
         const getGroupPeople = vi.mocked(TestBed.inject(Api).getGroupPeople)

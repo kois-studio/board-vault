@@ -1892,6 +1892,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Already in the group (`code` ALREADY_IN_GROUP) or already invited to it (`code` ALREADY_INVITED)"
           }
         },
         "security": [
@@ -2006,6 +2009,9 @@
           },
           "404": {
             "description": "User not found"
+          },
+          "409": {
+            "description": "Already in the group (`code` ALREADY_IN_GROUP) or already invited to it (`code` ALREADY_INVITED)"
           }
         },
         "security": [
