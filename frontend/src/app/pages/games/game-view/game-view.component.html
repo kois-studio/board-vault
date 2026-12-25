@@ -32,7 +32,7 @@
         </div>
 
         <div class="min-w-0">
-          <h1 id="game-title" class="text-3xl font-bold tracking-tight md:text-4xl" [attr.lang]="titleLanguage(game.gameData)">{{ game.gameData | gameTitle }}</h1>
+          <h1 id="game-title" class="text-3xl font-bold tracking-tight wrap-anywhere md:text-4xl" [attr.lang]="titleLanguage(game.gameData)">{{ game.gameData | gameTitle }}</h1>
           <!-- A title in neither the reader's language nor English, such as Afrikan tähti, says which language it is. -->
           @if (unfamiliarTitleLanguage(game.gameData); as lang) {
             <p class="mt-1 text-sm text-bv-text-muted" i18n="Under a game's title that is in a language other than the reader's and English; the placeholder is a language name, such as Finnish">Title in {{ languageName(lang) }}</p>

@@ -20,7 +20,7 @@
                     aria-hidden="true"
                 />
 
-                <span class="flex-1 px-4">{{ toast.message }}</span>
+                <span class="min-w-0 flex-1 px-4 wrap-anywhere">{{ toast.message }}</span>
                 @if (toast.action; as action) {
                     <button type="button" (click)="runAction(toast.id, action)" class="mr-1 rounded px-2 py-1 text-sm font-semibold text-bv-primary hover:bg-bv-surface-2">
                         {{ action.label }}

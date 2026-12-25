@@ -77,6 +77,9 @@ details.
 - On a narrow phone with large text, the header keeps your avatar on screen; the
   name next to the logo is left out when it does not fit.
 - On phones, short notices show above the bottom bar instead of covering it.
+- A long title of a single word breaks into lines instead of leaving the screen
+  on the game page, in recent activity, on History, in short notices and when
+  you choose the language of your copy.
 
 ## 0.1.0 — 2026-11-11
 
