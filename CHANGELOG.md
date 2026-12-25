@@ -55,6 +55,11 @@ details.
   line by the buttons next to it.
 - Recent game nights on a group's page include one just finished or recorded,
   without reloading the app.
+- The language you choose when adding a game to My Games shows as chosen on its
+  page at once, without reloading the app.
+- Removing a game and adding it again on its page no longer brings back the old
+  copy's purchase details. When adding or removing one fails because it was
+  already done in another tab, the page now shows it.
 
 ## 0.1.0 — 2026-11-11
 
