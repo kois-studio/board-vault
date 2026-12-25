@@ -492,7 +492,12 @@ describe('SessionsService', () => {
             rows: [[13, 7, 1, '2026-08-21T19:30:00.000Z', 0, 'active', 'Europe/Madrid', null]],
         })
         database.getPlayedGameIdsByMeetId.mockResolvedValue([42])
-        database.replaceMeetPlayedGames.mockResolvedValue({ applied: true, playedGameIds: [42], skippedGameIds: [] })
+        database.replaceMeetPlayedGames.mockResolvedValue({
+            applied: true,
+            playedGameIds: [42],
+            skippedGameIds: [],
+            playedGameParticipants: [{ gameId: 42, participantIds: [1] }],
+        })
         const service = new SessionsService(fakeDatabase(database), fakeActivityNotifier())
 
         await service.updateSessionPlayedGames(1, 13, { playedGameIds: [42], games: [{ gameId: 42, participantIds: [1] }] })

@@ -44,6 +44,24 @@ test.describe('authenticated core navigation', () => {
         await expect(page.getByRole('link', { name: 'Back to groups', exact: true })).toHaveAttribute('href', '/dashboard')
     })
 
+    test('keeps the whole header on a narrow phone, also with large text', async ({ page }) => {
+        const name = page.getByRole('link', { name: 'Board Vault home' }).getByText('Board Vault', { exact: true })
+        const avatar = page.locator('app-profile-menu button').first()
+        for (const [width, textSize, showsName] of [
+            [375, 'default', true],
+            [320, 'larger', false],
+        ] as const) {
+            await page.setViewportSize({ width, height: 800 })
+            await page.goto('/dashboard')
+            await page.evaluate((size) => (document.documentElement.dataset['textSize'] = size), textSize)
+
+            await expect(avatar).toBeInViewport({ ratio: 1 })
+            // A name that does not fit is left out whole, and the logo stays.
+            await expect(name).toBeInViewport({ ratio: showsName ? 1 : 0 })
+            await expect(page.locator('app-layout-header app-logo')).toBeInViewport({ ratio: 1 })
+        }
+    })
+
     test('gives image-only group game links accessible names', async ({ page }) => {
         const groupId = process.env['PLAYWRIGHT_GROUP_ID']
         test.skip(!groupId, 'Set PLAYWRIGHT_GROUP_ID to a disposable local group to run the rendered group accessibility check.')

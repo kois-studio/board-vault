@@ -938,7 +938,8 @@ describe('DatabaseService logging', () => {
                 .mockResolvedValueOnce({ rows: [[42, 21]] })
                 .mockResolvedValueOnce({ rowsAffected: 1 })
                 .mockResolvedValueOnce({ rowsAffected: 1 })
-                .mockResolvedValueOnce({ rows: [[1]] }),
+                .mockResolvedValueOnce({ rows: [[1]] })
+                .mockResolvedValueOnce({ rowsAffected: 0 }),
             commit: vi.fn().mockResolvedValue(undefined),
             rollback: vi.fn().mockResolvedValue(undefined),
             close: vi.fn(),
@@ -957,8 +958,13 @@ describe('DatabaseService logging', () => {
             sql: expect.stringContaining("kind = 'placeholder' AND status = 'active' AND accountId IS NULL"),
             args: [21, 12],
         })
-        // No linked person is made for them (they will claim the placeholder) and the invitation stays.
-        expect(transaction.execute).toHaveBeenCalledTimes(4)
+        // No linked person is made for them (they will claim the placeholder) and the invitation stays: only repeated
+        // ones without a suggestion go.
+        expect(transaction.execute).toHaveBeenNthCalledWith(5, {
+            sql: 'DELETE FROM Invitation WHERE groupPersonId IS NULL AND groupId = ? AND toAccountId = ?',
+            args: [12, 7],
+        })
+        expect(transaction.execute).toHaveBeenCalledTimes(5)
         expect(transaction.commit).toHaveBeenCalledTimes(1)
     })
 

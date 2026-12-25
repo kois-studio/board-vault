@@ -297,14 +297,15 @@ html[data-text-size="larger"] {
      * Button internals for ButtonComponent (`appButton`); templates use the
      * component, not these classes. Primary is the one main action of a
      * screen; secondary is an outline button. Pressing shrinks the button
-     * slightly so it feels pushed.
+     * slightly so it feels pushed. `text-center` is for links: only a
+     * `<button>` centres a label of two lines by itself.
      */
     .app-btn-primary,
     .app-btn-secondary,
     .app-btn-danger,
     .app-btn-success,
     .app-btn-accent {
-        @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 font-semibold tracking-wide transition duration-150 ease-out not-disabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+        @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-center font-semibold tracking-wide transition duration-150 ease-out not-disabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
     }
 
     .app-btn-primary {
