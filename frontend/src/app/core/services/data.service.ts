@@ -310,6 +310,7 @@ export class DataService {
      */
     public readonly userGroupsWithShelves = this.groupsWithShelves.value
     public readonly userGroupsWithShelvesState = this.groupsWithShelves.state
+    /** Each group's game nights as its page last read them: shown at once on the next visit, which reads them again. */
     public readonly groupHistoryByGroupId = signal<Record<number, Array<HistoryRecordType>>>({})
 
     /**
@@ -1307,6 +1308,8 @@ export class DataService {
         if (!this.currentUser()) return
 
         this.userHistoryRevision.update((revision) => revision + 1)
+        // From before the change: a group's page must not show them as current.
+        this.groupHistoryByGroupId.set({})
         this.cache.invalidate('history')
         this.cache.invalidate('historySummary')
         this.cache.invalidate('playedGames')

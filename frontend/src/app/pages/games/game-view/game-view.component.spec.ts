@@ -10,6 +10,7 @@ import { type ResourceStatus } from '../../../core/async/resource-state'
 import { withStates } from '../../../core/async/resource-state.testing'
 import { ConnectivityService } from '../../../core/services/connectivity.service'
 import { DataService } from '../../../core/services/data.service'
+import { ShelfEditionService } from '../../../core/services/shelf-edition.service'
 import { GameViewPageComponent } from './game-view.component'
 
 describe('GameViewPageComponent plays', () => {
@@ -124,13 +125,20 @@ describe('GameViewPageComponent plays', () => {
     ) => {
         const toast = { success: vi.fn(), error: vi.fn() }
         const refreshUserGames = vi.fn()
+        const addGameToUserCollection = vi.fn((): Observable<unknown> => of({ success: true }))
+        const removeGameFromUserCollection = vi.fn((): Observable<unknown> => of({ success: true }))
+        const patchGameOwnership = vi.fn((): Observable<unknown> => of({}))
+        const ownershipApi = { addGameToUserCollection, removeGameFromUserCollection, patchGameOwnership }
         const userHistoryRevision = signal(0)
         const refreshUserGroups = vi.fn()
         await TestBed.configureTestingModule({
             imports: [GameViewPageComponent],
             providers: [
                 provideRouter([]),
-                { provide: Api, useValue: { getGameView, getUserGamesHistory, getUserHistorySummary, setOwnedEdition } },
+                {
+                    provide: Api,
+                    useValue: { getGameView, getUserGamesHistory, getUserHistorySummary, setOwnedEdition, ...ownershipApi },
+                },
                 {
                     provide: ActivatedRoute,
                     useValue: {
@@ -149,6 +157,7 @@ describe('GameViewPageComponent plays', () => {
                             userWishlist: signal([]),
                             refreshUserGroups,
                             refreshUserGames,
+                            refreshUserWishlist: vi.fn(),
                         },
                         { userGroups: groupsStatus },
                     ),
@@ -173,6 +182,7 @@ describe('GameViewPageComponent plays', () => {
             refreshUserGroups,
             refreshUserGames,
             setOwnedEdition,
+            ...ownershipApi,
         }
     }
 
@@ -400,6 +410,145 @@ describe('GameViewPageComponent plays', () => {
         expect(element.querySelector('#game-title')).toBeNull()
     })
 
+    describe('your copy of the game', () => {
+        const details = { purchaseDate: '2024-05-01', purchasePrice: 20, purchaseNotes: 'Second hand' }
+        const none = { purchaseDate: null, purchasePrice: null, purchaseNotes: null }
+        const mine: GameViewType = {
+            ...view,
+            ownedGameData: { ...details, editionId: null, title: 'Love Letter', titleLanguage: 'en' },
+        }
+        const failed = () => throwError(() => new HttpErrorResponse({ status: 409 }))
+        const settle = () => new Promise((resolve) => setTimeout(resolve))
+
+        it('forgets the purchase details with the copy, so the next one starts empty', async () => {
+            const { component, patchGameOwnership } = await setup(vi.fn().mockReturnValue(of(mine)))
+            expect(component.ownershipFormGroup.value).toEqual(details)
+
+            component.removeFromCollection()
+            component.addToCollection()
+            await settle()
+
+            expect(component.gameView$()?.ownedGameData).toMatchObject(none)
+            expect(component.ownershipFormGroup.value).toEqual(none)
+            component.saveOwnedGameDetails()
+            expect(patchGameOwnership).toHaveBeenCalledWith(1, 18, none)
+        })
+
+        it('shows the copy added in another tab when adding it here fails', async () => {
+            const getGameView = vi.fn().mockReturnValueOnce(of(view)).mockReturnValue(of(mine))
+            const { component, toast, addGameToUserCollection, refreshUserGames } = await setup(getGameView)
+            addGameToUserCollection.mockImplementation(failed)
+
+            component.addToCollection()
+            await settle()
+
+            expect(toast.error).toHaveBeenCalledTimes(1)
+            expect(component.gameView$()?.ownedGameData).toMatchObject(details)
+            expect(component.ownershipFormGroup.value).toEqual(details)
+            expect(component.isLoadingGameData()).toBe(false)
+            expect(refreshUserGames).toHaveBeenCalled()
+        })
+
+        it('no longer shows a copy removed in another tab when removing it here fails', async () => {
+            const getGameView = vi.fn().mockReturnValueOnce(of(mine)).mockReturnValue(of(view))
+            const { component, removeGameFromUserCollection } = await setup(getGameView)
+            removeGameFromUserCollection.mockImplementation(failed)
+
+            component.removeFromCollection()
+
+            expect(component.gameView$()?.ownedGameData).toBeNull()
+            expect(component.ownershipFormGroup.value).toEqual(none)
+        })
+
+        it('keeps what you typed, and the page, when saving the details fails', async () => {
+            const getGameView = vi.fn().mockReturnValue(of(mine))
+            const { component, patchGameOwnership } = await setup(getGameView)
+            patchGameOwnership.mockImplementation(failed)
+            component.ownershipFormGroup.patchValue({ purchaseNotes: 'A gift' })
+
+            component.saveOwnedGameDetails()
+            expect(getGameView).toHaveBeenCalledTimes(2)
+            expect(component.ownershipFormGroup.value.purchaseNotes).toBe('A gift')
+
+            // Reading it again fails too: the page stays.
+            getGameView.mockImplementation(failed)
+            component.saveOwnedGameDetails()
+            expect(component.gameLoadError()).toBe(false)
+            expect(component.gameView$()?.ownedGameData).toMatchObject(details)
+        })
+
+        it('no longer shows a copy removed in another tab when saving its language fails', async () => {
+            const editions: GameViewType['editions'] = [
+                { id: 1, languageCode: 'en', title: 'Love Letter', isPrimary: true },
+                { id: 2, languageCode: 'es', title: 'Love Letter', isPrimary: false },
+            ]
+            const getGameView = vi
+                .fn()
+                .mockReturnValueOnce(of({ ...mine, editions }))
+                .mockReturnValue(of({ ...view, editions }))
+            const { component } = await setup(getGameView, undefined, { setOwnedEdition: vi.fn(failed) })
+
+            component.chooseCopyLanguage(2)
+
+            expect(component.gameView$()?.ownedGameData).toBeNull()
+            expect(component.copyLanguageFailed()).toBe(false)
+        })
+
+        it('shows the latest of two reads after two failures', async () => {
+            const older = new Subject<GameViewType>()
+            const newer = new Subject<GameViewType>()
+            const getGameView = vi.fn().mockReturnValueOnce(of(mine)).mockReturnValueOnce(older).mockReturnValueOnce(newer)
+            const { component, removeGameFromUserCollection } = await setup(getGameView)
+            removeGameFromUserCollection.mockImplementation(failed)
+
+            component.removeFromCollection()
+            component.removeFromCollection()
+            older.next({ ...mine })
+            newer.next(view)
+
+            expect(component.gameView$()?.ownedGameData).toBeNull()
+        })
+
+        it('drops the details of a copy replaced in another tab, keeping only what you typed', async () => {
+            const replaced = { ...mine, ownedGameData: { ...mine.ownedGameData, ...none } } as GameViewType
+            const getGameView = vi.fn().mockReturnValueOnce(of(mine)).mockReturnValue(of(replaced))
+            const { component, patchGameOwnership } = await setup(getGameView)
+            patchGameOwnership.mockImplementation(failed)
+            component.ownershipFormGroup.patchValue({ purchasePrice: 35 })
+
+            component.saveOwnedGameDetails()
+
+            expect(component.ownershipFormGroup.value).toEqual({ ...none, purchasePrice: 35 })
+        })
+
+        it('takes details just saved for stored ones, not for typed ones', async () => {
+            const replaced = { ...mine, ownedGameData: { ...mine.ownedGameData, ...none } } as GameViewType
+            const getGameView = vi.fn().mockReturnValueOnce(of(mine)).mockReturnValue(of(replaced))
+            const { component, patchGameOwnership, removeGameFromUserCollection } = await setup(getGameView)
+            patchGameOwnership.mockReturnValue(of({ ...details, purchaseNotes: 'A gift' }))
+            component.ownershipFormGroup.patchValue({ purchaseNotes: 'A gift' })
+            component.saveOwnedGameDetails()
+
+            removeGameFromUserCollection.mockImplementation(failed)
+            component.removeFromCollection()
+
+            expect(component.ownershipFormGroup.value).toEqual(none)
+        })
+
+        it('ignores what it read after a failure once something else changed here', async () => {
+            const late = new Subject<GameViewType>()
+            const getGameView = vi.fn().mockReturnValueOnce(of(mine)).mockReturnValue(late)
+            const { component, removeGameFromUserCollection } = await setup(getGameView)
+            removeGameFromUserCollection.mockImplementationOnce(failed)
+
+            component.removeFromCollection()
+            component.removeFromCollection()
+            late.next(mine)
+
+            expect(component.gameView$()?.ownedGameData).toBeNull()
+        })
+    })
+
     describe('your copy’s language (#412)', () => {
         const editions: GameViewType['editions'] = [
             { id: 1, languageCode: 'en', title: 'Love Letter', isPrimary: true },
@@ -453,6 +602,24 @@ describe('GameViewPageComponent plays', () => {
 
             expect(chips(element)).toHaveLength(3)
             expect(pressed(element)).toEqual([])
+        })
+
+        it.each([
+            ['the language', 3, ['Deutsch']],
+            ['no language after "Not sure"', null, []],
+        ])('shows %s chosen while adding the game, without loading the page again', async (_name, editionId, chosen) => {
+            const getGameView = vi.fn().mockReturnValue(of({ ...view, editions }))
+            const { element, fixture, component, addGameToUserCollection } = await setup(getGameView)
+
+            component.addToCollection()
+            TestBed.inject(ShelfEditionService).question()?.answer({ editionId })
+            await new Promise((resolve) => setTimeout(resolve))
+            fixture.detectChanges()
+
+            expect(addGameToUserCollection).toHaveBeenCalledWith(1, 18, editionId)
+            expect(chips(element)).toHaveLength(3)
+            expect(pressed(element)).toEqual(chosen)
+            expect(getGameView).toHaveBeenCalledTimes(1)
         })
 
         it('saves a tapped language at once, and Undo puts the one before back', async () => {
@@ -537,7 +704,12 @@ describe('GameViewPageComponent plays', () => {
 
         it('says so under the chips when Undo fails, keeping the language just saved', async () => {
             const setOwnedEdition = vi.fn((): Observable<unknown> => of({ success: true }))
-            const { element, fixture, toast } = await setup(vi.fn().mockReturnValue(of(owned(2))), undefined, { setOwnedEdition })
+            // The server has English once it is saved.
+            const getGameView = vi
+                .fn()
+                .mockReturnValueOnce(of(owned(2)))
+                .mockReturnValue(of(owned(1)))
+            const { element, fixture, toast } = await setup(getGameView, undefined, { setOwnedEdition })
 
             chips(element)[0]?.click()
             fixture.detectChanges()

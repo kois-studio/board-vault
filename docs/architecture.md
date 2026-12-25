@@ -155,6 +155,9 @@ for the previous account are cancelled, so the next account starts empty
   before). Any other list is marked stale, so the next page that shows it
   reloads it (`refreshing` too), and an answer still on its way for it is
   dropped.
+- **A group's game nights** are kept by group
+  (`groupHistoryByGroupId`): its page shows them at once and reads them again
+  quietly on each visit. `refreshUserHistory` forgets them all.
 - **The same person read again** (a new username, a saved profile) reloads
   what the open pages show and marks the rest stale.
 

@@ -53,6 +53,13 @@ details.
   owns.
 - On a phone, your name on your own page is no longer squeezed to one letter a
   line by the buttons next to it.
+- Recent game nights on a group's page include one just finished or recorded,
+  without reloading the app.
+- The language you choose when adding a game to My Games shows as chosen on its
+  page at once, without reloading the app.
+- Removing a game and adding it again on its page no longer brings back the old
+  copy's purchase details. When adding or removing one fails because it was
+  already done in another tab, the page now shows it.
 - Withdrawing a group invitation that was already answered takes it off the list
   and says so, instead of failing every time.
 
