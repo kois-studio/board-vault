@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common'
 
 import { ACCOUNT_COLUMNS } from '../database.constants.js'
 
@@ -112,10 +112,7 @@ export class InvitationQueries {
             await this.assertClaimableGroupPerson(invitationDto.groupId, invitationDto.groupPersonId, invitationDto.toAccountId)
         }
 
-        await this.database.execute({
-            sql: "INSERT INTO Invitation (groupId, fromAccountId, toAccountId, expiresAt, groupPersonId) VALUES (?, ?, ?, datetime('now', '+30 days'), ?)",
-            args: [invitationDto.groupId, invitationDto.fromAccountId, invitationDto.toAccountId, invitationDto.groupPersonId ?? null],
-        })
+        await this.insertInvitation(invitationDto)
     }
 
     async createInvitationByUsername(invitationDto: CreateInvitationByUsernameBody) {
@@ -134,13 +131,42 @@ export class InvitationQueries {
             await this.assertClaimableGroupPerson(invitationDto.groupId, invitationDto.groupPersonId, Number(invitedAccount.id))
         }
 
-        await this.database.execute({
-            sql: "INSERT INTO Invitation (groupId, fromAccountId, toAccountId, expiresAt, groupPersonId) VALUES (?, ?, ?, datetime('now', '+30 days'), ?)",
-            args: [invitationDto.groupId, invitationDto.fromAccountId, invitedAccount.id ?? null, invitationDto.groupPersonId ?? null],
-        })
+        await this.insertInvitation({ ...invitationDto, toAccountId: Number(invitedAccount.id) })
 
         // return the invited user
         return invitedAccount
+    }
+
+    /**
+     * Refuses, with 409, a member of the group and anyone whose invitation to it is still waiting. The check is part of
+     * the insert, so two sent together can't both get in.
+     */
+    private async insertInvitation({ groupId, fromAccountId, toAccountId, groupPersonId }: CreateInvitationBody): Promise<void> {
+        const inserted = await this.database.execute({
+            sql: `
+                INSERT INTO Invitation (groupId, fromAccountId, toAccountId, expiresAt, groupPersonId)
+                SELECT ?, ?, ?, datetime('now', '+30 days'), ?
+                WHERE NOT EXISTS (SELECT 1 FROM GroupMembership WHERE groupId = ? AND accountId = ?)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM Invitation
+                      WHERE groupId = ? AND toAccountId = ? AND (expiresAt IS NULL OR expiresAt > CURRENT_TIMESTAMP)
+                  )
+            `,
+            args: [groupId, fromAccountId, toAccountId, groupPersonId ?? null, groupId, toAccountId, groupId, toAccountId],
+        })
+
+        if (inserted.rowsAffected > 0) return
+
+        const membership = await this.database.execute({
+            sql: 'SELECT 1 FROM GroupMembership WHERE groupId = ? AND accountId = ?',
+            args: [groupId, toAccountId],
+        })
+
+        throw new ConflictException(
+            membership.rows.length > 0
+                ? { statusCode: 409, code: 'ALREADY_IN_GROUP', message: 'This person is already in the group.' }
+                : { statusCode: 409, code: 'ALREADY_INVITED', message: 'This person already has an invitation waiting.' },
+        )
     }
 
     /** The suggested placeholder must be someone without an account who is still in the group. Nothing is written. */
@@ -249,13 +275,19 @@ export class InvitationQueries {
             }
 
             // An invitation with a suggested person still there stays as that suggestion ("Is this you?"); any other is used up.
-            if (!keepsTicket) {
+            // Repeated ones without a suggestion, sent before they were refused, go with it: they have nothing left to ask.
+            if (keepsTicket) {
+                await transaction.execute({
+                    sql: 'DELETE FROM Invitation WHERE groupPersonId IS NULL AND groupId = ? AND toAccountId = ?',
+                    args: [groupId, accountId],
+                })
+            } else {
                 const deletedInvitation = await transaction.execute({
-                    sql: 'DELETE FROM Invitation WHERE id = ? AND groupId = ? AND toAccountId = ?',
+                    sql: 'DELETE FROM Invitation WHERE (id = ? OR groupPersonId IS NULL) AND groupId = ? AND toAccountId = ?',
                     args: [invitationId, groupId, accountId],
                 })
 
-                if (deletedInvitation.rowsAffected !== 1) {
+                if (deletedInvitation.rowsAffected === 0) {
                     throw new NotFoundException('Invitation is no longer available')
                 }
             }

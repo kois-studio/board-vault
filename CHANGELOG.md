@@ -62,6 +62,8 @@ details.
   already done in another tab, the page now shows it.
 - Withdrawing a group invitation that was already answered takes it off the list
   and says so, instead of failing every time.
+- Someone already in a group, or with an invitation to it waiting, is not invited
+  again when the page showing the group is out of date.
 
 ## 0.1.0 — 2026-11-11
 

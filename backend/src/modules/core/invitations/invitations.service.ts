@@ -1,5 +1,5 @@
 import { ResultSet } from '@libsql/client'
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { invitationsSchema } from '../../../common/schemas/index.js'
 import { DatabaseService } from '../../common/database/database.service.js'
@@ -80,7 +80,9 @@ export class InvitationsService {
             await this.databaseService.invitations.createInvitation(invitationDto)
 
             return { success: true }
-        } catch {
+        } catch (error) {
+            // Already in the group, or already invited: the answer says which.
+            if (error instanceof ConflictException) throw error
             this.LOGGER.error('Invitation creation failed')
             throw new BadRequestException('Invitation creation failed')
         }
