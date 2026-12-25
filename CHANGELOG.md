@@ -68,6 +68,10 @@ details.
   player once. It showed twice as many until the page was reloaded.
 - In the API, saving the played games of a night that has both accounts and group
   people keeps the players it was not sent, and their results.
+- Going back in the browser on History undoes the last filter. The address
+  changed, but the page kept the filter.
+- History filtered to a game that a group has not played says so, and the filter
+  still names the game. It read "All games" and said the group had no sessions.
 
 ## 0.1.0 — 2026-11-11
 

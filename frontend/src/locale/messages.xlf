@@ -257,6 +257,15 @@
         <source>Browse and manage your board game collection</source>
       </segment>
     </unit>
+    <unit id="109865382381108880">
+      <notes>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
+        <note category="description">Button on History, filtered to a game with no nights, that removes the game filter</note>
+      </notes>
+      <segment>
+        <source>Show all games</source>
+      </segment>
+    </unit>
     <unit id="1099970632023969760">
       <notes>
         <note category="location">src/app/pages/group-person-claim/group-person-claim.component.html</note>
@@ -5413,6 +5422,15 @@
         <source>Edit filters</source>
       </segment>
     </unit>
+    <unit id="3684399286035937402">
+      <notes>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
+        <note category="description">History filtered to a game that none of the nights played</note>
+      </notes>
+      <segment>
+        <source>No game nights with this game</source>
+      </segment>
+    </unit>
     <unit id="3685738030898037324">
       <notes>
         <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
@@ -7878,6 +7896,15 @@
       </notes>
       <segment>
         <source>I won’t bring it</source>
+      </segment>
+    </unit>
+    <unit id="4780867691526137725">
+      <notes>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.html</note>
+        <note category="description">History filtered to a game that none of the nights played, under No game nights with this game</note>
+      </notes>
+      <segment>
+        <source>Choose another game, or see the nights with any game.</source>
       </segment>
     </unit>
     <unit id="478513218583344631">
@@ -16298,6 +16325,15 @@
       </notes>
       <segment>
         <source>3 h</source>
+      </segment>
+    </unit>
+    <unit id="87852287986118738">
+      <notes>
+        <note category="location">src/app/pages/play-page/history-page/history-page.component.ts</note>
+        <note category="description">Stands for the title of a game that is not loaded, in the game filter on History</note>
+      </notes>
+      <segment>
+        <source>Selected game</source>
       </segment>
     </unit>
     <unit id="8800760183607133825">

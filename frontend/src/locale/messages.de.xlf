@@ -253,6 +253,15 @@
         <target>Durchsuche und verwalte deine Brettspielsammlung</target>
       </segment>
     </unit>
+    <unit id="109865382381108880">
+      <notes>
+        <note category="description">Button on History, filtered to a game with no nights, that removes the game filter</note>
+      </notes>
+      <segment state="translated">
+        <source>Show all games</source>
+        <target>Alle Spiele anzeigen</target>
+      </segment>
+    </unit>
     <unit id="1099970632023969760">
       <notes>
         <note category="description">Label on the page where you take over a person prepared for you in a group, after you saved</note>
@@ -5315,6 +5324,15 @@
         <target>Filter bearbeiten</target>
       </segment>
     </unit>
+    <unit id="3684399286035937402">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played</note>
+      </notes>
+      <segment state="translated">
+        <source>No game nights with this game</source>
+        <target>Keine Spieleabende mit diesem Spiel</target>
+      </segment>
+    </unit>
     <unit id="3685738030898037324">
       <notes>
         <note category="description">Button that records who owns a game, before an owner is chosen</note>
@@ -7747,6 +7765,15 @@
       <segment state="translated">
         <source>I won’t bring it</source>
         <target>Ich bringe es nicht mit</target>
+      </segment>
+    </unit>
+    <unit id="4780867691526137725">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played, under No game nights with this game</note>
+      </notes>
+      <segment state="translated">
+        <source>Choose another game, or see the nights with any game.</source>
+        <target>Wähle ein anderes Spiel oder sieh dir die Abende mit beliebigen Spielen an.</target>
       </segment>
     </unit>
     <unit id="478513218583344631">
@@ -16011,6 +16038,15 @@
       <segment state="translated">
         <source>3 h</source>
         <target>3 Std.</target>
+      </segment>
+    </unit>
+    <unit id="87852287986118738">
+      <notes>
+        <note category="description">Stands for the title of a game that is not loaded, in the game filter on History</note>
+      </notes>
+      <segment state="translated">
+        <source>Selected game</source>
+        <target>Ausgewähltes Spiel</target>
       </segment>
     </unit>
     <unit id="8800760183607133825">

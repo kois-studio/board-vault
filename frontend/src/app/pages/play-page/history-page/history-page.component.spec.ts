@@ -1,6 +1,8 @@
+import { Location } from '@angular/common'
 import { type Signal, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
+import { provideRouter, Router } from '@angular/router'
+import { RouterTestingHarness } from '@angular/router/testing'
 import { isObservable, type Observable, of, Subject, throwError } from 'rxjs'
 import { Api } from '../../../api/api'
 import type { HistoryPageOptions } from '../../../api/api.types'
@@ -54,20 +56,20 @@ async function setup({
         providers: [
             { provide: Api, useValue: api },
             { provide: DataService, useValue: withStates(dataService, { userGroups: groupsStatus }) },
-            provideRouter([]),
-            // After the router, which provides a route of its own.
-            {
-                provide: ActivatedRoute,
-                useValue: {
-                    snapshot: { queryParamMap: convertToParamMap({ ...(groupId ? { groupId } : {}), ...(gameId ? { gameId } : {}) }) },
-                },
-            },
+            provideRouter([{ path: 'play/history', component: HistoryPageComponent }]),
         ],
     }).compileComponents()
 
-    const fixture = TestBed.createComponent(HistoryPageComponent)
-    fixture.detectChanges()
-    return { fixture, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement, api, dataService }
+    // The filters live in the address, so the page is opened at one.
+    const router = TestBed.inject(Router)
+    router.setUpLocationChangeListener()
+    const harness = await RouterTestingHarness.create()
+    const queryParams = { ...(groupId ? { groupId } : {}), ...(gameId ? { gameId } : {}) }
+    const component = await harness.navigateByUrl(
+        router.serializeUrl(router.createUrlTree(['/play/history'], { queryParams })),
+        HistoryPageComponent,
+    )
+    return { fixture: harness.fixture, component, element: harness.routeNativeElement as HTMLElement, api, dataService, harness }
 }
 
 const night = (id: number, date: string, more: Record<string, unknown> = {}) => ({
@@ -79,7 +81,7 @@ const night = (id: number, date: string, more: Record<string, unknown> = {}) => 
 
 describe('HistoryPageComponent shared-memory summaries', () => {
     it('shows one group’s nights with the totals the server counted for that group', async () => {
-        const { fixture, component, element, api } = await setup({
+        const { fixture, component, element, api, harness } = await setup({
             groupId: '7',
             groups: [
                 { id: 7, name: 'Friday Crew' },
@@ -129,7 +131,7 @@ describe('HistoryPageComponent shared-memory summaries', () => {
         expect((element.querySelector('#history-group-filter') as HTMLSelectElement).value).toBe('7')
         expect(component.getGameInitials('Cascadia')).toBe('C')
 
-        component.groupIdFilter.set(999)
+        await harness.navigateByUrl('/play/history?groupId=999')
         fixture.detectChanges()
 
         expect(component.isUnknownGroupFilter()).toBe(true)
@@ -406,6 +408,7 @@ describe('HistoryPageComponent while its parts load', () => {
         if (!select) throw new Error('no group filter')
         select.value = '8'
         select.dispatchEvent(new Event('change'))
+        await fixture.whenStable()
         fixture.detectChanges()
 
         // The answer for the old filter comes late and is ignored.
@@ -514,17 +517,121 @@ describe('HistoryPageComponent long histories', () => {
             ],
             history: (_userId, options) => (options.groupId === 8 ? of({ entries: nights(50, 2), hasMore: false }) : late),
         })
-        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
 
         component.setGroupFilter({ target: { value: '8' } } as unknown as Event)
+        await fixture.whenStable()
         fixture.detectChanges()
         late.next({ entries: nights(100, 20), hasMore: true })
         fixture.detectChanges()
 
         expect(api.getUserGamesHistory).toHaveBeenLastCalledWith(1, { groupId: 8, before: undefined, limit: 20 })
         expect(api.getUserHistorySummary).toHaveBeenLastCalledWith(1, { groupId: 8 })
-        expect(navigate).toHaveBeenCalled()
+        expect(TestBed.inject(Router).url).toBe('/play/history?groupId=8')
         expect(element.querySelectorAll('article').length).toBe(2)
+    })
+
+    it('goes back and forward through the filters, and drops them from a link to all of History', async () => {
+        const { fixture, element, component, api, harness } = await setup({
+            groups: [
+                { id: 7, name: 'Friday Crew' },
+                { id: 8, name: 'Sunday Crew' },
+            ],
+            playedGames: [
+                { id: 42, title: 'Cascadia', titleTranslations: { en: 'Cascadia' } },
+                { id: 43, title: 'Azul', titleTranslations: { en: 'Azul' } },
+            ],
+            history: (_userId, options) => of({ entries: nights(options.groupId ? 50 : 100, 2), hasMore: false }),
+        })
+        const location = TestBed.inject(Location)
+        const settle = async () => {
+            // The router answers Back and Forward in a task of its own.
+            await new Promise((resolve) => setTimeout(resolve))
+            await fixture.whenStable()
+            fixture.detectChanges()
+        }
+        const choose = async (id: string, value: string) => {
+            const select = element.querySelector<HTMLSelectElement>(id)
+            if (!select) throw new Error(`no ${id}`)
+            select.value = value
+            select.dispatchEvent(new Event('change'))
+            await settle()
+        }
+        const shown = () => ({
+            group: element.querySelector<HTMLSelectElement>('#history-group-filter')?.value,
+            game: element.querySelector<HTMLSelectElement>('#history-game-filter')?.value,
+        })
+        const lastRead = () => api.getUserGamesHistory.mock.lastCall?.[1]
+
+        await choose('#history-group-filter', '8')
+        await choose('#history-game-filter', '42')
+        expect(shown()).toEqual({ group: '8', game: '42' })
+        expect(api.getUserGamesHistory).toHaveBeenCalledTimes(3)
+
+        location.back()
+        await settle()
+        expect(shown()).toEqual({ group: '8', game: '' })
+        expect(lastRead()).toEqual({ groupId: 8, gameId: undefined, before: undefined, limit: 20 })
+        expect(component.historyTitle()).toBe('Sunday Crew history')
+
+        location.back()
+        await settle()
+        expect(shown()).toEqual({ group: '', game: '' })
+        expect(lastRead()).toEqual({ groupId: undefined, gameId: undefined, before: undefined, limit: 20 })
+        expect(component.historyTitle()).toBe('History')
+
+        location.forward()
+        await settle()
+        expect(shown()).toEqual({ group: '8', game: '' })
+
+        await harness.navigateByUrl('/play/history')
+        await settle()
+        expect(shown()).toEqual({ group: '', game: '' })
+        // Once for each address, never twice for the same one.
+        expect(api.getUserGamesHistory).toHaveBeenCalledTimes(7)
+    })
+
+    it('keeps saying which game is chosen when the group has no night with it, and offers all games', async () => {
+        const catan = { id: 42, title: 'Catan', titleTranslations: { en: 'Catan' } }
+        const { fixture, element, harness } = await setup({
+            groups: [
+                { id: 7, name: 'Friday Crew' },
+                { id: 8, name: 'Sunday Crew' },
+            ],
+            playedGames: [
+                { id: 43, title: 'Azul', titleTranslations: { en: 'Azul' } },
+                { id: 44, title: 'Dixit', titleTranslations: { en: 'Dixit' } },
+            ],
+            history: (_userId, { groupId, gameId }) =>
+                of({
+                    entries:
+                        groupId === 8 && gameId
+                            ? []
+                            : [night(1, '2026-09-05T19:00:00.000Z', { gamesPlayed: [{ gameData: catan, playedBy: [] }] })],
+                    hasMore: false,
+                }),
+            groupId: '7',
+            gameId: '42',
+        })
+        const chosen = () => element.querySelector<HTMLSelectElement>('#history-game-filter')?.selectedOptions[0]?.textContent?.trim()
+        expect(chosen()).toBe('Catan')
+
+        // Its title was on a night of the other group.
+        await harness.navigateByUrl('/play/history?groupId=8&gameId=42')
+        expect(chosen()).toBe('Catan')
+        expect(element.textContent).toContain('No game nights with this game')
+        expect(element.textContent).not.toContain('has no recorded sessions yet')
+
+        // From a link, nothing says its title.
+        await harness.navigateByUrl('/play/history?groupId=8&gameId=99')
+        expect(chosen()).toBe('Selected game')
+
+        const all = [...element.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Show all games')
+        all?.click()
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(TestBed.inject(Router).url).toBe('/play/history?groupId=8')
+        expect(chosen()).toBe('All games')
+        expect(element.querySelectorAll('article').length).toBe(1)
     })
 
     it('reads the history again when it changes, as after recording a night', async () => {
