@@ -76,6 +76,7 @@ details.
   buttons already did.
 - On a narrow phone with large text, the header keeps your avatar on screen; the
   name next to the logo is left out when it does not fit.
+- On phones, short notices show above the bottom bar instead of covering it.
 
 ## 0.1.0 — 2026-11-11
 

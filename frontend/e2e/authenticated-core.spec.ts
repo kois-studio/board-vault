@@ -118,6 +118,27 @@ test.describe('authenticated core navigation', () => {
         await expect(page.getByRole('link', { name: 'Back to your groups', exact: true })).toHaveAttribute('href', '/dashboard')
     })
 
+    test('shows a toast above the bottom bar on a phone, and at the bottom without one', async ({ page }) => {
+        // The change fails, so the account keeps its wishlist.
+        await page.route(/\/wishlist$/, (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 500, json: {} })))
+        const toast = page.locator('app-toast').getByRole('alert')
+        const bottomOf = async () => {
+            await page.goto('/collection/browse')
+            await page.locator('app-wishlist-toggle button').first().click()
+            await expect(toast).toBeVisible()
+            await toast.evaluate((element) => Promise.all((element.parentElement?.getAnimations() ?? []).map((animation) => animation.finished)))
+            return toast.evaluate((element) => element.getBoundingClientRect().bottom)
+        }
+
+        await page.setViewportSize({ width: 375, height: 800 })
+        const bottom = await bottomOf()
+        const bar = await page.locator('app-layout-bottom-tabs nav').boundingBox()
+        expect(bottom).toBeLessThan(bar?.y ?? 0)
+
+        await page.setViewportSize({ width: 1280, height: 800 })
+        expect(await bottomOf()).toBeGreaterThan(770)
+    })
+
     test('opens explainable game recommendations', async ({ page }) => {
         await page.goto('/play/recommendations')
 
