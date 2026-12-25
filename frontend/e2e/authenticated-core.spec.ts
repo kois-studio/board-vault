@@ -44,6 +44,24 @@ test.describe('authenticated core navigation', () => {
         await expect(page.getByRole('link', { name: 'Back to groups', exact: true })).toHaveAttribute('href', '/dashboard')
     })
 
+    test('keeps the whole header on a narrow phone, also with large text', async ({ page }) => {
+        const name = page.getByRole('link', { name: 'Board Vault home' }).getByText('Board Vault', { exact: true })
+        const avatar = page.locator('app-profile-menu button').first()
+        for (const [width, textSize, showsName] of [
+            [375, 'default', true],
+            [320, 'larger', false],
+        ] as const) {
+            await page.setViewportSize({ width, height: 800 })
+            await page.goto('/dashboard')
+            await page.evaluate((size) => (document.documentElement.dataset['textSize'] = size), textSize)
+
+            await expect(avatar).toBeInViewport({ ratio: 1 })
+            // A name that does not fit is left out whole, and the logo stays.
+            await expect(name).toBeInViewport({ ratio: showsName ? 1 : 0 })
+            await expect(page.locator('app-layout-header app-logo')).toBeInViewport({ ratio: 1 })
+        }
+    })
+
     test('gives image-only group game links accessible names', async ({ page }) => {
         const groupId = process.env['PLAYWRIGHT_GROUP_ID']
         test.skip(!groupId, 'Set PLAYWRIGHT_GROUP_ID to a disposable local group to run the rendered group accessibility check.')
@@ -98,6 +116,27 @@ test.describe('authenticated core navigation', () => {
 
         await expect(page.getByRole('alert')).toContainText('That group is not available')
         await expect(page.getByRole('link', { name: 'Back to your groups', exact: true })).toHaveAttribute('href', '/dashboard')
+    })
+
+    test('shows a toast above the bottom bar on a phone, and at the bottom without one', async ({ page }) => {
+        // The change fails, so the account keeps its wishlist.
+        await page.route(/\/wishlist$/, (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 500, json: {} })))
+        const toast = page.locator('app-toast').getByRole('alert')
+        const bottomOf = async () => {
+            await page.goto('/collection/browse')
+            await page.locator('app-wishlist-toggle button').first().click()
+            await expect(toast).toBeVisible()
+            await toast.evaluate((element) => Promise.all((element.parentElement?.getAnimations() ?? []).map((animation) => animation.finished)))
+            return toast.evaluate((element) => element.getBoundingClientRect().bottom)
+        }
+
+        await page.setViewportSize({ width: 375, height: 800 })
+        const bottom = await bottomOf()
+        const bar = await page.locator('app-layout-bottom-tabs nav').boundingBox()
+        expect(bottom).toBeLessThan(bar?.y ?? 0)
+
+        await page.setViewportSize({ width: 1280, height: 800 })
+        expect(await bottomOf()).toBeGreaterThan(770)
     })
 
     test('opens explainable game recommendations', async ({ page }) => {

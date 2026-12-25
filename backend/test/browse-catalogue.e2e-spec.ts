@@ -158,6 +158,19 @@ describe('browsing the catalogue with filters (e2e)', () => {
         expect((await browse('players=5')).titles).toEqual(['Codenames', 'Love Letter', 'Twilight Imperium'])
     })
 
+    it('keeps a game without a maximum for any larger number of people', async () => {
+        const database = createClient({ url: `file:${testDatabasePath}` })
+
+        try {
+            await database.execute('UPDATE Game SET maxPlayers = NULL WHERE id = 1')
+            expect((await browse('players=5')).titles).toEqual(['Azul', 'Codenames', 'Love Letter', 'Twilight Imperium'])
+            expect((await browse('players=1')).titles).toEqual([])
+        } finally {
+            await database.execute('UPDATE Game SET maxPlayers = 4 WHERE id = 1')
+            database.close()
+        }
+    })
+
     it('splits games by average length without overlaps, leaving out games of unknown length', async () => {
         const database = createClient({ url: `file:${testDatabasePath}` })
 

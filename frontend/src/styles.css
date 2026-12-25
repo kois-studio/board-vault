@@ -191,6 +191,20 @@ html[data-text-size="larger"] {
     font-size: 125%;
 }
 
+/*
+ * How much of the bottom of the screen the phones' tab bar takes, where there is one: what floats at the bottom adds it.
+ * The same height as in bottom-tabs.component.html, which hides the bar from `lg`.
+ */
+:root {
+    --bottom-bar: 0px;
+}
+
+@media (width < 64rem) {
+    :root:has(app-layout-bottom-tabs) {
+        --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
+    }
+}
+
 @theme inline {
     --color-bv-bg: var(--bv-bg);
     --color-bv-surface: var(--bv-surface);
@@ -283,14 +297,15 @@ html[data-text-size="larger"] {
      * Button internals for ButtonComponent (`appButton`); templates use the
      * component, not these classes. Primary is the one main action of a
      * screen; secondary is an outline button. Pressing shrinks the button
-     * slightly so it feels pushed.
+     * slightly so it feels pushed. `text-center` is for links: only a
+     * `<button>` centres a label of two lines by itself.
      */
     .app-btn-primary,
     .app-btn-secondary,
     .app-btn-danger,
     .app-btn-success,
     .app-btn-accent {
-        @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 font-semibold tracking-wide transition duration-150 ease-out not-disabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+        @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-center font-semibold tracking-wide transition duration-150 ease-out not-disabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
     }
 
     .app-btn-primary {

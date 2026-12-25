@@ -1,4 +1,4 @@
-<div class="fixed inset-x-4 bottom-5 z-50 flex flex-col items-end gap-3 sm:left-auto" aria-live="polite" aria-atomic="false">
+<div class="fixed inset-x-4 bottom-[calc(1.25rem+var(--bottom-bar))] z-50 flex flex-col items-end gap-3 sm:left-auto" aria-live="polite" aria-atomic="false">
     @for (toast of toastService.toasts(); track toast.id) {
     <div class="animate-toast-enter w-full max-w-sm motion-reduce:animate-none">
         <div
@@ -20,7 +20,7 @@
                     aria-hidden="true"
                 />
 
-                <span class="flex-1 px-4">{{ toast.message }}</span>
+                <span class="min-w-0 flex-1 px-4 wrap-anywhere">{{ toast.message }}</span>
                 @if (toast.action; as action) {
                     <button type="button" (click)="runAction(toast.id, action)" class="mr-1 rounded px-2 py-1 text-sm font-semibold text-bv-primary hover:bg-bv-surface-2">
                         {{ action.label }}

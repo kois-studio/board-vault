@@ -1,5 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http'
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, effect, Injector, inject, signal, untracked } from '@angular/core'
+import {
+    afterNextRender,
+    ChangeDetectorRef,
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    effect,
+    Injector,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
@@ -34,6 +46,7 @@ export class GroupEditComponent {
     private readonly api = inject(Api)
     private readonly destroyRef = inject(DestroyRef)
     private readonly injector = inject(Injector)
+    private readonly changes = inject(ChangeDetectorRef)
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
     /** From the address, so the way back works before the group has loaded. */
     protected readonly groupId = inject(ActivatedRoute).snapshot.paramMap.get('groupId')
@@ -83,8 +96,15 @@ export class GroupEditComponent {
     public readonly isDeletingGroup = signal(false)
     public readonly isResolvingGroup = signal(true)
     public readonly groupResolutionError = signal(false)
-    /** Your groups could not be loaded, so whether this one is yours is unknown: never "not available" then (#248). */
-    public readonly groupLoadFailed = computed(() => this.dataService.userGroupsState().status === 'error')
+    /**
+     * Your groups could not be loaded, so whether this one is yours is unknown: never "not available" then (#248).
+     * When reading them again fails, a group already listed stays on screen.
+     */
+    public readonly groupLoadFailed = computed(
+        () =>
+            this.dataService.userGroupsState().status === 'error' &&
+            !this.dataService.userGroups().some((group) => group.id === Number(this.groupId)),
+    )
     public readonly isLoading = signal(false)
 
     constructor(
@@ -97,6 +117,8 @@ export class GroupEditComponent {
             this.userData = this.dataService.currentUser()
             this.userGroups = this.dataService.userGroups()
             this.invitationsGroupIndex = this.dataService.invitationsGroupIndex()
+            // Plain fields: without this, lists read again while the page is open do not show until the next click.
+            this.changes.markForCheck()
 
             const groupId = Number.parseInt(this.route.snapshot.paramMap.get('groupId') || '', 10)
             const groupData = this.userGroups.find((group) => group.id === groupId)
@@ -108,7 +130,7 @@ export class GroupEditComponent {
             const isLoadingGroups = isPending(this.dataService.userGroupsState())
             if (isLoadingGroups) return
 
-            if (this.dataService.userGroupsState().status === 'error' || !groupData) {
+            if (!groupData) {
                 this.isResolvingGroup.set(false)
                 this.groupResolutionError.set(true)
                 return
@@ -150,14 +172,13 @@ export class GroupEditComponent {
         if (value.length < 4 || value.length > 20)
             return $localize`:Error under the invite field on the group's settings page:Usernames have 4 to 20 characters.`
         const group = this.groupData
-        if (group?.members.some((member) => member.username.toLowerCase() === value.toLowerCase()))
-            return $localize`:Error under the invite field on the group's settings page:They are already in this group.`
+        if (group?.members.some((member) => member.username.toLowerCase() === value.toLowerCase())) return alreadyInGroup()
         if (
             (this.invitationsGroupIndex[group?.id ?? -1] ?? []).some(
                 (invitation) => invitation.toAccount.username.toLowerCase() === value.toLowerCase(),
             )
         ) {
-            return $localize`:Error under the invite field on the group's settings page:They already have an invitation waiting.`
+            return alreadyInvited()
         }
         return null
     }
@@ -193,6 +214,13 @@ export class GroupEditComponent {
             this.inviteTarget.reset()
             this.selectedClaimPersonId.set(null)
         } catch (error) {
+            // The lists here were old: they joined or were invited from another tab.
+            const refused = alreadyThere(error)
+            if (refused) {
+                this.inviteError.set(refused)
+                this.dataService.refreshUserGroups()
+                return
+            }
             this.inviteError.set(
                 httpStatus(error) === 404
                     ? $localize`:Error under the invite field on the group's settings page, after sending:No Board Vault account has this username. Check it and try again; your entry is still here.`
@@ -304,6 +332,21 @@ export class GroupEditComponent {
             this.isDeletingGroup.set(false)
         }
     }
+}
+
+function alreadyInGroup(): string {
+    return $localize`:Error under the invite field on the group's settings page:They are already in this group.`
+}
+
+function alreadyInvited(): string {
+    return $localize`:Error under the invite field on the group's settings page:They already have an invitation waiting.`
+}
+
+/** Why the API refused to invite someone again (409), in words; null for any other failure. */
+function alreadyThere(error: unknown): string | null {
+    const code = httpStatus(error) === 409 ? (error as HttpErrorResponse).error?.code : undefined
+    if (code === 'ALREADY_IN_GROUP') return alreadyInGroup()
+    return code === 'ALREADY_INVITED' ? alreadyInvited() : null
 }
 
 function httpStatus(error: unknown): number | undefined {

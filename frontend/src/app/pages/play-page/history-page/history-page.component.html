@@ -60,7 +60,7 @@
         @if (hasFilteredHistory() && (mostPlayedSummary() || groupIdFilter() || summaryLoading())) {
             <div class="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-3 text-sm">
                 @if (mostPlayedSummary(); as mostPlayed) {
-                    <p class="text-bv-text-muted" i18n="On History; the placeholder is a game title and how many game nights it was played in">Most played: <strong class="text-bv-text">{{ mostPlayed }}</strong></p>
+                    <p class="min-w-0 text-bv-text-muted wrap-anywhere" i18n="On History; the placeholder is a game title and how many game nights it was played in">Most played: <strong class="text-bv-text">{{ mostPlayed }}</strong></p>
                 } @else if (summaryLoading()) {
                     <!-- The most played game comes with the totals. -->
                     <span class="flex h-5 items-center" aria-hidden="true" data-testid="most-played-placeholder"><span class="h-3.5 w-56 max-w-full rounded bg-bv-border motion-safe:animate-pulse"></span></span>
@@ -81,7 +81,11 @@
         } @else if (!hasFilteredHistory()) {
             <div class="rounded-lg border border-dashed border-bv-border px-6 py-12 text-center">
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-bv-success/15 text-bv-success" aria-hidden="true"><app-icon name="history" [size]="28" /></div>
-                @if (groupIdFilter()) {
+                @if (gameIdFilter()) {
+                    <h2 class="mt-5 text-xl font-bold" i18n="History filtered to a game that none of the nights played">No game nights with this game</h2>
+                    <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-bv-text-muted" i18n="History filtered to a game that none of the nights played, under No game nights with this game">Choose another game, or see the nights with any game.</p>
+                    <a appButton class="mt-6 text-center" [routerLink]="[]" [queryParams]="{ gameId: null }" queryParamsHandling="merge" i18n="Button on History, filtered to a game with no nights, that removes the game filter">Show all games</a>
+                } @else if (groupIdFilter()) {
                     <h2 class="mt-5 text-xl font-bold wrap-anywhere" i18n="History filtered to a group with nothing recorded; the placeholder is the group name">{{ historyGroupName() }} has no recorded sessions yet</h2>
                     <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-bv-text-muted" i18n="History filtered to a group with nothing recorded">Plan the first night with this group, or record one you already played.</p>
                     <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">

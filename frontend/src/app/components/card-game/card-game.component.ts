@@ -20,11 +20,8 @@ export class CardGameComponent {
     readonly maxPlayers = input.required<number>()
     readonly review = input<null | number>(null)
 
-    /** "2 players" or "2–4 players". */
+    /** "2 players", "2–4 players", or empty when unknown. */
     get playersLabel(): string {
-        const min = this.minPlayers() || this.maxPlayers()
-        const max = this.maxPlayers() || this.minPlayers()
-        if (!min) return ''
-        return playerRange(min, max)
+        return playerRange(this.minPlayers(), this.maxPlayers())
     }
 }

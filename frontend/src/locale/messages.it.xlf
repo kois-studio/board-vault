@@ -253,6 +253,15 @@
         <target>Esplora e gestisci la tua collezione di giochi da tavolo</target>
       </segment>
     </unit>
+    <unit id="109865382381108880">
+      <notes>
+        <note category="description">Button on History, filtered to a game with no nights, that removes the game filter</note>
+      </notes>
+      <segment state="translated">
+        <source>Show all games</source>
+        <target>Mostra tutti i giochi</target>
+      </segment>
+    </unit>
     <unit id="1099970632023969760">
       <notes>
         <note category="description">Label on the page where you take over a person prepared for you in a group, after you saved</note>
@@ -5315,6 +5324,15 @@
         <target>Modifica filtri</target>
       </segment>
     </unit>
+    <unit id="3684399286035937402">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played</note>
+      </notes>
+      <segment state="translated">
+        <source>No game nights with this game</source>
+        <target>Nessuna serata con questo gioco</target>
+      </segment>
+    </unit>
     <unit id="3685738030898037324">
       <notes>
         <note category="description">Button that records who owns a game, before an owner is chosen</note>
@@ -5413,6 +5431,15 @@
       <segment state="translated">
         <source>Sessions</source>
         <target>Serate</target>
+      </segment>
+    </unit>
+    <unit id="3753832136729314914">
+      <notes>
+        <note category="description">How many can play a game that has no maximum, such as 2+</note>
+      </notes>
+      <segment state="translated">
+        <source><ph id="0" equiv="min" disp="min"/>+ players</source>
+        <target><ph id="0" equiv="min" disp="min"/>+ persone</target>
       </segment>
     </unit>
     <unit id="3754729295562748338">
@@ -6424,6 +6451,15 @@
       <segment state="translated">
         <source>Expires <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></source>
         <target>Scade il <ph id="0" equiv="INTERPOLATION" disp="{{ invitation.expiresAt | customDate: false }}"/></target>
+      </segment>
+    </unit>
+    <unit id="4147115361469152256">
+      <notes>
+        <note category="description">How many can play a game that does not say its minimum</note>
+      </notes>
+      <segment state="translated">
+        <source>Up to <ph id="0" equiv="max" disp="max"/> players</source>
+        <target>Fino a <ph id="0" equiv="max" disp="max"/> persone</target>
       </segment>
     </unit>
     <unit id="415153707465395556">
@@ -7747,6 +7783,15 @@
       <segment state="translated">
         <source>I won’t bring it</source>
         <target>Non lo porto</target>
+      </segment>
+    </unit>
+    <unit id="4780867691526137725">
+      <notes>
+        <note category="description">History filtered to a game that none of the nights played, under No game nights with this game</note>
+      </notes>
+      <segment state="translated">
+        <source>Choose another game, or see the nights with any game.</source>
+        <target>Scegli un altro gioco o guarda le serate con qualsiasi gioco.</target>
       </segment>
     </unit>
     <unit id="478513218583344631">
@@ -16013,6 +16058,15 @@
         <target>3 h</target>
       </segment>
     </unit>
+    <unit id="87852287986118738">
+      <notes>
+        <note category="description">Stands for the title of a game that is not loaded, in the game filter on History</note>
+      </notes>
+      <segment state="translated">
+        <source>Selected game</source>
+        <target>Gioco scelto</target>
+      </segment>
+    </unit>
     <unit id="8800760183607133825">
       <notes>
         <note category="description">Toast after deleting a group</note>
@@ -16877,6 +16931,15 @@
       <segment state="translated">
         <source>Error deleting group</source>
         <target>Errore durante l’eliminazione del gruppo</target>
+      </segment>
+    </unit>
+    <unit id="944675148122585929">
+      <notes>
+        <note category="description">Toast when withdrawing a group invitation that is no longer waiting</note>
+      </notes>
+      <segment state="translated">
+        <source>This invitation was already answered or withdrawn.</source>
+        <target>Questo invito aveva già ricevuto una risposta o era stato ritirato.</target>
       </segment>
     </unit>
     <unit id="946695861657906429">

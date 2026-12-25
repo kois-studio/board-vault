@@ -28,6 +28,7 @@ import { DataService } from '../../core/services/data.service'
 import { isSaveOutcomeUnknown } from '../../core/utils/apiUnavailable'
 import { gameTitle } from '../../core/utils/gameTitle'
 import { canTakePart } from '../../core/utils/groupPeople'
+import { playsWith } from '../../core/utils/plural'
 import { SubmissionKey } from '../../core/utils/submissionKey'
 
 /** Someone who can be invited: a member account, or a group person when the group has them. */
@@ -214,7 +215,7 @@ export class MeetNewComponent {
                 game,
                 title: this.titleOf(game),
                 owners: invited.filter((person) => person.gameIds.has(game.id)).map((person) => person.name),
-                fits: invited.length === 0 || (game.minPlayers <= invited.length && invited.length <= game.maxPlayers),
+                fits: invited.length === 0 || playsWith(game, invited.length),
             }))
             .sort((a, b) => Number(b.owners.length > 0) - Number(a.owners.length > 0))
     })

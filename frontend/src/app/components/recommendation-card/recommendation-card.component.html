@@ -23,7 +23,7 @@
                 }
             </span>
         </div>
-        <p class="mt-1 text-sm text-bv-text-muted">@if (minutes() > 0) {<ng-container i18n="How long a game lasts, in minutes">{{ minutes() }} min</ng-container> · }{{ { minPlayers: minPlayers(), maxPlayers: maxPlayers() } | players }} · {{ historyLabel() }}</p>
+        <p class="mt-1 text-sm text-bv-text-muted">@if (minutes() > 0) {<ng-container i18n="How long a game lasts, in minutes">{{ minutes() }} min</ng-container> · }@if ({ minPlayers: minPlayers(), maxPlayers: maxPlayers() } | players; as players) {{{ players }} · }{{ historyLabel() }}</p>
         @if (reasons().at(-1); as highlight) {
             <p class="mt-2 text-sm font-medium wrap-anywhere">{{ highlight }}</p>
         }
