@@ -358,7 +358,7 @@ describe('Api response contracts', () => {
         }
     })
 
-    it('changes one invitation and answers the night as stored', async () => {
+    it('changes one invitation, one attendance or the shortlist, and answers the night as stored', async () => {
         const night = {
             id: 12,
             groupId: 7,
@@ -377,13 +377,27 @@ describe('Api response contracts', () => {
             gameVotes: [],
             gameBringers: [],
         }
-        const response = firstValueFrom(api.changeSessionInvite(12, { accountId: 2, invited: true }))
-        const request = http.expectOne(`${environment.apiUrl}/sessions/12/invites`)
+        for (const [call, path, body] of [
+            [() => api.changeSessionInvite(12, { accountId: 2, invited: true }), 'invites', { accountId: 2, invited: true }],
+            [
+                () => api.changeSessionAttendance(12, { groupPersonId: 3, attended: false }),
+                'attendance/person',
+                { groupPersonId: 3, attended: false },
+            ],
+            [
+                () => api.changeSessionShortlist(12, { addGameIds: [5], removeGameIds: [] }),
+                'shortlist/games',
+                { addGameIds: [5], removeGameIds: [] },
+            ],
+        ] as const) {
+            const response = firstValueFrom(call())
+            const request = http.expectOne(`${environment.apiUrl}/sessions/12/${path}`)
 
-        expect(request.request.method).toBe('PATCH')
-        expect(request.request.body).toEqual({ accountId: 2, invited: true })
-        request.flush(night)
-        expect((await response).attendees).toEqual([1, 2])
+            expect(request.request.method).toBe('PATCH')
+            expect(request.request.body).toEqual(body)
+            request.flush(night)
+            expect((await response).attendees).toEqual([1, 2])
+        }
     })
 
     it('rejects an invalid session lifecycle status before it reaches app state', async () => {
