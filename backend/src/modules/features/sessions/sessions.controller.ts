@@ -43,6 +43,8 @@ import {
     SessionStatusUpdatedDto,
     UpdateSessionAttendeesBody,
     UpdateSessionShortlistBody,
+    MarkPlayedGameBody,
+    ChangeGamePlayerBody,
     UpdateSessionPlayedGamesBody,
     UpdateSessionRsvpBody,
     UpdateSessionAttendanceBody,
@@ -273,7 +275,11 @@ export class SessionsController {
     @UseGuards(RateLimitGuard)
     @Patch(':sessionId/played-games')
     @RateLimit(RATE_LIMITS.editSession)
-    @ApiOperation({ summary: 'Replace the games actually played in an editable session' })
+    @ApiOperation({
+        summary: 'Replace the games actually played in an editable session',
+        description: 'Replaced by the routes for one game: a list read earlier erases what others recorded since (#459).',
+        deprecated: true,
+    })
     @ApiResponse({ status: 200, type: SessionPlayedGamesUpdatedDto })
     @ApiResponse({ status: 400, description: 'Every played game must be owned by at least one group member.' })
     @ApiResponse({ status: 403, description: 'Only people coming to the game night may record games played (ADR-0019).' })
@@ -283,6 +289,55 @@ export class SessionsController {
         @Body() body: UpdateSessionPlayedGamesBody,
     ) {
         return this.sessionsService.updateSessionPlayedGames(request.user.userId, sessionId, body)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Put(':sessionId/played-games/:gameId')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Mark one game as played; one already played keeps its players and results' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 400, description: 'The game must be owned by someone in the group, and its players invited.' })
+    @ApiResponse({ status: 403, description: 'Only people coming to the game night may record games played (ADR-0019).' })
+    @ApiResponse({ status: 409, description: 'The night changed meanwhile, or its plays are kept one by one (use the recording).' })
+    markPlayedGame(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
+        @Body() body: MarkPlayedGameBody,
+    ) {
+        return this.sessionsService.markPlayedGame(request.user.userId, sessionId, gameId, body)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Delete(':sessionId/played-games/:gameId')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Take one game out of the played games, with its players and results' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 403, description: 'Only people coming to the game night may record games played (ADR-0019).' })
+    @ApiResponse({ status: 409, description: 'The night changed meanwhile, or its plays are kept one by one (use the recording).' })
+    unmarkPlayedGame(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
+    ) {
+        return this.sessionsService.unmarkPlayedGame(request.user.userId, sessionId, gameId)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Patch(':sessionId/played-games/:gameId/players')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Add one player to a played game, or take them out with their result' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 400, description: 'The player is not invited, or is the only one left in the game.' })
+    @ApiResponse({ status: 403, description: 'Only people coming to the game night may record games played (ADR-0019).' })
+    @ApiResponse({ status: 409, description: 'The night changed meanwhile, or its plays are kept one by one (use the recording).' })
+    changeGamePlayer(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
+        @Body() body: ChangeGamePlayerBody,
+    ) {
+        return this.sessionsService.changeGamePlayer(request.user.userId, sessionId, gameId, body)
     }
 
     @UseGuards(RateLimitGuard)

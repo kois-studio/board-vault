@@ -94,6 +94,8 @@ details.
   recorded for them stay on their card, but no longer count as the group's.
 - Someone who leaves during a game night keeps their name in who brings each game
   and who voted for it, instead of showing as "Someone".
+- Two people can record the same game night at once: marking a game or a player no
+  longer erases the games, players and results someone else saved meanwhile.
 
 ## 0.1.0 — 2026-11-11
 

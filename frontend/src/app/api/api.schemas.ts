@@ -53,7 +53,6 @@ import type {
     SessionGameProposedType,
     SessionGameVotesUpdatedType,
     SessionNotOwnedGamesUpdatedType,
-    SessionPlayedGamesUpdatedType,
     SessionRsvpUpdatedType,
     SessionShortlistUpdatedType,
     SessionStatusUpdatedType,
@@ -869,26 +868,6 @@ export const sessionNotOwnedGamesUpdatedSchema: z.ZodMiniType<SessionNotOwnedGam
 export const sessionGameVotesUpdatedSchema: z.ZodMiniType<SessionGameVotesUpdatedType> = z.object({
     sessionId: z.number(),
     gameVotes: z.array(gameVotesSchema),
-})
-
-export const sessionPlayedGamesUpdatedSchema: z.ZodMiniType<SessionPlayedGamesUpdatedType> = z.object({
-    sessionId: z.number(),
-    playedGameIds: z.array(z.number()),
-    skippedGameIds: z.array(z.number()),
-    playedGameParticipants: z.array(
-        z.object({
-            gameId: z.number(),
-            participantIds: z.array(z.number()),
-        }),
-    ),
-    playedGamePersonParticipants: z.optional(
-        z.array(
-            z.object({
-                gameId: z.number(),
-                participantIds: z.array(z.number()),
-            }),
-        ),
-    ),
 })
 
 const reasonCodeSchema = z.object({ code: z.string(), values: z.optional(z.record(z.string(), z.number())) })

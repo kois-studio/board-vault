@@ -63,7 +63,6 @@ import {
     sessionGameProposedSchema,
     sessionGameVotesUpdatedSchema,
     sessionNotOwnedGamesUpdatedSchema,
-    sessionPlayedGamesUpdatedSchema,
     sessionRecordingSchema,
     sessionRsvpUpdatedSchema,
     sessionShortlistUpdatedSchema,
@@ -98,6 +97,7 @@ import type {
     BrowseFilters,
     BrowseGamesResultType,
     CatalogueTagType,
+    ChangeGamePlayerRequest,
     ClerkSyncResultType,
     CollectionActivityWithGameDataType,
     CreateGameProposalType,
@@ -125,6 +125,7 @@ import type {
     HomePreferences,
     InvitationWithAccountsData,
     InvitationWithExtraData,
+    MarkPlayedGameRequest,
     MeetsAroundType,
     MeetType,
     MeetWithAttendeesAndGamesType,
@@ -145,7 +146,6 @@ import type {
     SessionGameProposedType,
     SessionGameVotesUpdatedType,
     SessionNotOwnedGamesUpdatedType,
-    SessionPlayedGamesUpdatedType,
     SessionRecording,
     SessionRsvpUpdatedType,
     SessionShortlistUpdatedType,
@@ -157,7 +157,6 @@ import type {
     UpdateGameResultsRequest,
     UpdateSessionAttendanceRequest,
     UpdateSessionAttendeesRequest,
-    UpdateSessionPlayedGamesRequest,
     UpdateSessionRsvpRequest,
     UpdateSessionShortlistRequest,
     UpdateSessionStatusRequest,
@@ -426,10 +425,25 @@ export class Api {
         )
     }
 
-    updateSessionPlayedGames(sessionId: number, body: UpdateSessionPlayedGamesRequest) {
+    /** Marks one game as played on a night, with who played it (#459). Answers the night as it is stored. */
+    markPlayedGame(sessionId: number, gameId: number, players: MarkPlayedGameRequest) {
         return this.http
-            .patch<SessionPlayedGamesUpdatedType>(`${this.url}/sessions/${sessionId}/played-games`, body)
-            .pipe(map((response) => sessionPlayedGamesUpdatedSchema.parse(response)))
+            .put<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/played-games/${gameId}`, players)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
+    }
+
+    /** Takes one game out of the played ones, with its players and results. Answers the night as it is stored. */
+    unmarkPlayedGame(sessionId: number, gameId: number) {
+        return this.http
+            .delete<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/played-games/${gameId}`)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
+    }
+
+    /** Adds one player to a played game, or takes them out. Answers the night as it is stored. */
+    changeGamePlayer(sessionId: number, gameId: number, player: ChangeGamePlayerRequest) {
+        return this.http
+            .patch<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/played-games/${gameId}/players`, player)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
     }
 
     updateGameResults(sessionId: number, gameId: number, body: UpdateGameResultsRequest) {
