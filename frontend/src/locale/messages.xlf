@@ -14153,6 +14153,15 @@
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your account</pc> stays until you delete it in <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/account&quot;&gt;" dispEnd="&lt;/a&gt;">Settings → Account</pc>. Deleting it ends your sign-in at once, removes your email, username, name, avatar, shelf, wishlist and ratings from the database, and deletes your sign-in account at Clerk. Short-lived copies expire as described below. The game nights you took part in stay in your groups&apos; history, with you shown as “Deleted account”. </source>
       </segment>
     </unit>
+    <unit id="7799086493325585511">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Error on a game night&apos;s page when it is not known whether marking a game or a player was saved</note>
+      </notes>
+      <segment>
+        <source>We couldn’t confirm whether the change was saved. Reload the page to check.</source>
+      </segment>
+    </unit>
     <unit id="7799987464743006164">
       <notes>
         <note category="location">src/app/pages/you-page/you-page.component.html</note>
@@ -15512,6 +15521,15 @@
       </notes>
       <segment>
         <source>It may have been deleted, or it belongs to a group you are not in.</source>
+      </segment>
+    </unit>
+    <unit id="8432376242271752441">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.ts</note>
+        <note category="description">Error on a game night&apos;s page when marking a game or a player could not be saved because someone else changed the night</note>
+      </notes>
+      <segment>
+        <source>The game night changed meanwhile. You now see what is saved.</source>
       </segment>
     </unit>
     <unit id="8434869956563357505">

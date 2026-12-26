@@ -40,7 +40,10 @@ describe('MeetViewComponent participant safeguards', () => {
         const api = {
             updateSessionAttendees: vi.fn().mockName('updateSessionAttendees'),
             updateSessionAttendance: vi.fn().mockName('updateSessionAttendance'),
-            updateSessionPlayedGames: vi.fn().mockName('updateSessionPlayedGames'),
+            markPlayedGame: vi.fn().mockName('markPlayedGame'),
+            unmarkPlayedGame: vi.fn().mockName('unmarkPlayedGame'),
+            changeGamePlayer: vi.fn().mockName('changeGamePlayer'),
+            getSessionDetailsById: vi.fn(() => throwError(() => new Error('not read'))).mockName('getSessionDetailsById'),
             updateSessionStatus: vi.fn().mockName('updateSessionStatus'),
             updateGameResults: vi.fn().mockName('updateGameResults'),
         }
@@ -322,7 +325,7 @@ describe('MeetViewComponent participant safeguards', () => {
         await component.toggleGameParticipant(42, 1)
 
         expect(component.getGameParticipantIds(42)).toEqual([1])
-        expect(api.updateSessionPlayedGames).not.toHaveBeenCalled()
+        expect(api.changeGamePlayer).not.toHaveBeenCalled()
         expect(toastService.error).toHaveBeenCalledWith('Keep at least one participant for each played game.')
     })
 
@@ -344,22 +347,26 @@ describe('MeetViewComponent participant safeguards', () => {
         expect(component.playedGameDetails.map((played) => played.id)).toEqual([30, 10])
 
         // The server answers with the order it stored, which the page then shows.
-        api.updateSessionPlayedGames.mockImplementation((_id: number, body: { playedGameIds: Array<number> }) =>
-            of({ sessionId: 99, playedGameIds: [...body.playedGameIds], skippedGameIds: [], playedGameParticipants: [] }),
-        )
+        let stored = [30, 10]
+        const answer = (playedGames: Array<number>) => {
+            stored = playedGames
+            return of({ ...createMeet(), playedGames, playedGameParticipants: [] })
+        }
+        api.markPlayedGame.mockImplementation((_id: number, gameId: number) => answer([...stored, gameId]))
+        api.unmarkPlayedGame.mockImplementation((_id: number, gameId: number) => answer(stored.filter((id) => id !== gameId)))
         await component.onClickGame(20)
-        expect(api.updateSessionPlayedGames).toHaveBeenLastCalledWith(99, expect.objectContaining({ playedGameIds: [30, 10, 20] }))
+        // Only the game marked is sent (#459).
+        expect(api.markPlayedGame).toHaveBeenLastCalledWith(99, 20, { participantIds: [1, 2] })
         expect(component.playedGameDetails.map((played) => played.id)).toEqual([30, 10, 20])
 
         await component.onClickGame(10)
         await component.onClickGame(10)
-        expect(api.updateSessionPlayedGames).toHaveBeenLastCalledWith(99, expect.objectContaining({ playedGameIds: [30, 20, 10] }))
+        expect(api.unmarkPlayedGame).toHaveBeenCalledExactlyOnceWith(99, 10)
+        expect(api.markPlayedGame).toHaveBeenLastCalledWith(99, 10, { participantIds: [1, 2] })
         expect(component.playedGameDetails.map((played) => played.title)).toEqual(['Cascadia', 'Brass', 'Azul'])
 
         // Whatever the page sent, it shows the order the server answers with.
-        api.updateSessionPlayedGames.mockReturnValueOnce(
-            of({ sessionId: 99, playedGameIds: [20, 30, 10, 40], skippedGameIds: [], playedGameParticipants: [] }),
-        )
+        api.markPlayedGame.mockReturnValueOnce(answer([20, 30, 10, 40]))
         await component.onClickGame(40)
         expect(component.meetData?.playedGames).toEqual([20, 30, 10, 40])
     })
@@ -452,13 +459,130 @@ describe('MeetViewComponent participant safeguards', () => {
 
     it('restores the participant selection when saving fails', async () => {
         const { component, api, toastService } = await setup()
-        api.updateSessionPlayedGames.mockReturnValue(throwError(() => new Error('temporary failure')))
+        api.changeGamePlayer.mockReturnValue(throwError(() => new Error('temporary failure')))
 
         await component.toggleGameParticipant(42, 1)
 
         expect(component.getGameParticipantIds(42)).toEqual([1, 2])
         expect(component.isPersistingChanges).toBe(false)
         expect(toastService.error).toHaveBeenCalledWith('Could not save the played game changes.')
+    })
+
+    describe('when someone else recorded something meanwhile (#459)', () => {
+        const theirs = [{ gameId: 30, results: [{ accountId: 2, groupPersonId: null, isWinner: true, score: 42 }] }]
+        const timedOut = () => new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/99/played-games' })
+        // Bo marked Cascadia (30) and saved who won; this page still shows only 42.
+        const stored = (): MeetWithAttendeesAndGamesType => ({
+            ...createMeet(),
+            playedGames: [42, 30, 50],
+            plannedGames: [],
+            playedGameParticipants: [42, 30, 50].map((gameId) => ({ gameId, participantIds: [1, 2] })),
+            gameResults: theirs,
+        })
+
+        it('sends only the game marked, and shows their game with its results', async () => {
+            const { component, api } = await setup()
+            api.markPlayedGame.mockReturnValue(of(stored()))
+
+            await component.onClickGame(50)
+
+            expect(api.markPlayedGame).toHaveBeenCalledExactlyOnceWith(99, 50, { participantIds: [1, 2] })
+            expect(component.meetData?.playedGames).toEqual([42, 30, 50])
+            expect(component.resultsOf(30)).toEqual(theirs[0]?.results)
+            expect(component.actionError()).toBeNull()
+        })
+
+        it('keeps results saved from this page while the answer was on its way', async () => {
+            const { component, api } = await setup()
+            const answer = new Subject<MeetWithAttendeesAndGamesType>()
+            const mine = [{ accountId: 1, groupPersonId: null, isWinner: true, score: 7 }]
+            api.markPlayedGame.mockReturnValue(answer)
+            api.updateGameResults.mockReturnValue(of({ sessionId: 99, gameId: 42, results: mine }))
+
+            const marking = component.onClickGame(50)
+            component.startEditingResults(42)
+            await component.saveResults()
+            answer.next(stored())
+            answer.complete()
+            await marking
+
+            expect(component.resultsOf(42)).toEqual(mine)
+            expect(component.resultsOf(30)).toEqual(theirs[0]?.results)
+        })
+
+        it('shows what is saved, and says so, when the change is refused because of theirs', async () => {
+            const { component, api } = await setup()
+            // They unmarked the game whose player is being changed.
+            const unmarked = { ...createMeet(), playedGames: [], plannedGames: [], skippedGames: [42], playedGameParticipants: [] }
+            api.changeGamePlayer.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })))
+            api.getSessionDetailsById.mockReturnValue(of(unmarked) as never)
+
+            await component.toggleGameParticipant(42, 1)
+
+            expect(component.meetData?.playedGames).toEqual([])
+            expect(component.meetData?.skippedGames).toEqual([42])
+            expect(component.actionError()).toBe('The game night changed meanwhile. You now see what is saved.')
+            expect(component.isPersistingChanges).toBe(false)
+        })
+
+        it('says nothing when the change was saved and only its answer was lost', async () => {
+            const { component, api, toastService } = await setup()
+            const saved = { ...createMeet(), playedGameParticipants: [{ gameId: 42, participantIds: [2] }] }
+            api.changeGamePlayer.mockReturnValue(throwError(timedOut))
+            api.getSessionDetailsById.mockReturnValue(of(saved) as never)
+
+            await component.toggleGameParticipant(42, 1)
+
+            expect(component.getGameParticipantIds(42)).toEqual([2])
+            expect(component.actionError()).toBeNull()
+            expect(toastService.error).not.toHaveBeenCalled()
+        })
+
+        it('does not claim to know when neither the change nor the night can be read', async () => {
+            const { component, api } = await setup()
+            api.markPlayedGame.mockReturnValue(throwError(timedOut))
+
+            await component.onClickGame(50)
+
+            expect(component.meetData?.playedGames).toEqual([42])
+            expect(component.actionError()).toBe('We couldn’t confirm whether the change was saved. Reload the page to check.')
+        })
+
+        it('offers the editor of the plays when they are now kept one by one', async () => {
+            const { component, api } = await setup()
+            const plays = { sessionId: 99, revision: 3, games: [{ gameId: 42, participantIds: [1, 2], outcome: 'team_win' }] }
+            api.changeGamePlayer.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })))
+            api.getSessionDetailsById.mockReturnValue(of(createMeet()) as never)
+            Object.assign(api, { getSessionRecording: vi.fn(() => of(plays)) })
+
+            await component.toggleGameParticipant(42, 1)
+
+            expect(component.requiresRecordingEditor).toBe(true)
+            expect(component.actionError()).toBe('The game night changed meanwhile. You now see what is saved.')
+        })
+
+        it('reads the whole night again when it was finished meanwhile', async () => {
+            const { component, api } = await setup()
+            api.markPlayedGame.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 400 })))
+            api.getSessionDetailsById.mockReturnValue(of({ ...createMeet(), status: 'completed' }) as never)
+
+            await component.onClickGame(50)
+
+            expect(component.meetData?.status).toBe('completed')
+            expect(component.actionError()).toBe('The game night changed meanwhile. You now see what is saved.')
+        })
+
+        it('goes back to how it was, and offers to try again, when nothing changed', async () => {
+            const { component, api } = await setup()
+            api.markPlayedGame.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })))
+            api.getSessionDetailsById.mockReturnValue(of(createMeet()) as never)
+
+            await component.onClickGame(50)
+
+            expect(component.meetData?.playedGames).toEqual([42])
+            expect(component.getGameParticipantIds(42)).toEqual([1, 2])
+            expect(component.actionError()).toContain('try again')
+        })
     })
 
     it('saves group-person attendee changes through the participant contract', async () => {
@@ -643,11 +767,9 @@ describe('MeetViewComponent participant safeguards', () => {
             { groupPersonId: 13, rsvpStatus: 'accepted', attendanceStatus: 'attended' },
         ]
         meetData.playedGamePersonParticipants = [{ gameId: 42, participantIds: [12, 13] }]
-        api.updateSessionPlayedGames.mockReturnValue(
+        api.changeGamePlayer.mockReturnValue(
             of({
-                sessionId: 99,
-                playedGameIds: [42],
-                skippedGameIds: [],
+                ...createMeet(),
                 playedGameParticipants: [],
                 playedGamePersonParticipants: [{ gameId: 42, participantIds: [12] }],
             }),
@@ -655,14 +777,11 @@ describe('MeetViewComponent participant safeguards', () => {
 
         await component.toggleGroupPersonGameParticipant(42, 13)
 
-        expect(api.updateSessionPlayedGames).toHaveBeenCalledWith(99, {
-            playedGameIds: [42],
-            games: [{ gameId: 42, participantPersonIds: [12] }],
-        })
+        expect(api.changeGamePlayer).toHaveBeenCalledWith(99, 42, { groupPersonId: 13, played: false })
         expect(component.getGameParticipantPersonIds(42)).toEqual([12])
 
         await component.toggleGroupPersonGameParticipant(42, 12)
-        expect(api.updateSessionPlayedGames).toHaveBeenCalledTimes(1)
+        expect(api.changeGamePlayer).toHaveBeenCalledTimes(1)
         expect(toastService.error).toHaveBeenCalledWith('Keep at least one participant for each played game.')
     })
 
@@ -745,13 +864,8 @@ describe('MeetViewComponent participant safeguards', () => {
             const meetData = component.meetData
             if (!meetData) throw new Error('missing meet')
             meetData.gameResults = [{ gameId: 42, results: [{ accountId: 2, groupPersonId: null, isWinner: true, score: null }] }]
-            api.updateSessionPlayedGames.mockReturnValue(
-                of({
-                    sessionId: 99,
-                    playedGameIds: [42],
-                    skippedGameIds: [],
-                    playedGameParticipants: [{ gameId: 42, participantIds: [1] }],
-                }),
+            api.changeGamePlayer.mockReturnValue(
+                of({ ...createMeet(), playedGameParticipants: [{ gameId: 42, participantIds: [1] }], gameResults: [] }),
             )
 
             await component.toggleGameParticipant(42, 2)
@@ -1438,10 +1552,12 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
         it('can be unmarked and marked again, and leaves the shortlist being edited', async () => {
             const details = of({ ...night(), status: 'active' as const, plannedGames: [42] })
             const { component, api } = await setup({ list: [group(7, 'Thursday group')] }, { details })
-            const updateSessionPlayedGames = vi.fn((_id: number, { playedGameIds }: { playedGameIds: Array<number> }) =>
-                of({ playedGameIds, skippedGameIds: playedGameIds.length > 0 ? [] : [42], playedGameParticipants: [] }),
-            )
-            Object.assign(api, { updateSessionPlayedGames })
+            const stored = (playedGames: Array<number>, skippedGames: Array<number>) =>
+                of({ ...night(), status: 'active' as const, playedGames, skippedGames })
+            Object.assign(api, {
+                markPlayedGame: vi.fn(() => stored([42], [])),
+                unmarkPlayedGame: vi.fn(() => stored([], [42])),
+            })
 
             await component.onClickGame(42)
             expect(component.plannedGameIdsDraftChanged).toBe(false)

@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http'
 import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, effect, Injector, inject, signal, untracked } from '@angular/core'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
-import { firstValueFrom } from 'rxjs'
+import { firstValueFrom, type Observable } from 'rxjs'
 import { Api } from '../../api/api'
 import type {
     GameCompleteType,
@@ -1062,6 +1063,9 @@ export class MeetViewComponent {
         entry.score = value.trim() === '' || Number.isNaN(score) ? null : score
     }
 
+    /** The games whose results were saved from this page, in order: a night read before one of them must not undo it on screen. */
+    readonly #resultsSaved: Array<number> = []
+
     async saveResults(): Promise<void> {
         const gameId = this.editingResultsGameId
         if (!this.meetData || gameId === null || !this.canRecordResults || this.isSavingResults) return
@@ -1081,6 +1085,7 @@ export class MeetViewComponent {
         this.isSavingResults = true
         try {
             const saved = await firstValueFrom(this.api.updateGameResults(this.meetData.id, gameId, { results }))
+            this.#resultsSaved.push(gameId)
             this.meetData.gameResults = [
                 ...(this.meetData.gameResults ?? []).filter((game) => game.gameId !== gameId),
                 ...(saved.results.length > 0 ? [{ gameId, results: saved.results }] : []),
@@ -1929,51 +1934,25 @@ export class MeetViewComponent {
             return
         }
 
-        this.actionError.set(null)
-        const previousPlayedGames = [...this.meetData.playedGames]
-        const previousParticipants = this.meetData.playedGameParticipants.map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        const previousPersonParticipants = (this.meetData.playedGamePersonParticipants ?? []).map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        if (this.meetData.playedGames.includes(gameId)) {
-            this.meetData.playedGames = this.meetData.playedGames.filter((id) => id !== gameId)
-            this.meetData.playedGameParticipants = this.meetData.playedGameParticipants.filter((game) => game.gameId !== gameId)
-            this.meetData.playedGamePersonParticipants = (this.meetData.playedGamePersonParticipants ?? []).filter(
-                (game) => game.gameId !== gameId,
-            )
-        } else {
-            this.meetData.playedGames.push(gameId)
-            if (this.isGroupPersonSession) {
-                this.meetData.playedGamePersonParticipants = [
-                    ...(this.meetData.playedGamePersonParticipants ?? []),
-                    { gameId, participantIds: this.getGameParticipantPersonIds(gameId) },
-                ]
-            } else {
-                this.meetData.playedGameParticipants = [
-                    ...this.meetData.playedGameParticipants,
-                    { gameId, participantIds: this.getGameParticipantIds(gameId) },
-                ]
-            }
-        }
-
-        this.isPersistingChanges = true
-        try {
-            await this.#saveGamesPlayedSelection()
-        } catch {
-            this.meetData.playedGames = previousPlayedGames
-            this.meetData.playedGameParticipants = previousParticipants
-            this.meetData.playedGamePersonParticipants = previousPersonParticipants
-            this.actionError.set(
-                $localize`:Error on a game night's page when marking a game as played could not be saved:Could not save the played-game state. Your previous state was restored; try again.`,
-            )
-        } finally {
-            this.changeDetector.markForCheck()
-            this.isPersistingChanges = false
-        }
+        const marking = !this.meetData.playedGames.includes(gameId)
+        const players = this.isGroupPersonSession
+            ? { participantPersonIds: this.getGameParticipantPersonIds(gameId) }
+            : { participantIds: this.getGameParticipantIds(gameId) }
+        await this.#savePlayedChange(
+            (meet) => {
+                meet.playedGames = meet.playedGames.filter((id) => id !== gameId)
+                meet.playedGameParticipants = meet.playedGameParticipants.filter((game) => game.gameId !== gameId)
+                meet.playedGamePersonParticipants = (meet.playedGamePersonParticipants ?? []).filter((game) => game.gameId !== gameId)
+                if (!marking) return
+                meet.playedGames.push(gameId)
+                if (players.participantPersonIds)
+                    meet.playedGamePersonParticipants.push({ gameId, participantIds: players.participantPersonIds })
+                else meet.playedGameParticipants.push({ gameId, participantIds: players.participantIds ?? [] })
+            },
+            (meetId) => (marking ? this.api.markPlayedGame(meetId, gameId, players) : this.api.unmarkPlayedGame(meetId, gameId)),
+            (night) => night.playedGames.includes(gameId) === marking,
+            $localize`:Error on a game night's page when marking a game as played could not be saved:Could not save the played-game state. Your previous state was restored; try again.`,
+        )
     }
 
     async toggleGameParticipant(gameId: number, memberId: number): Promise<void> {
@@ -1987,34 +1966,21 @@ export class MeetViewComponent {
             return
         }
 
-        this.actionError.set(null)
-        const previousParticipants = this.meetData.playedGameParticipants.map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        const nextParticipantIds = currentParticipantIds.includes(memberId)
-            ? currentParticipantIds.filter((id) => id !== memberId)
-            : [...currentParticipantIds, memberId]
-        this.meetData.playedGameParticipants = [
-            ...this.meetData.playedGameParticipants.filter((game) => game.gameId !== gameId),
-            { gameId, participantIds: nextParticipantIds },
-        ]
-
-        this.isPersistingChanges = true
-        try {
-            await this.#saveGamesPlayedSelection()
-        } catch {
-            this.meetData.playedGameParticipants = previousParticipants
-            this.actionError.set(
-                $localize`:Error on a game night's page when who played a game could not be saved:Could not save the played-game participants. Your previous state was restored; try again.`,
-            )
-            this.toastService.error(
-                $localize`:Toast when who played a game on a game night could not be saved:Could not save the played game changes.`,
-            )
-        } finally {
-            this.changeDetector.markForCheck()
-            this.isPersistingChanges = false
-        }
+        const played = !currentParticipantIds.includes(memberId)
+        const participantIds = played ? [...currentParticipantIds, memberId] : currentParticipantIds.filter((id) => id !== memberId)
+        await this.#savePlayedChange(
+            (meet) => {
+                meet.playedGameParticipants = [
+                    ...meet.playedGameParticipants.filter((game) => game.gameId !== gameId),
+                    { gameId, participantIds },
+                ]
+            },
+            (meetId) => this.api.changeGamePlayer(meetId, gameId, { accountId: memberId, played }),
+            (night) =>
+                night.playedGames.includes(gameId) && playersOfGame(night.playedGameParticipants, gameId).includes(memberId) === played,
+            $localize`:Error on a game night's page when who played a game could not be saved:Could not save the played-game participants. Your previous state was restored; try again.`,
+            $localize`:Toast when who played a game on a game night could not be saved:Could not save the played game changes.`,
+        )
     }
 
     async toggleGroupPersonGameParticipant(gameId: number, personId: number): Promise<void> {
@@ -2035,34 +2001,22 @@ export class MeetViewComponent {
             return
         }
 
-        this.actionError.set(null)
-        const previousParticipants = (this.meetData.playedGamePersonParticipants ?? []).map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        const nextParticipantIds = currentParticipantIds.includes(personId)
-            ? currentParticipantIds.filter((id) => id !== personId)
-            : [...currentParticipantIds, personId]
-        this.meetData.playedGamePersonParticipants = [
-            ...(this.meetData.playedGamePersonParticipants ?? []).filter((game) => game.gameId !== gameId),
-            { gameId, participantIds: nextParticipantIds },
-        ]
-
-        this.isPersistingChanges = true
-        try {
-            await this.#saveGamesPlayedSelection()
-        } catch {
-            this.meetData.playedGamePersonParticipants = previousParticipants
-            this.actionError.set(
-                $localize`:Error on a game night's page when who played a game could not be saved:Could not save the played-game participants. Your previous state was restored; try again.`,
-            )
-            this.toastService.error(
-                $localize`:Toast when who played a game on a game night could not be saved:Could not save the played game changes.`,
-            )
-        } finally {
-            this.changeDetector.markForCheck()
-            this.isPersistingChanges = false
-        }
+        const played = !currentParticipantIds.includes(personId)
+        const participantIds = played ? [...currentParticipantIds, personId] : currentParticipantIds.filter((id) => id !== personId)
+        await this.#savePlayedChange(
+            (meet) => {
+                meet.playedGamePersonParticipants = [
+                    ...(meet.playedGamePersonParticipants ?? []).filter((game) => game.gameId !== gameId),
+                    { gameId, participantIds },
+                ]
+            },
+            (meetId) => this.api.changeGamePlayer(meetId, gameId, { groupPersonId: personId, played }),
+            (night) =>
+                night.playedGames.includes(gameId) &&
+                playersOfGame(night.playedGamePersonParticipants, gameId).includes(personId) === played,
+            $localize`:Error on a game night's page when who played a game could not be saved:Could not save the played-game participants. Your previous state was restored; try again.`,
+            $localize`:Toast when who played a game on a game night could not be saved:Could not save the played game changes.`,
+        )
     }
 
     // #region private methods
@@ -2098,80 +2052,143 @@ export class MeetViewComponent {
         }
     }
 
-    /** Drops results the server deleted with their player, so the page matches it without a reload. */
-    #pruneResults(): void {
-        if (!this.meetData) return
+    /**
+     * Shows one change to the games played or their players at once and sends only that change (#459): a list read
+     * earlier would erase what others recorded since. The answer is the night as stored, so their games, players and
+     * results show too. When it can't be saved the page goes back to what is stored, or to what it showed before if
+     * that can't be read either.
+     */
+    async #savePlayedChange(
+        show: (meet: MeetWithAttendeesAndGamesType) => void,
+        send: (meetId: number) => Observable<MeetWithAttendeesAndGamesType>,
+        isStored: (night: MeetWithAttendeesAndGamesType) => boolean,
+        errorMessage: string,
+        errorToast?: string,
+    ): Promise<void> {
         const meet = this.meetData
-        meet.gameResults = (meet.gameResults ?? [])
-            .filter((game) => meet.playedGames.includes(game.gameId))
-            .map((game) => {
-                const accounts = new Set(meet.playedGameParticipants.find((entry) => entry.gameId === game.gameId)?.participantIds ?? [])
-                const people = new Set(
-                    meet.playedGamePersonParticipants?.find((entry) => entry.gameId === game.gameId)?.participantIds ?? [],
+        if (!meet) return
+
+        this.actionError.set(null)
+        const before = structuredClone({
+            playedGames: meet.playedGames,
+            playedGameParticipants: meet.playedGameParticipants,
+            playedGamePersonParticipants: meet.playedGamePersonParticipants,
+        })
+        const resultsSaved = this.#resultsSaved.length
+        // Changed on a copy, so what `before` and others hold stays as it was.
+        meet.playedGames = [...meet.playedGames]
+        meet.playedGameParticipants = [...meet.playedGameParticipants]
+        show(meet)
+
+        this.isPersistingChanges = true
+        try {
+            const stored = await firstValueFrom(send(meet.id))
+            if (this.meetData !== meet) return
+            this.#showStoredGames(meet, stored, resultsSaved)
+        } catch (error) {
+            if (this.meetData !== meet) return
+            Object.assign(meet, before)
+            const read = await this.#readPlayedAgain(meet, resultsSaved, error)
+            // It was saved after all: only its answer was lost, and the page now shows it.
+            if (this.destroyRef.destroyed || (read && isStored(read.night))) return
+            if (!read && isSaveOutcomeUnknown(error)) {
+                this.actionError.set(
+                    $localize`:Error on a game night's page when it is not known whether marking a game or a player was saved:We couldn’t confirm whether the change was saved. Reload the page to check.`,
                 )
-                return {
-                    gameId: game.gameId,
-                    results: game.results.filter((result) =>
-                        result.accountId !== null ? accounts.has(result.accountId) : people.has(result.groupPersonId as number),
-                    ),
-                }
-            })
-            .filter((game) => game.results.length > 0)
+                return
+            }
+            this.actionError.set(
+                read?.changed
+                    ? $localize`:Error on a game night's page when marking a game or a player could not be saved because someone else changed the night:The game night changed meanwhile. You now see what is saved.`
+                    : errorMessage,
+            )
+            if (errorToast) this.toastService.error(errorToast)
+        } finally {
+            this.changeDetector.markForCheck()
+            this.isPersistingChanges = false
+        }
     }
 
-    async #saveGamesPlayedSelection(): Promise<void> {
-        if (!this.meetData || !this.meetDataCopyOriginal) {
-            return
+    /**
+     * Reads the night again after a change that wasn't saved, or may have been. Answers it, and whether it is not as the
+     * page had it; null when it can't be read.
+     */
+    async #readPlayedAgain(
+        meet: MeetWithAttendeesAndGamesType,
+        resultsSaved: number,
+        error: unknown,
+    ): Promise<{ night: MeetWithAttendeesAndGamesType; changed: boolean } | null> {
+        try {
+            const night = await firstValueFrom(this.api.getSessionDetailsById(meet.id))
+            if (this.meetData !== meet) return { night, changed: true }
+            if (night.status !== meet.status || invitedKey(night) !== invitedKey(meet)) {
+                // Finished meanwhile, or with other people invited: more of the page changes than its games.
+                await this.loadMeetDetails(meet.id)
+                return { night, changed: true }
+            }
+            const changed = playedKey(night) !== playedKey(meet)
+            this.#showStoredGames(meet, night, resultsSaved)
+            // Refused perhaps because its plays are now kept one by one: with them read, the page offers their editor instead.
+            if (error instanceof HttpErrorResponse && error.status === 409) await this.#refreshRecording()
+            return { night, changed: changed || this.requiresRecordingEditor }
+        } catch {
+            return null
         }
+    }
 
-        const result = await firstValueFrom(
-            this.api.updateSessionPlayedGames(this.meetData.id, {
-                playedGameIds: this.meetData.playedGames,
-                // Sessions with group people send only participantPersonIds; an empty participantIds is rejected.
-                games: this.meetData.playedGames.map((gameId) => ({
-                    gameId,
-                    ...(this.isGroupPersonSession
-                        ? {}
-                        : {
-                              participantIds:
-                                  this.meetData?.playedGameParticipants.find((game) => game.gameId === gameId)?.participantIds ?? [],
-                          }),
-                    ...(this.isGroupPersonSession
-                        ? {
-                              participantPersonIds:
-                                  this.meetData?.playedGamePersonParticipants?.find((game) => game.gameId === gameId)?.participantIds ?? [],
-                          }
-                        : {}),
-                })),
-            }),
-        )
-        this.meetData.playedGames = result.playedGameIds
-        this.meetData.skippedGames = result.skippedGameIds
-        this.meetData.playedGameParticipants = result.playedGameParticipants
-        this.meetData.playedGamePersonParticipants = result.playedGamePersonParticipants
-        this.meetData.plannedGames = this.meetData.plannedGames.filter(
-            (gameId) => !result.playedGameIds.includes(gameId) && !result.skippedGameIds.includes(gameId),
-        )
+    /**
+     * Takes the played games, their players and their results from the night as stored. Not the answers or who was
+     * there: those save on their own and may be changing.
+     */
+    #showStoredGames(meet: MeetWithAttendeesAndGamesType, stored: MeetWithAttendeesAndGamesType, resultsSaved: number): void {
+        meet.playedGames = [...stored.playedGames]
+        meet.skippedGames = [...stored.skippedGames]
+        meet.playedGameParticipants = stored.playedGameParticipants
+        meet.playedGamePersonParticipants = stored.playedGamePersonParticipants
+        // Results saved from this page meanwhile are newer than the ones just read; the rest are as stored.
+        const mine = new Set(this.#resultsSaved.slice(resultsSaved))
+        meet.gameResults = [
+            ...(stored.gameResults ?? []).filter((game) => !mine.has(game.gameId)),
+            ...(meet.gameResults ?? []).filter((game) => mine.has(game.gameId) && stored.playedGames.includes(game.gameId)),
+        ]
+        const offTheShortlist = new Set([...stored.playedGames, ...stored.skippedGames])
+        meet.plannedGames = meet.plannedGames.filter((gameId) => !offTheShortlist.has(gameId))
         // Edits to the shortlist not saved yet stay, without the games that just left it.
-        this.plannedGameIdsDraft = this.plannedGameIdsDraft.filter(
-            (gameId) => !result.playedGameIds.includes(gameId) && !result.skippedGameIds.includes(gameId),
-        )
-        this.#pruneResults()
+        this.plannedGameIdsDraft = this.plannedGameIdsDraft.filter((gameId) => !offTheShortlist.has(gameId))
 
         // Update the original copy for future comparisons after the server confirms the canonical state.
-        this.meetDataCopyOriginal.playedGames = [...result.playedGameIds]
-        this.meetDataCopyOriginal.playedGameParticipants = result.playedGameParticipants.map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        this.meetDataCopyOriginal.playedGamePersonParticipants = (result.playedGamePersonParticipants ?? []).map((game) => ({
-            ...game,
-            participantIds: [...game.participantIds],
-        }))
-        this.meetDataCopyOriginal.plannedGames = [...this.meetData.plannedGames]
-        this.meetDataCopyOriginal.skippedGames = [...result.skippedGameIds]
+        this.meetDataCopyOriginal = structuredClone(meet)
         this.#refreshShownPlays()
+        // Someone else may have marked a game this page has not read: a friend's, added to their shelf tonight.
+        const version = this.loadVersion
+        const current = () => version === this.loadVersion && !this.destroyRef.destroyed
+        void this.#addGamesOutsideGroup([...meet.playedGames, ...meet.skippedGames], current)
+            .catch(() => undefined)
+            .then(() => {
+                if (current()) this.changeDetector.markForCheck()
+            })
     }
+}
+
+/** Everyone invited, whatever the order. */
+function invitedKey(night: MeetWithAttendeesAndGamesType): string {
+    const sorted = (ids: Array<number> | undefined) => [...(ids ?? [])].sort((a, b) => a - b)
+    return JSON.stringify([sorted(night.attendees), sorted(night.participants)])
+}
+
+function playersOfGame(games: MeetWithAttendeesAndGamesType['playedGameParticipants'] | undefined, gameId: number): Array<number> {
+    return [...(games?.find((game) => game.gameId === gameId)?.participantIds ?? [])].sort((a, b) => a - b)
+}
+
+/** The played games in order, each with its players, to tell whether two readings of a night say the same. */
+function playedKey(night: MeetWithAttendeesAndGamesType): string {
+    return JSON.stringify(
+        night.playedGames.map((gameId) => [
+            gameId,
+            playersOfGame(night.playedGameParticipants, gameId),
+            playersOfGame(night.playedGamePersonParticipants, gameId),
+        ]),
+    )
 }
 
 function inviteAddLabel(name: string): string {

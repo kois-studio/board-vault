@@ -13919,6 +13919,15 @@
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Ton compte</pc> reste jusqu’à ce que tu le supprimes dans <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/account&quot;&gt;" dispEnd="&lt;/a&gt;">Paramètres → Compte</pc>. La suppression met fin à ta connexion immédiatement, retire de la base de données ton e-mail, ton nom d’utilisateur, ton nom, ton avatar, ton étagère, ta liste d’envies et tes notes, et supprime ton compte de connexion chez Clerk. Les copies de courte durée expirent comme décrit plus bas. Les soirées jeux auxquelles tu as participé restent dans l’historique de tes groupes, où tu apparais comme « Compte supprimé ». </target>
       </segment>
     </unit>
+    <unit id="7799086493325585511">
+      <notes>
+        <note category="description">Error on a game night&apos;s page when it is not known whether marking a game or a player was saved</note>
+      </notes>
+      <segment state="translated">
+        <source>We couldn’t confirm whether the change was saved. Reload the page to check.</source>
+        <target>Nous n’avons pas pu confirmer si la modification a été enregistrée. Recharge la page pour vérifier.</target>
+      </segment>
+    </unit>
     <unit id="7799987464743006164">
       <notes>
         <note category="description">Under a group&apos;s name on your own page: games you played in that group</note>
@@ -15247,6 +15256,15 @@
       <segment state="translated">
         <source>It may have been deleted, or it belongs to a group you are not in.</source>
         <target>Elle a peut-être été supprimée, ou elle appartient à un groupe dont tu ne fais pas partie.</target>
+      </segment>
+    </unit>
+    <unit id="8432376242271752441">
+      <notes>
+        <note category="description">Error on a game night&apos;s page when marking a game or a player could not be saved because someone else changed the night</note>
+      </notes>
+      <segment state="translated">
+        <source>The game night changed meanwhile. You now see what is saved.</source>
+        <target>La soirée jeux a changé entre-temps. Vous voyez maintenant ce qui est enregistré.</target>
       </segment>
     </unit>
     <unit id="8434869956563357505">

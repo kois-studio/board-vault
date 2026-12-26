@@ -579,22 +579,11 @@ export type SessionShortlistUpdatedType = {
     plannedGameIds: Array<number>
 }
 
-export type UpdateSessionPlayedGamesRequest = {
-    playedGameIds: Array<number>
-    games: Array<{
-        gameId: number
-        participantIds?: Array<number>
-        participantPersonIds?: Array<number>
-    }>
-}
+/** Who played a game being marked as played: at least one, by account or by group person. */
+export type MarkPlayedGameRequest = { participantIds?: Array<number>; participantPersonIds?: Array<number> }
 
-export type SessionPlayedGamesUpdatedType = {
-    sessionId: number
-    playedGameIds: Array<number>
-    skippedGameIds: Array<number>
-    playedGameParticipants: Array<MeetPlayedGameParticipantsType>
-    playedGamePersonParticipants?: Array<MeetPlayedGameParticipantsType>
-}
+/** One player of a played game: exactly one of `accountId` and `groupPersonId`. */
+export type ChangeGamePlayerRequest = { accountId?: number; groupPersonId?: number; played: boolean }
 
 export type UpdateSessionRsvpRequest = {
     rsvpStatus: 'accepted' | 'declined'

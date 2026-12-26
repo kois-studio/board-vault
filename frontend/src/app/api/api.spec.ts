@@ -320,6 +320,44 @@ describe('Api response contracts', () => {
         await expect(response).rejects.toThrow()
     })
 
+    it('sends one played game or player at a time, and reads the night as stored (#459)', async () => {
+        const night = {
+            id: 12,
+            groupId: 7,
+            createdBy: 1,
+            meetDate: '2026-12-26T17:00:00.000Z',
+            isConfirmed: false,
+            status: 'active',
+            timezone: 'Europe/Madrid',
+            notes: null,
+            attendees: [1],
+            attendeeStatuses: [],
+            playedGames: [42],
+            plannedGames: [],
+            skippedGames: [],
+            playedGameParticipants: [{ gameId: 42, participantIds: [1] }],
+            gameResults: [],
+            gameVotes: [],
+            gameBringers: [],
+        }
+        for (const [call, method, path, body] of [
+            [() => api.markPlayedGame(12, 42, { participantIds: [1] }), 'PUT', '42', { participantIds: [1] }],
+            [() => api.unmarkPlayedGame(12, 42), 'DELETE', '42', null],
+            [() => api.changeGamePlayer(12, 42, { accountId: 1, played: true }), 'PATCH', '42/players', { accountId: 1, played: true }],
+        ] as const) {
+            const response = firstValueFrom(call())
+            const { request, flush } = ((testRequest) => ({
+                request: testRequest.request,
+                flush: () => testRequest.flush(night),
+            }))(http.expectOne(`${environment.apiUrl}/sessions/12/played-games/${path}`))
+
+            expect(request.method).toBe(method)
+            expect(request.body).toEqual(body)
+            flush()
+            expect((await response).playedGames).toEqual([42])
+        }
+    })
+
     it('rejects an invalid session lifecycle status before it reaches app state', async () => {
         const response = firstValueFrom(api.updateSessionStatus(12, { status: 'completed' }))
         const request = http.expectOne(`${environment.apiUrl}/sessions/12/status`)
