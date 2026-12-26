@@ -291,6 +291,14 @@ describe('MeetViewComponent participant safeguards', () => {
             // A bringer whose copy is another edition than the title shown names it (ADR-0025 rule 1).
             meet.gameBringers = [{ gameId: 42, accountId: 1, groupPersonId: null, copyTitle: 'Azul (Deutsch)', copyTitleLanguage: 'de' }]
             expect(component.bringerOf(42)?.copy).toEqual({ title: 'Azul (Deutsch)', language: 'de' })
+
+            // Someone who left and stays on a night going on keeps their name (#461).
+            meet.gameBringers = [{ gameId: 42, accountId: 9, groupPersonId: null, copyTitle: null, copyTitleLanguage: null }]
+            meet.gameVotes = [{ gameId: 42, accountIds: [9] }]
+            expect(component.bringerOf(42)?.name).toBe('Someone')
+            component.groupPeople = [{ person: { id: 31, accountId: 9, displayName: 'Carla' }, ownership: [], preferences: [] }] as never
+            expect(component.bringerOf(42)?.name).toBe('Carla')
+            expect(component.voterNames(42)).toBe('Carla')
         })
 
         it('asks for nothing when everyone has declined', async () => {

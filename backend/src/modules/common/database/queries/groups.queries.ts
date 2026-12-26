@@ -21,6 +21,22 @@ import type { CreateGroupBody, UpdateGroupBody } from '../../../../common/types/
 import type { DatabaseService } from '../database.service.js'
 
 /**
+ * Whether a linked group person's account is still in the group: a member, or the owner (always one). People without
+ * an account have no membership to lose. `person` is the `GroupPerson` alias of the query.
+ */
+const inGroupSql = (person: string) => `(
+    ${person}.kind <> 'linked'
+    OR EXISTS (SELECT 1 FROM GroupMembership inGroup WHERE inGroup.groupId = ${person}.groupId AND inGroup.accountId = ${person}.accountId)
+    OR EXISTS (SELECT 1 FROM UserGroup ownGroup WHERE ownGroup.id = ${person}.groupId AND ownGroup.createdBy = ${person}.accountId)
+)`
+
+/**
+ * Whether what a group person owns counts as the group's: active, and still in the group. Someone who left counts like
+ * an archived person (ADR-0018, #461).
+ */
+const countsForGroupSql = (person: string) => `${person}.status = 'active' AND ${inGroupSql(person)}`
+
+/**
  * Where a group person stands in their group, as column 10 of every group-person read
  * (ADR-0018): `deleted` when their account is deleted, `left` when they were archived or
  * their account is no longer a member (the owner always is), otherwise `member`.
@@ -29,9 +45,7 @@ export const PERSON_STANDING = `
     CASE
         WHEN gp.accountId IS NOT NULL AND EXISTS (SELECT 1 FROM Account a WHERE a.id = gp.accountId AND a.isDeleted = 1) THEN 'deleted'
         WHEN gp.status = 'archived' THEN 'left'
-        WHEN gp.kind = 'linked'
-            AND NOT EXISTS (SELECT 1 FROM GroupMembership gm WHERE gm.groupId = gp.groupId AND gm.accountId = gp.accountId)
-            AND NOT EXISTS (SELECT 1 FROM UserGroup ug WHERE ug.id = gp.groupId AND ug.createdBy = gp.accountId) THEN 'left'
+        WHEN NOT ${inGroupSql('gp')} THEN 'left'
         ELSE 'member'
     END AS standing`
 
@@ -236,7 +250,7 @@ export class GroupQueries {
                     SELECT gpo.gameId
                     FROM GroupPersonGameOwnership gpo
                     INNER JOIN GroupPerson gp ON gp.id = gpo.groupPersonId
-                    WHERE gp.groupId = ? AND gp.status = 'active' AND gpo.status = 'asserted'
+                    WHERE gp.groupId = ? AND ${countsForGroupSql('gp')} AND gpo.status = 'asserted'
                 ) available
             `,
             args: [groupId, groupId],
@@ -645,6 +659,7 @@ export class GroupQueries {
         }
     }
 
+    /** What the group recorded for a person and, while their account is in the group, their own shelf (#461). */
     getGroupPersonOwnership(groupPersonId: number, groupId: number) {
         return this.database.execute({
             sql: `
@@ -659,7 +674,7 @@ export class GroupQueries {
                 FROM GroupPerson gp
                 INNER JOIN OwnedGame og ON og.accountId = gp.accountId
                 LEFT JOIN GameEdition oe ON oe.id = og.editionId AND oe.gameId = og.gameId
-                WHERE gp.id = ? AND gp.groupId = ? AND gp.kind = 'linked'
+                WHERE gp.id = ? AND gp.groupId = ? AND gp.kind = 'linked' AND ${inGroupSql('gp')}
                   AND NOT EXISTS (
                       SELECT 1
                       FROM GroupPersonGameOwnership existing
@@ -691,7 +706,7 @@ export class GroupQueries {
                 FROM GroupPerson gp
                 INNER JOIN OwnedGame og ON og.accountId = gp.accountId
                 LEFT JOIN GameEdition oe ON oe.id = og.editionId AND oe.gameId = og.gameId
-                WHERE gp.groupId = ? AND gp.kind = 'linked' ${people}
+                WHERE gp.groupId = ? AND gp.kind = 'linked' AND ${inGroupSql('gp')} ${people}
                   AND NOT EXISTS (
                       SELECT 1
                       FROM GroupPersonGameOwnership existing
@@ -925,7 +940,7 @@ export class GroupQueries {
                         UNION
                         SELECT gpo.gameId
                         FROM GroupPersonGameOwnership gpo
-                        JOIN GroupPerson gp ON gp.id = gpo.groupPersonId AND gp.groupId = ? AND gp.status = 'active'
+                        JOIN GroupPerson gp ON gp.id = gpo.groupPersonId AND gp.groupId = ? AND ${countsForGroupSql('gp')}
                         WHERE gpo.status = 'asserted'
                     )
                     SELECT ${gameColumns}, COUNT(*) OVER () AS total, r.rating, COALESCE(r.ratings, 0) AS ratings
@@ -983,7 +998,7 @@ export class GroupQueries {
                     (
                         SELECT COUNT(DISTINCT gp.id)
                         FROM GroupPerson gp
-                        WHERE gp.groupId = ? AND gp.status = 'active'
+                        WHERE gp.groupId = ? AND ${countsForGroupSql('gp')}
                           AND (
                               EXISTS (
                                   SELECT 1
@@ -1020,7 +1035,7 @@ export class GroupQueries {
                         FROM GroupPersonGameOwnership ownedByGroupPerson
                         INNER JOIN GroupPerson groupPerson ON groupPerson.id = ownedByGroupPerson.groupPersonId
                         WHERE groupPerson.groupId = ggi.groupId
-                          AND groupPerson.status = 'active'
+                          AND ${countsForGroupSql('groupPerson')}
                           AND ownedByGroupPerson.gameId = ggi.gameId
                           AND ownedByGroupPerson.status = 'asserted'
                     )
@@ -1046,7 +1061,7 @@ export class GroupQueries {
                     FROM GroupPersonGameOwnership ownedByGroupPerson
                     INNER JOIN GroupPerson groupPerson ON groupPerson.id = ownedByGroupPerson.groupPersonId
                     WHERE groupPerson.groupId = ?
-                      AND groupPerson.status = 'active'
+                      AND ${countsForGroupSql('groupPerson')}
                       AND ownedByGroupPerson.gameId = ?
                       AND ownedByGroupPerson.status = 'asserted'
                 )
@@ -1074,7 +1089,7 @@ export class GroupQueries {
                     FROM GroupPersonGameOwnership ownedByGroupPerson
                     INNER JOIN GroupPerson groupPerson ON groupPerson.id = ownedByGroupPerson.groupPersonId
                     WHERE groupPerson.groupId = ?
-                      AND groupPerson.status = 'active'
+                      AND ${countsForGroupSql('groupPerson')}
                       AND ownedByGroupPerson.gameId = ?
                       AND ownedByGroupPerson.status = 'asserted'
                 )

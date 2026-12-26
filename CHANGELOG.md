@@ -90,6 +90,10 @@ details.
   Administration. Spaces around a name are no longer saved.
 - A game that does not say how many can play no longer leaves a loose "·" next
   to its length, or an icon without text on Reviews.
+- A group no longer receives the shelf of someone who left it. Games the group
+  recorded for them stay on their card, but no longer count as the group's.
+- Someone who leaves during a game night keeps their name in who brings each game
+  and who voted for it, instead of showing as "Someone".
 
 ## 0.1.0 — 2026-11-11
 

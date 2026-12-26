@@ -418,7 +418,8 @@ export class SessionQueries {
 
     /**
      * Who brings each shortlisted game (#115); games nobody has claimed are left out. `copyTitle` and `copyTitleLanguage` are
-     * the title of the edition the bringer's copy is (ADR-0025 rule 1), null when they have not said or the bringer has no account.
+     * the title of the edition the bringer's copy is (ADR-0025 rule 1), null when they have not said, the bringer has no account, or they
+     * have left the group, which no longer sees their shelf (#461).
      */
     async getMeetGameBringers(meetId: number): Promise<
         Array<{
@@ -435,6 +436,14 @@ export class SessionQueries {
             JOIN GameEdition oe ON oe.id = og.editionId AND oe.gameId = mg.gameId
             WHERE og.gameId = mg.gameId
               AND og.accountId = COALESCE(mg.broughtByAccountId, (SELECT gp.accountId FROM GroupPerson gp WHERE gp.id = mg.broughtByPersonId))
+              AND EXISTS (
+                  SELECT 1
+                  FROM Meet m
+                  JOIN UserGroup ug ON ug.id = m.groupId
+                  WHERE m.id = mg.meetId
+                    AND (ug.createdBy = og.accountId
+                        OR EXISTS (SELECT 1 FROM GroupMembership gm WHERE gm.groupId = ug.id AND gm.accountId = og.accountId))
+              )
         )`
         const result = await this.database.execute({
             sql: `

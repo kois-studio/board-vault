@@ -67,7 +67,7 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
         meet = night(),
         notOwnedAnswer = of({ sessionId: 70, notOwnedGameIds: [5] }) as Observable<SessionNotOwnedGamesUpdatedType>,
         people = [leo] as Array<{
-            person: { id: number; accountId: number | null; displayName: string; status: string }
+            person: { id: number; accountId: number | null; displayName: string; status: string; standing?: string }
             ownership: Array<{ gameId: number; status: string }>
         }>,
     } = {}) => {
@@ -199,8 +199,13 @@ describe('MeetViewComponent asking who owns a played game nobody in the group ha
     })
 
     it('still asks when the only owner recorded has left the group, or the ownership is not settled', async () => {
-        const archived = await setup({ people: [{ ...leo, person: { ...leo.person, status: 'archived' } }] })
+        const archived = await setup({ people: [{ ...leo, person: { ...leo.person, status: 'archived', standing: 'left' } }] })
         expect(archived.asking()).toEqual(['Azul', 'Catan'])
+        TestBed.resetTestingModule()
+
+        // Someone with an account who left: their person stays active (#461).
+        const left = await setup({ people: [{ ...leo, person: { ...leo.person, accountId: 9, standing: 'left' } }] })
+        expect(left.asking()).toEqual(['Azul', 'Catan'])
         TestBed.resetTestingModule()
 
         const disputed = await setup({ people: [{ ...leo, ownership: [{ gameId: 8, status: 'disputed' }] }] })

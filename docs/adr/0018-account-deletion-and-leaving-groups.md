@@ -107,3 +107,14 @@ their email are cleared" no longer applies). Invitations sent or received
 are still deleted in the same transaction (step 4), and with them any
 placeholder the account was invited to claim. Leaving a group deletes the
 invitations to that account in the group too.
+
+## Update 2026-12-26: the games of someone who left (#461)
+
+The linked group person of someone who leaves stays active, so the group went
+on receiving their current shelf and counting what it had recorded for them.
+Someone who left now counts like an archived person: the group no longer
+receives their shelf, and the games it recorded for them stay on their card
+but do not count for its purchase board, new shortlists or the games it has
+never played. Games already on a night stay. The page of a running session they
+stay in no longer offers the games that are only on their shelf; record those with
+"Edit games and players". Rejoining counts everything again.
