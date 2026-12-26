@@ -305,6 +305,24 @@ export class UpdateSessionShortlistBody {
     plannedGameIds: Array<number>
 }
 
+export class ChangeShortlistBody {
+    @ApiProperty({ example: [42], description: 'Games to add; those already on the night stay as they are.' })
+    @IsArray()
+    @ArrayUnique()
+    @ArrayMaxSize(100)
+    @IsInt({ each: true })
+    @Min(1, { each: true })
+    addGameIds: Array<number>
+
+    @ApiProperty({ example: [84], description: 'Shortlisted games to take off, with their votes.' })
+    @IsArray()
+    @ArrayUnique()
+    @ArrayMaxSize(100)
+    @IsInt({ each: true })
+    @Min(1, { each: true })
+    removeGameIds: Array<number>
+}
+
 export class SessionShortlistUpdatedDto {
     @ApiProperty({ example: 12 })
     sessionId: number
@@ -496,6 +514,24 @@ export class UpdateSessionAttendanceBody {
     attendedPersonIds?: Array<number>
 }
 
+export class ChangeAttendanceBody {
+    @ApiProperty({ example: 1, required: false, description: 'An invited account. Send exactly one of accountId or groupPersonId.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    accountId?: number
+
+    @ApiProperty({ example: 10, required: false, description: 'An invited group person.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    groupPersonId?: number
+
+    @ApiProperty({ example: true, description: 'Whether they came. Whoever played a game stays as there.' })
+    @IsBoolean()
+    attended: boolean
+}
+
 export class SessionAttendanceUpdatedDto {
     @ApiProperty({ example: 12 })
     sessionId: number
@@ -517,6 +553,18 @@ export class UpdateGameResultsBody {
     @ValidateNested({ each: true })
     @Type(() => GameResultBody)
     results: Array<GameResultBody>
+
+    @ApiProperty({
+        type: [GameResultBody],
+        required: false,
+        description: 'The results the form was opened with. When others are stored by now, nothing is saved and the answer is 409.',
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(50)
+    @ValidateNested({ each: true })
+    @Type(() => GameResultBody)
+    previousResults?: Array<GameResultBody>
 }
 
 export class GameResultsUpdatedDto {

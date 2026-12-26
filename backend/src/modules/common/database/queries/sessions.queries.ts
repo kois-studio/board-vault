@@ -149,6 +149,14 @@ export type PlayedGameChange =
 /** One person of a night: a member account, or a group person. */
 export type Invitee = { accountId: number } | { groupPersonId: number }
 
+/** The results of a game whatever their order, to tell whether two readings say the same. */
+function resultsKey(results: Array<GameResultRow>): string {
+    return results
+        .map(row => `${row.accountId === null ? `p${row.groupPersonId}` : `a${row.accountId}`}:${row.isWinner}:${row.score}`)
+        .sort()
+        .join()
+}
+
 /** Game sessions (`Meet` tables): attendees, played games, and per-account games. */
 export class SessionQueries {
     constructor(private readonly database: DatabaseService) {}
@@ -415,6 +423,59 @@ export class SessionQueries {
         }
     }
 
+    /**
+     * Adds and takes off shortlisted games, against what is stored at that moment: games others proposed meanwhile stay,
+     * with their votes (#459). A game taken off loses its votes. The history entry names only what really changed.
+     */
+    async changeMeetPlannedGames(
+        meetId: number,
+        expectedStatus: 'scheduled' | 'active',
+        change: { addGameIds: Array<number>; removeGameIds: Array<number> },
+        activity: (added: Array<number>, removed: Array<number>) => GroupActivityEntry,
+    ): Promise<'changed' | 'unchanged' | 'conflict'> {
+        const transaction = await this.database.transaction('write')
+
+        try {
+            const statusGuard = await transaction.execute({
+                sql: 'UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ?',
+                args: [meetId, expectedStatus],
+            })
+
+            if (statusGuard.rowsAffected !== 1) {
+                await transaction.rollback()
+                return 'conflict'
+            }
+            const { rows } = await transaction.execute({ sql: 'SELECT gameId, gameStatus FROM MeetGame WHERE meetId = ?', args: [meetId] })
+            const statusOf = new Map(rows.map(row => [Number(row[0]), String(row[1])]))
+            // A game unmarked as played (skipped) can go back on the shortlist.
+            const added = change.addGameIds.filter(gameId => !['planned', 'played'].includes(statusOf.get(gameId) ?? ''))
+            const removed = change.removeGameIds.filter(gameId => statusOf.get(gameId) === 'planned')
+
+            if (added.length === 0 && removed.length === 0) {
+                await transaction.rollback()
+                return 'unchanged'
+            }
+            await transaction.batch([
+                ...added.map(gameId => ({
+                    sql: "INSERT INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'planned') ON CONFLICT (meetId, gameId) DO UPDATE SET gameStatus = 'planned'",
+                    args: [meetId, gameId],
+                })),
+                ...removed.flatMap(gameId => [
+                    { sql: 'DELETE FROM MeetGame WHERE meetId = ? AND gameId = ?', args: [meetId, gameId] },
+                    { sql: 'DELETE FROM MeetGameVote WHERE meetId = ? AND gameId = ?', args: [meetId, gameId] },
+                ]),
+            ])
+            await recordInTransaction(transaction, activity(added, removed))
+            await transaction.commit()
+            return 'changed'
+        } catch (error) {
+            await transaction.rollback()
+            throw error
+        } finally {
+            transaction.close()
+        }
+    }
+
     /** Invited group people who have not declined. */
     async getMeetComingPersonIds(meetId: number): Promise<Array<number>> {
         const result = await this.database.execute({
@@ -570,10 +631,14 @@ export class SessionQueries {
         return result.rows.map(row => Number(row[0]))
     }
 
-    /** Adds one game to the shortlist; a game already on the night (planned or played) stays as it is, with no history entry. */
+    /** Adds one game to the shortlist; a game already planned or played stays as it is, with no history entry. */
     addMeetPlannedGame(meetId: number, gameId: number, activity?: GroupActivityEntry) {
         return this.database.batch([
-            { sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'planned')", args: [meetId, gameId] },
+            {
+                sql: `INSERT INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'planned')
+                    ON CONFLICT (meetId, gameId) DO UPDATE SET gameStatus = 'planned' WHERE gameStatus = 'skipped'`,
+                args: [meetId, gameId],
+            },
             ...activityStatements(activity, { onlyIfChanged: true }),
         ])
     }
@@ -1415,6 +1480,71 @@ export class SessionQueries {
         return result.rows.map(row => Number(row[0]))
     }
 
+    /**
+     * Records whether one invited person came, leaving everyone else as they are (#459). Whoever played a game was there
+     * (ADR-0019), so taking them off changes nothing. The history entry gets everyone marked as there after the change.
+     */
+    async changeAttendance(
+        meetId: number,
+        person: Invitee,
+        attended: boolean,
+        activity: (attendedAccountIds: Array<number>, attendedPersonIds: Array<number>) => GroupActivityEntry,
+    ): Promise<'changed' | 'unchanged' | 'conflict' | 'not-invited'> {
+        const isAccount = 'accountId' in person
+        const id = isAccount ? person.accountId : person.groupPersonId
+        const [table, column, played] = isAccount
+            ? ['MeetAttendee', 'accountId', 'MeetAccountGame']
+            : ['MeetPersonAttendee', 'groupPersonId', 'MeetPersonGame']
+        const transaction = await this.database.transaction('write')
+
+        try {
+            // Finished meanwhile is fine: who came can be recorded afterwards too.
+            const statusGuard = await transaction.execute({
+                sql: "UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('active', 'completed')",
+                args: [meetId],
+            })
+
+            if (statusGuard.rowsAffected !== 1) {
+                await transaction.rollback()
+                return 'conflict'
+            }
+            const [invited] = (
+                await transaction.execute({
+                    sql: `SELECT attendanceStatus, EXISTS (SELECT 1 FROM ${played} WHERE meetId = ? AND ${column} = ?)
+                        FROM ${table} WHERE meetId = ? AND ${column} = ?`,
+                    args: [meetId, id, meetId, id],
+                })
+            ).rows
+
+            if (!invited) {
+                await transaction.rollback()
+                return 'not-invited'
+            }
+            if ((invited[0] === 'attended') === attended || (!attended && Number(invited[1]) === 1)) {
+                await transaction.rollback()
+                return 'unchanged'
+            }
+            await transaction.execute({
+                sql: `UPDATE ${table} SET attendanceStatus = ? WHERE meetId = ? AND ${column} = ?`,
+                args: [attended ? 'attended' : 'absent', meetId, id],
+            })
+            const [accounts, people] = await transaction.batch([
+                { sql: "SELECT accountId FROM MeetAttendee WHERE meetId = ? AND attendanceStatus = 'attended'", args: [meetId] },
+                { sql: "SELECT groupPersonId FROM MeetPersonAttendee WHERE meetId = ? AND attendanceStatus = 'attended'", args: [meetId] },
+            ])
+            const ids = (result: typeof accounts) => (result?.rows ?? []).map(row => Number(row[0]))
+
+            await recordInTransaction(transaction, activity(ids(accounts), ids(people)))
+            await transaction.commit()
+            return 'changed'
+        } catch (error) {
+            await transaction.rollback()
+            throw error
+        } finally {
+            transaction.close()
+        }
+    }
+
     async updateMeetAttendance(meetId: number, attendedIds: Array<number>, activity?: GroupActivityEntry): Promise<void> {
         const transaction = await this.database.transaction('write')
 
@@ -1832,8 +1962,17 @@ export class SessionQueries {
         }
     }
 
-    /** Replaces the results of one game in one transaction; an empty list clears them. */
-    async replaceGameResults(meetId: number, gameId: number, results: Array<GameResultRow>, activity?: GroupActivityEntry): Promise<void> {
+    /**
+     * Replaces the results of one game in one transaction; an empty list clears them. `previous`, when given, is what the
+     * form was opened with: false, with nothing written, when others are stored by now (#459).
+     */
+    async replaceGameResults(
+        meetId: number,
+        gameId: number,
+        results: Array<GameResultRow>,
+        activity?: GroupActivityEntry,
+        previous?: Array<GameResultRow>,
+    ): Promise<boolean> {
         const statements: Array<InStatement> = [
             { sql: 'DELETE FROM MeetGameResult WHERE meetId = ? AND gameId = ?', args: [meetId, gameId] },
             ...results.map(result => ({
@@ -1862,8 +2001,26 @@ export class SessionQueries {
         const transaction = await this.database.transaction('write')
 
         try {
+            if (previous) {
+                const { rows } = await transaction.execute({
+                    sql: 'SELECT accountId, groupPersonId, isWinner, score FROM MeetGameResult WHERE meetId = ? AND gameId = ?',
+                    args: [meetId, gameId],
+                })
+                const stored = rows.map(row => ({
+                    accountId: row[0] === null ? null : Number(row[0]),
+                    groupPersonId: row[1] === null ? null : Number(row[1]),
+                    isWinner: Number(row[2]) === 1,
+                    score: row[3] === null ? null : Number(row[3]),
+                }))
+
+                if (resultsKey(stored) !== resultsKey(previous)) {
+                    await transaction.rollback()
+                    return false
+                }
+            }
             await transaction.batch(statements)
             await transaction.commit()
+            return true
         } catch (error) {
             await transaction.rollback()
             throw error

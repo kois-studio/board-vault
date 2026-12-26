@@ -13431,6 +13431,15 @@
         <target>Segna chi c’era davvero. Chi ha giocato a un gioco conta come presente.</target>
       </segment>
     </unit>
+    <unit id="7584564064560943827">
+      <notes>
+        <note category="description">Error on a game night&apos;s page when who won a game could not be saved because someone else saved other results for it; the form stays open</note>
+      </notes>
+      <segment state="translated">
+        <source>Someone else saved results for this game meanwhile. What you changed is still in the form; check it and save again.</source>
+        <target>Nel frattempo qualcuno ha salvato dei risultati per questo gioco. Le tue modifiche sono ancora nel modulo; controllale e salva di nuovo.</target>
+      </segment>
+    </unit>
     <unit id="7585826646011739428">
       <notes>
         <note category="description">Button on a person of the group page that opens the editor of their games and preferences</note>

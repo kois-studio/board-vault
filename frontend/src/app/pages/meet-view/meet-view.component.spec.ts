@@ -39,7 +39,8 @@ describe('MeetViewComponent participant safeguards', () => {
     const setup = async () => {
         const api = {
             changeSessionInvite: vi.fn().mockName('changeSessionInvite'),
-            updateSessionAttendance: vi.fn().mockName('updateSessionAttendance'),
+            changeSessionAttendance: vi.fn().mockName('changeSessionAttendance'),
+            changeSessionShortlist: vi.fn().mockName('changeSessionShortlist'),
             markPlayedGame: vi.fn().mockName('markPlayedGame'),
             unmarkPlayedGame: vi.fn().mockName('unmarkPlayedGame'),
             changeGamePlayer: vi.fn().mockName('changeGamePlayer'),
@@ -754,6 +755,183 @@ describe('MeetViewComponent participant safeguards', () => {
         })
     })
 
+    describe('who came, the shortlist and the results, changed by someone else meanwhile (#459)', () => {
+        const refused = (status: number) => throwError(() => new HttpErrorResponse({ status }))
+        const result = (accountId: number, isWinner: boolean, score: number | null) => ({ accountId, groupPersonId: null, isWinner, score })
+        const attendance = (component: MeetViewComponent) => component.meetData?.attendeeStatuses.map((status) => status.attendanceStatus)
+
+        it('sends one person, and shows whom others marked', async () => {
+            const { component, api } = await setup()
+            for (const status of component.meetData?.attendeeStatuses ?? []) status.attendanceStatus = 'unknown'
+            api.changeSessionAttendance.mockReturnValue(of(createMeet()))
+            await component.toggleAttendance(1)
+
+            expect(api.changeSessionAttendance).toHaveBeenCalledWith(99, { accountId: 1, attended: true })
+            expect(attendance(component)).toEqual(['attended', 'attended'])
+        })
+
+        it('puts back only the person whose attendance was not saved', async () => {
+            const { component, api } = await setup()
+            const answer = new Subject<MeetWithAttendeesAndGamesType>()
+            api.changeSessionAttendance.mockReturnValue(answer)
+            const saving = component.toggleAttendance(1)
+            // Changed on screen by something else while the answer is on its way.
+            const other = component.meetData?.attendeeStatuses[1]
+            if (other) other.attendanceStatus = 'absent'
+            answer.error(new HttpErrorResponse({ status: 503 }))
+            await saving
+
+            expect(attendance(component)).toEqual(['attended', 'absent'])
+            expect(component.actionError()).toContain('Could not save attendance')
+        })
+
+        it('sends only what changed in the shortlist, and shows what others proposed', async () => {
+            const { component, api } = await setup()
+            if (component.meetData) Object.assign(component.meetData, { createdBy: 1, plannedGames: [50, 51] })
+            component.userData = { id: 1 } as never
+            component.plannedGameIdsDraft = [51, 52]
+            api.changeSessionShortlist.mockReturnValue(
+                of({ ...createMeet(), plannedGames: [51, 52, 53], gameVotes: [{ gameId: 53, accountIds: [2] }] }),
+            )
+            await component.savePlannedGames()
+
+            expect(api.changeSessionShortlist).toHaveBeenCalledWith(99, { addGameIds: [52], removeGameIds: [50] })
+            expect(component.meetData?.plannedGames).toEqual([51, 52, 53])
+            expect(component.meetData?.gameVotes).toEqual([{ gameId: 53, accountIds: [2] }])
+            expect(component.plannedGameIdsDraftChanged).toBe(false)
+        })
+
+        it('keeps what you changed in the results form, with what someone else saved, when they saved first', async () => {
+            const { component, api, toastService } = await setup()
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a2')
+            component.setDraftScore('a2', '50')
+            const theirs = [result(1, true, 42)]
+            api.updateGameResults.mockReturnValue(refused(409))
+            api.getSessionDetailsById.mockReturnValue(of({ ...createMeet(), gameResults: [{ gameId: 42, results: theirs }] }) as never)
+            await component.saveResults()
+
+            expect(component.editingResultsGameId).toBe(42)
+            expect(component.resultsDraft).toEqual({ a1: { isWinner: true, score: 42 }, a2: { isWinner: true, score: 50 } })
+            expect(component.actionError()).toContain('Someone else saved results for this game meanwhile')
+            expect(toastService.success).not.toHaveBeenCalled()
+
+            // Saved again, now from what is stored.
+            api.updateGameResults.mockReturnValue(of({ sessionId: 99, gameId: 42, results: [...theirs, result(2, true, 50)] }))
+            await component.saveResults()
+            expect(api.updateGameResults).toHaveBeenLastCalledWith(99, 42, {
+                results: [
+                    { accountId: 1, isWinner: true, score: 42 },
+                    { accountId: 2, isWinner: true, score: 50 },
+                ],
+                previousResults: [{ accountId: 1, isWinner: true, score: 42 }],
+            })
+            expect(component.editingResultsGameId).toBeNull()
+        })
+
+        it('takes the results as saved when they were, and only the answer was lost', async () => {
+            const { component, api, toastService } = await setup()
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a1')
+            api.updateGameResults.mockReturnValue(refused(409))
+            api.getSessionDetailsById.mockReturnValue(
+                of({ ...createMeet(), gameResults: [{ gameId: 42, results: [result(1, true, null)] }] }) as never,
+            )
+            await component.saveResults()
+
+            expect(component.editingResultsGameId).toBeNull()
+            expect(component.actionError()).toBeNull()
+            expect(toastService.success).toHaveBeenCalledWith('Results saved.')
+        })
+
+        it('does not say saved when the player you changed was taken out of the game', async () => {
+            const { component, api, toastService } = await setup()
+            if (component.meetData) component.meetData.gameResults = [{ gameId: 42, results: [result(2, true, 5)] }]
+            component.startEditingResults(42)
+            component.setDraftScore('a2', '6')
+            api.updateGameResults.mockReturnValue(refused(400))
+            api.getSessionDetailsById.mockReturnValue(
+                of({ ...createMeet(), playedGameParticipants: [{ gameId: 42, participantIds: [1] }], gameResults: [] }) as never,
+            )
+            await component.saveResults()
+
+            expect(toastService.success).not.toHaveBeenCalled()
+            expect(component.actionError()).toBe('The game night changed meanwhile. You now see what is saved.')
+            expect(component.resultsDraft).toEqual({ a1: { isWinner: false, score: null } })
+        })
+
+        it('does not open another results form while one is saving', async () => {
+            const { component, api } = await setup()
+            component.meetData?.playedGames.push(50)
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a2')
+            const answer = new Subject<never>()
+            api.updateGameResults.mockReturnValue(answer)
+            const saving = component.saveResults()
+            component.startEditingResults(50)
+            answer.error(new HttpErrorResponse({ status: 503 }))
+            await saving
+
+            expect(component.editingResultsGameId).toBe(42)
+            expect(component.resultsDraft['a2']?.isWinner).toBe(true)
+        })
+
+        it('shows results and a shortlist saved while the night was read again', async () => {
+            const { component, api } = await setup()
+            const results = new Subject<unknown>()
+            const shortlist = new Subject<MeetWithAttendeesAndGamesType>()
+            const mine = [result(1, true, 7)]
+            if (component.meetData) component.meetData.createdBy = 1
+            component.userData = { id: 1 } as never
+            component.startEditingResults(42)
+            component.plannedGameIdsDraft = [51]
+            api.updateGameResults.mockReturnValue(results)
+            api.changeSessionShortlist.mockReturnValue(shortlist)
+            const saving = [component.saveResults(), component.savePlannedGames()]
+            component.meetData = { ...createMeet(), playedGames: [42, 50] }
+            results.next({ sessionId: 99, gameId: 42, results: mine })
+            results.complete()
+            shortlist.next({ ...createMeet(), plannedGames: [51] })
+            shortlist.complete()
+            await Promise.all(saving)
+
+            expect(component.resultsOf(42)).toEqual(mine)
+            expect(component.meetData?.plannedGames).toEqual([51])
+            // Read later than the shortlist's answer: its games stay.
+            expect(component.meetData?.playedGames).toEqual([42, 50])
+        })
+
+        it('keeps a game marked while the shortlist was saving', async () => {
+            const { component, api } = await setup()
+            if (component.meetData) component.meetData.createdBy = 1
+            component.userData = { id: 1 } as never
+            component.plannedGameIdsDraft = [51]
+            const shortlist = new Subject<MeetWithAttendeesAndGamesType>()
+            api.changeSessionShortlist.mockReturnValue(shortlist)
+            api.markPlayedGame.mockReturnValue(of({ ...createMeet(), playedGames: [42, 50] }))
+            const saving = component.savePlannedGames()
+            await component.onClickGame(50)
+            shortlist.next({ ...createMeet(), plannedGames: [51] })
+            shortlist.complete()
+            await saving
+
+            expect(component.meetData?.playedGames).toEqual([42, 50])
+            expect(component.meetData?.plannedGames).toEqual([51])
+        })
+
+        it('closes the results form of a game someone unmarked', async () => {
+            const { component, api } = await setup()
+            component.startEditingResults(42)
+            component.toggleDraftWinner('a1')
+            api.updateGameResults.mockReturnValue(refused(400))
+            api.getSessionDetailsById.mockReturnValue(of({ ...createMeet(), playedGames: [], playedGameParticipants: [] }) as never)
+            await component.saveResults()
+
+            expect(component.editingResultsGameId).toBeNull()
+            expect(component.actionError()).toBe('The game night changed meanwhile. You now see what is saved.')
+        })
+    })
+
     describe('a night with accounts and group people (#460)', () => {
         const member = (id: number, displayName: string) => ({
             id,
@@ -927,7 +1105,10 @@ describe('MeetViewComponent participant safeguards', () => {
             component.setDraftScore('a2', '')
             await component.saveResults()
 
-            expect(api.updateGameResults).toHaveBeenCalledWith(99, 42, { results: [{ accountId: 1, isWinner: true, score: 12 }] })
+            expect(api.updateGameResults).toHaveBeenCalledWith(99, 42, {
+                results: [{ accountId: 1, isWinner: true, score: 12 }],
+                previousResults: [],
+            })
             expect(component.meetData?.gameResults).toEqual([
                 { gameId: 42, results: [{ accountId: 1, groupPersonId: null, isWinner: true, score: 12 }] },
             ])
@@ -1677,8 +1858,8 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
                 [...(fixture.nativeElement as HTMLElement).querySelectorAll('fieldset button.app-chip')].find((button) =>
                     button.textContent?.includes('Azul'),
                 ) as HTMLButtonElement | undefined
-            const updateSessionShortlist = vi.fn().mockReturnValue(of({ sessionId: 59, plannedGameIds: [] }))
-            Object.assign(api, { updateSessionShortlist })
+            const changeSessionShortlist = vi.fn().mockReturnValue(of(night()))
+            Object.assign(api, { changeSessionShortlist })
             component.isEditingShortlist = true
             fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
             await fixture.whenStable()
@@ -1690,7 +1871,7 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
 
             await component.savePlannedGames()
             await fixture.whenStable()
-            expect(updateSessionShortlist).toHaveBeenCalledWith(59, { plannedGameIds: [] })
+            expect(changeSessionShortlist).toHaveBeenCalledWith(59, { addGameIds: [], removeGameIds: [42] })
             expect(chip()).toBeUndefined()
         })
 
@@ -2036,7 +2217,7 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
                     of({ gameId: 42, results: [{ accountId: 1, groupPersonId: null, isWinner: true, score: null }] }),
                 ),
                 updateSessionStatus: vi.fn(() => of({ sessionId: 59, status: 'completed', sessionDate: '2026-12-14T17:00:00.000Z' })),
-                updateSessionAttendance: vi.fn(() => of({ sessionId: 59, attendedIds: [] })),
+                changeSessionAttendance: vi.fn(() => played(status)),
                 savePlayResults: vi.fn(() => plays(9, true)),
             }
             Object.assign(night.api, saves)

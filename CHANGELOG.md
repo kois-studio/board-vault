@@ -95,6 +95,10 @@ details.
 - On a game night with accounts and people added by name, changing one invitation
   no longer removes every account, with their answers. The page now shows and
   counts everyone invited, and lets them answer.
+- Marking who came and changing the shortlist of a game night no longer erase what
+  someone else marked or proposed meanwhile.
+- When two people record who won the same game, the second is told and sees the
+  other results in the form, instead of replacing them without knowing.
 
 ## 0.1.0 — 2026-11-11
 

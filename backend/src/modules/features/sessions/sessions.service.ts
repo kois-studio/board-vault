@@ -31,8 +31,10 @@ import type {
     UpdateSessionShortlistBody,
     UpdateSessionPlayedGamesBody,
     MarkPlayedGameBody,
+    ChangeAttendanceBody,
     ChangeGamePlayerBody,
     ChangeSessionInviteBody,
+    ChangeShortlistBody,
     UpdateSessionAttendanceBody,
     UpdateSessionRsvpBody,
     UpdateSessionStatusBody,
@@ -576,6 +578,56 @@ export class SessionsService {
         }
         await this.databaseService.sessions.deleteMeetGameVotesOffShortlist(sessionId)
         return { sessionId, plannedGameIds }
+    }
+
+    /** Adds and takes off shortlisted games, then answers the night as stored; what others proposed meanwhile stays (#459). */
+    async changeSessionShortlist(actorAccountId: number, sessionId: number, body: ChangeShortlistBody): Promise<MeetWithAttendeesAndGames> {
+        const { addGameIds, removeGameIds } = body
+        const sessionRow = await this.requireSessionRole(
+            sessionId,
+            actorAccountId,
+            'organizer',
+            'Only the organizer or the group owner can change the shortlist',
+        )
+        const status = String(sessionRow[5] ?? 'completed') as SessionStatusUpdatedDto['status']
+
+        if (status !== 'scheduled' && status !== 'active') {
+            throw new BadRequestException(`Cannot edit the shortlist on a ${status} session`)
+        }
+        if (addGameIds.some(gameId => removeGameIds.includes(gameId))) {
+            throw new BadRequestException('A game cannot be added and taken off at once')
+        }
+        const groupId = Number(sessionRow[1])
+
+        if (
+            addGameIds.length > 0 &&
+            (await this.addsUnavailableGame(
+                sessionId,
+                addGameIds,
+                await this.gameIdsOnOffer(groupId, await this.getMeetPersonIds(sessionId)),
+            ))
+        ) {
+            throw new BadRequestException('Every planned game must be owned by at least one group member')
+        }
+
+        const outcome = await this.databaseService.sessions.changeMeetPlannedGames(
+            sessionId,
+            status,
+            { addGameIds, removeGameIds },
+            (addedGameIds, removedGameIds) => ({
+                groupId,
+                actorAccountId,
+                type: 'session_shortlist_changed',
+                meetId: sessionId,
+                data: { addedGameIds, removedGameIds },
+            }),
+        )
+
+        if (outcome === 'conflict') {
+            throw new ConflictException('The session changed while the shortlist was being updated. Reload and try again.')
+        }
+
+        return this.getSessionDetails(actorAccountId, sessionId)
     }
 
     /**
@@ -1127,6 +1179,46 @@ export class SessionsService {
         return { sessionId, attendedIds, attendedPersonIds: invitedPersonIds.size > 0 ? attendedPersonIds : undefined }
     }
 
+    /** Records whether one person came, then answers the night as stored; what others marked meanwhile stays (#459). */
+    async changeSessionAttendance(
+        actorAccountId: number,
+        sessionId: number,
+        body: ChangeAttendanceBody,
+    ): Promise<MeetWithAttendeesAndGames> {
+        const { accountId, groupPersonId, attended } = body
+
+        if ((accountId === undefined) === (groupPersonId === undefined)) {
+            throw new BadRequestException('Name exactly one of accountId or groupPersonId')
+        }
+        const sessionRow = await this.requireSessionRole(
+            sessionId,
+            actorAccountId,
+            'player',
+            'Only people coming to the game night can record who came',
+        )
+        const outcome = await this.databaseService.sessions.changeAttendance(
+            sessionId,
+            accountId === undefined ? { groupPersonId: groupPersonId as number } : { accountId },
+            attended,
+            (attendedAccountIds, attendedPersonIds) => ({
+                groupId: Number(sessionRow[1]),
+                actorAccountId,
+                type: 'session_attendance_changed',
+                meetId: sessionId,
+                data: { attendedAccountIds, attendedPersonIds },
+            }),
+        )
+
+        if (outcome === 'conflict') {
+            throw new BadRequestException('Attendance can only be recorded on a session going on or finished')
+        }
+        if (outcome === 'not-invited') {
+            throw new BadRequestException('Attendance can only be recorded for people invited to the session')
+        }
+
+        return this.getSessionDetails(actorAccountId, sessionId)
+    }
+
     /**
      * Replaces who won one played game, and their scores. Any member of the
      * group can record results, also after the session is completed.
@@ -1193,18 +1285,35 @@ export class SessionsService {
             })
         }
 
-        await this.databaseService.sessions.replaceGameResults(sessionId, gameId, results, {
-            groupId: Number(session.rows[0]?.[1]),
-            actorAccountId,
-            type: 'session_results_changed',
-            meetId: sessionId,
+        const saved = await this.databaseService.sessions.replaceGameResults(
+            sessionId,
             gameId,
-            data: {
-                winnerAccountIds: results.filter(row => row.isWinner && row.accountId !== null).map(row => row.accountId as number),
-                winnerPersonIds: results.filter(row => row.isWinner && row.groupPersonId !== null).map(row => row.groupPersonId as number),
-                scored: results.some(row => row.score !== null),
+            results,
+            {
+                groupId: Number(session.rows[0]?.[1]),
+                actorAccountId,
+                type: 'session_results_changed',
+                meetId: sessionId,
+                gameId,
+                data: {
+                    winnerAccountIds: results.filter(row => row.isWinner && row.accountId !== null).map(row => row.accountId as number),
+                    winnerPersonIds: results
+                        .filter(row => row.isWinner && row.groupPersonId !== null)
+                        .map(row => row.groupPersonId as number),
+                    scored: results.some(row => row.score !== null),
+                },
             },
-        })
+            body.previousResults?.map(entry => ({
+                accountId: entry.accountId ?? null,
+                groupPersonId: entry.groupPersonId ?? null,
+                isWinner: entry.isWinner,
+                score: entry.score ?? null,
+            })),
+        )
+
+        if (saved === false) {
+            throw new ConflictException('Someone else changed these results meanwhile. Check them before saving again.')
+        }
 
         return { sessionId, gameId, results }
     }
