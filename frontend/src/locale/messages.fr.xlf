@@ -8228,6 +8228,16 @@
         <target>A quitté le groupe</target>
       </segment>
     </unit>
+    <unit id="5005837362673620326">
+      <notes>
+        <note category="description">Under one game on a game night&apos;s shortlist that does not say how many can play</note>
+        <note category="meaning">shortlisted game</note>
+      </notes>
+      <segment state="translated">
+        <source>Shortlisted</source>
+        <target>Présélectionné</target>
+      </segment>
+    </unit>
     <unit id="502282038360646907">
       <notes>
         <note category="description">Error from Clerk, the sign-in provider, about its check that a sign-in is not automated</note>
@@ -11273,15 +11283,6 @@
       <segment state="translated">
         <source>It’s on your shelf now.</source>
         <target>Il est maintenant sur ton étagère.</target>
-      </segment>
-    </unit>
-    <unit id="6457958166742902367">
-      <notes>
-        <note category="description">Under a game on a game night&apos;s page: how long it lasts in minutes, then how many can play</note>
-      </notes>
-      <segment state="translated">
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ selection.game.gameAvgDuration }}"/> min · <ph id="1" equiv="INTERPOLATION_1" disp="{{ selection.game | players }}"/></source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ selection.game.gameAvgDuration }}"/> min · <ph id="1" equiv="INTERPOLATION_1" disp="{{ selection.game | players }}"/></target>
       </segment>
     </unit>
     <unit id="6458767092252578558">

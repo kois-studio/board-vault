@@ -24,10 +24,10 @@ describe('AdminGamesManageComponent', () => {
     }
     let getAdminGames: ReturnType<typeof vi.fn>
 
-    const render = () => {
+    const render = (game = hanabi) => {
         getAdminGames = vi
             .fn()
-            .mockReturnValue(of({ games: [hanabi], pagination: { currentPage: 1, totalPages: 1, totalItems: 1, itemsPerPage: 20 } }))
+            .mockReturnValue(of({ games: [game], pagination: { currentPage: 1, totalPages: 1, totalItems: 1, itemsPerPage: 20 } }))
         TestBed.configureTestingModule({
             imports: [AdminGamesManageComponent],
             providers: [
@@ -54,6 +54,16 @@ describe('AdminGamesManageComponent', () => {
         expect(row.textContent).toContain('No artwork')
         expect(row.textContent).toContain('No tags')
         expect(element.textContent).not.toContain('undefined')
+    })
+
+    it('leaves out the players, and the separator after them, when the game does not say them (#458)', async () => {
+        const fixture = render({ ...hanabi, minPlayers: 0, maxPlayers: 0 })
+        await fixture.whenStable()
+        fixture.detectChanges()
+        const row = (fixture.nativeElement as HTMLElement).querySelector('a[href="/admin/manage-games/3"]') as HTMLElement
+        const lines = [...row.querySelectorAll('span')].map((line) => line.textContent?.replace(/\s+/g, ' ').trim())
+
+        expect(lines).toEqual(expect.arrayContaining(['25 min · 0 tags', '25′ 0 tags']))
     })
 
     it('filters by a data problem and by length, and toggles a length off again', async () => {

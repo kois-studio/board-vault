@@ -8,7 +8,7 @@ import { ReviewRowComponent } from './review-row.component'
 describe('ReviewRowComponent with a long title (#380)', () => {
     const title = 'Clank! Una Aventura de Construcción de Mazos'
 
-    const render = async () => {
+    const render = async (players = { minPlayers: 2, maxPlayers: 4 }) => {
         await TestBed.configureTestingModule({
             imports: [ReviewRowComponent],
             providers: [provideRouter([]), { provide: DataService, useValue: { currentUser: signal({ id: 1 }), saveGameReview: vi.fn() } }],
@@ -20,8 +20,7 @@ describe('ReviewRowComponent with a long title (#380)', () => {
             titleTranslations: { en: title, es: title },
             imageUrl: '',
             gameAvgDuration: 60,
-            minPlayers: 2,
-            maxPlayers: 4,
+            ...players,
         } as unknown as GameCompleteType)
         fixture.componentRef.setInput('review', 0)
         fixture.detectChanges()
@@ -38,6 +37,14 @@ describe('ReviewRowComponent with a long title (#380)', () => {
         expect(element.querySelector('a')?.textContent).toContain(title)
         expect(element.querySelector('[role="group"]')?.getAttribute('aria-label')).toContain(title)
         expect(heading.classList).toContain('truncate')
+    })
+
+    it('shows the players icon only with a number of players next to it (#458)', async () => {
+        const facts = (element: HTMLElement) => [...element.querySelectorAll('h3 + div > span')].map((fact) => fact.textContent?.trim())
+        expect(facts(await render())).toEqual(['60 min', '2–4 players'])
+
+        TestBed.resetTestingModule()
+        expect(facts(await render({ minPlayers: 0, maxPlayers: 0 }))).toEqual(['60 min'])
     })
 
     // jsdom lays nothing out: e2e/reviews-long-title.spec.ts measures the row in a browser. These are the rules it needs.
