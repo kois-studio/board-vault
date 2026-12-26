@@ -44,8 +44,10 @@ import {
     UpdateSessionAttendeesBody,
     UpdateSessionShortlistBody,
     MarkPlayedGameBody,
+    ChangeAttendanceBody,
     ChangeGamePlayerBody,
     ChangeSessionInviteBody,
+    ChangeShortlistBody,
     UpdateSessionPlayedGamesBody,
     UpdateSessionRsvpBody,
     UpdateSessionAttendanceBody,
@@ -179,7 +181,11 @@ export class SessionsController {
     @UseGuards(RateLimitGuard)
     @Patch(':sessionId/shortlist')
     @RateLimit(RATE_LIMITS.editSession)
-    @ApiOperation({ summary: 'Replace the planned games of an editable session' })
+    @ApiOperation({
+        summary: 'Replace the planned games of an editable session',
+        description: 'Replaced by the route for changes: a list read earlier erases what others proposed since (#459).',
+        deprecated: true,
+    })
     @ApiResponse({ status: 200, type: SessionShortlistUpdatedDto })
     @ApiResponse({ status: 400, description: 'The planned games must be owned by at least one group member.' })
     @ApiResponse({ status: 403, description: 'Only the organizer or the group owner may replace the shortlist (ADR-0019).' })
@@ -189,6 +195,22 @@ export class SessionsController {
         @Body() body: UpdateSessionShortlistBody,
     ) {
         return this.sessionsService.updateSessionShortlist(request.user.userId, sessionId, body)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Patch(':sessionId/shortlist/games')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Add games to the shortlist of an editable session, or take them off it' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 400, description: 'Games added must be owned by at least one group member.' })
+    @ApiResponse({ status: 403, description: 'Only the organizer or the group owner may edit the shortlist (ADR-0019).' })
+    @ApiResponse({ status: 409, description: 'The night was started, finished or cancelled meanwhile.' })
+    changeSessionShortlist(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Body() body: ChangeShortlistBody,
+    ) {
+        return this.sessionsService.changeSessionShortlist(request.user.userId, sessionId, body)
     }
 
     @UseGuards(RateLimitGuard)
@@ -379,7 +401,11 @@ export class SessionsController {
     @UseGuards(RateLimitGuard)
     @Patch(':sessionId/attendance')
     @RateLimit(RATE_LIMITS.editSession)
-    @ApiOperation({ summary: 'Record which invited members actually attended a session' })
+    @ApiOperation({
+        summary: 'Record which invited members actually attended a session',
+        description: 'Replaced by the route for one person: a list read earlier erases what others marked since (#459).',
+        deprecated: true,
+    })
     @ApiResponse({ status: 200, type: SessionAttendanceUpdatedDto })
     @ApiResponse({ status: 403, description: 'Only people coming to the game night may record attendance (ADR-0019).' })
     updateSessionAttendance(
@@ -388,6 +414,21 @@ export class SessionsController {
         @Body() body: UpdateSessionAttendanceBody,
     ) {
         return this.sessionsService.updateSessionAttendance(request.user.userId, sessionId, body)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Patch(':sessionId/attendance/person')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Record whether one invited person came' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 400, description: 'The person is not invited, or the night has not started.' })
+    @ApiResponse({ status: 403, description: 'Only people coming to the game night may record attendance (ADR-0019).' })
+    changeSessionAttendance(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Body() body: ChangeAttendanceBody,
+    ) {
+        return this.sessionsService.changeSessionAttendance(request.user.userId, sessionId, body)
     }
 
     @UseGuards(RateLimitGuard)
@@ -410,6 +451,7 @@ export class SessionsController {
     @ApiOperation({ summary: 'Replace who won a played game, with optional scores' })
     @ApiResponse({ status: 200, type: GameResultsUpdatedDto })
     @ApiResponse({ status: 400, description: 'The game was not played, or a result names someone who did not play it.' })
+    @ApiResponse({ status: 409, description: 'Its results are no longer the ones in previousResults, or its plays are kept one by one.' })
     @ApiResponse({ status: 404, description: 'Session not found or not visible to the current member.' })
     updateGameResults(
         @Req() request: { user: { userId: number } },

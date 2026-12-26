@@ -5645,6 +5645,8 @@
     },
     "/sessions/{sessionId}/shortlist": {
       "patch": {
+        "deprecated": true,
+        "description": "Replaced by the route for changes: a list read earlier erases what others proposed since (#459).",
         "operationId": "SessionsController_updateSessionShortlist",
         "parameters": [
           {
@@ -5690,6 +5692,61 @@
           }
         ],
         "summary": "Replace the planned games of an editable session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{sessionId}/shortlist/games": {
+      "patch": {
+        "operationId": "SessionsController_changeSessionShortlist",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeShortlistBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The night as it is stored now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetWithAttendeesAndGames"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Games added must be owned by at least one group member."
+          },
+          "403": {
+            "description": "Only the organizer or the group owner may edit the shortlist (ADR-0019)."
+          },
+          "409": {
+            "description": "The night was started, finished or cancelled meanwhile."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add games to the shortlist of an editable session, or take them off it",
         "tags": [
           "sessions"
         ]
@@ -6319,6 +6376,8 @@
     },
     "/sessions/{sessionId}/attendance": {
       "patch": {
+        "deprecated": true,
+        "description": "Replaced by the route for one person: a list read earlier erases what others marked since (#459).",
         "operationId": "SessionsController_updateSessionAttendance",
         "parameters": [
           {
@@ -6361,6 +6420,58 @@
           }
         ],
         "summary": "Record which invited members actually attended a session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{sessionId}/attendance/person": {
+      "patch": {
+        "operationId": "SessionsController_changeSessionAttendance",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAttendanceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The night as it is stored now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetWithAttendeesAndGames"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The person is not invited, or the night has not started."
+          },
+          "403": {
+            "description": "Only people coming to the game night may record attendance (ADR-0019)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record whether one invited person came",
         "tags": [
           "sessions"
         ]
@@ -6462,6 +6573,9 @@
           },
           "404": {
             "description": "Session not found or not visible to the current member."
+          },
+          "409": {
+            "description": "Its results are no longer the ones in previousResults, or its plays are kept one by one."
           }
         },
         "security": [
@@ -12595,6 +12709,13 @@
               "$ref": "#/components/schemas/GameResultBody"
             }
           },
+          "previousResults": {
+            "description": "The results the form was opened with. When others are stored by now, nothing is saved and the answer is 409.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameResultBody"
+            }
+          },
           "outcome": {
             "type": "string",
             "enum": [
@@ -12898,6 +13019,35 @@
         "required": [
           "sessionId",
           "plannedGameIds"
+        ]
+      },
+      "ChangeShortlistBody": {
+        "type": "object",
+        "properties": {
+          "addGameIds": {
+            "example": [
+              42
+            ],
+            "description": "Games to add; those already on the night stay as they are.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removeGameIds": {
+            "example": [
+              84
+            ],
+            "description": "Shortlisted games to take off, with their votes.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "addGameIds",
+          "removeGameIds"
         ]
       },
       "SessionGameProposedDto": {
@@ -13223,6 +13373,29 @@
           "attendedIds"
         ]
       },
+      "ChangeAttendanceBody": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "number",
+            "example": 1,
+            "description": "An invited account. Send exactly one of accountId or groupPersonId."
+          },
+          "groupPersonId": {
+            "type": "number",
+            "example": 10,
+            "description": "An invited group person."
+          },
+          "attended": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether they came. Whoever played a game stays as there."
+          }
+        },
+        "required": [
+          "attended"
+        ]
+      },
       "UpdateSessionStatusBody": {
         "type": "object",
         "properties": {
@@ -13280,6 +13453,13 @@
         "properties": {
           "results": {
             "description": "The full result set for one played game. It replaces the previous one; an empty list clears it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameResultBody"
+            }
+          },
+          "previousResults": {
+            "description": "The results the form was opened with. When others are stored by now, nothing is saved and the answer is 409.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GameResultBody"

@@ -332,7 +332,7 @@
                                                                     </ol>
                                                                 }
                                                             @if (!perPlay && editingResultsGameId === game.id) {
-                                                                <fieldset class="mt-4 min-w-0 rounded-lg border border-bv-primary/30 p-3">
+                                                                <fieldset class="mt-4 min-w-0 rounded-lg border border-bv-primary/30 p-3" [disabled]="isSavingResults">
                                                                     <legend class="px-1 text-sm font-semibold" i18n="Heading of the form for who won a game">Results</legend>
                                                                     <p class="mb-3 text-xs text-bv-text-muted" i18n="Hint in the form for who won a game">Mark the winners. Several people can share a win. Scores are optional.</p>
                                                                     <ul class="space-y-2">
@@ -393,7 +393,7 @@
                                                                 }
 
                                                                 @if (canRecordResults && players.length > 0 && !perPlay && !recordingError) {
-                                                                    <button type="button" class="mt-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-bv-primary hover:underline" (click)="startEditingResults(game.id)">
+                                                                    <button type="button" class="mt-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-bv-primary hover:underline" [disabled]="isSavingResults" (click)="startEditingResults(game.id)">
                                                                         <app-icon name="award-fill" [size]="16" aria-hidden="true" />
                                                                         @if (winners.length > 0 || scores.length > 0) {
                                                                             <ng-container i18n="Button that opens the form to change who won a game">Edit results</ng-container>

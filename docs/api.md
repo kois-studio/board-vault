@@ -275,6 +275,13 @@ are and answers the night as stored. Whoever played a game, and the last person,
 stay invited (400). The deprecated `PATCH /sessions/:sessionId/attendees`, which
 replaces whole lists, stays for pages opened before that change; a list left out
 stays as it is, so a night with both accounts and group people keeps both.
+Who came and the shortlist follow the same rule (#459):
+`PATCH /sessions/:sessionId/attendance/person` records whether one person came, and
+`PATCH /sessions/:sessionId/shortlist/games` adds and takes off games. The
+deprecated `PATCH …/attendance` and `PATCH …/shortlist` replace whole lists.
+`PUT /sessions/:sessionId/games/:gameId/results` replaces the results of a game;
+send in `previousResults` the ones the form was opened with, and it answers 409,
+saving nothing, when others are stored by now.
 On a night going on, games are recorded one by one (#459), so people recording
 at the same time keep each other's games, players and results:
 `PUT /sessions/:sessionId/played-games/:gameId` marks a game with its players

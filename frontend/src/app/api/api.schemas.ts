@@ -46,14 +46,12 @@ import type {
     RecommendationSignalsType,
     RecommendationsType,
     ScheduledSessionCreatedType,
-    SessionAttendanceUpdatedType,
     SessionCreatedType,
     SessionGameBringersUpdatedType,
     SessionGameProposedType,
     SessionGameVotesUpdatedType,
     SessionNotOwnedGamesUpdatedType,
     SessionRsvpUpdatedType,
-    SessionShortlistUpdatedType,
     SessionStatusUpdatedType,
     TagCategoryType,
     TagType,
@@ -794,12 +792,6 @@ export const sessionRsvpUpdatedSchema: z.ZodMiniType<SessionRsvpUpdatedType> = z
     rsvpStatus: z.enum(['pending', 'accepted', 'declined']),
 })
 
-export const sessionAttendanceUpdatedSchema: z.ZodMiniType<SessionAttendanceUpdatedType> = z.object({
-    sessionId: z.number(),
-    attendedIds: z.array(z.number()),
-    attendedPersonIds: z.optional(z.array(z.number())),
-})
-
 export const userNotificationsSchema: z.ZodMiniType<Array<NotificationType>> = z.array(
     z.object({
         id: z.number(),
@@ -835,11 +827,6 @@ export const sessionStatusUpdatedSchema: z.ZodMiniType<SessionStatusUpdatedType>
     sessionId: z.number(),
     status: z.enum(['scheduled', 'active', 'completed', 'cancelled']),
     sessionDate: z.string(),
-})
-
-export const sessionShortlistUpdatedSchema: z.ZodMiniType<SessionShortlistUpdatedType> = z.object({
-    sessionId: z.number(),
-    plannedGameIds: z.array(z.number()),
 })
 
 export const sessionGameProposedSchema: z.ZodMiniType<SessionGameProposedType> = z.object({

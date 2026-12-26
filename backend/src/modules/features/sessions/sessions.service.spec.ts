@@ -1059,6 +1059,7 @@ describe('SessionsService', () => {
                     type: 'session_results_changed',
                     data: { winnerAccountIds: [], winnerPersonIds: [], scored: false },
                 }),
+                undefined,
             )
         })
 
@@ -1079,6 +1080,7 @@ describe('SessionsService', () => {
                     gameId: 42,
                     data: { winnerAccountIds: [2], winnerPersonIds: [], scored: false },
                 },
+                undefined,
             )
         })
 

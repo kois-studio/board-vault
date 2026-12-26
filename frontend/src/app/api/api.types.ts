@@ -483,6 +483,8 @@ export type MeetGameResultsType = {
 
 export type UpdateGameResultsRequest = {
     results: Array<{ accountId?: number; groupPersonId?: number; isWinner: boolean; score?: number | null }>
+    /** What the form was opened with: refused with 409 when others are stored by now (#459). */
+    previousResults?: UpdateGameResultsRequest['results']
 }
 
 export type GameResultsUpdatedType = {
@@ -543,9 +545,8 @@ export type SessionStatusUpdatedType = {
     sessionDate: string
 }
 
-export type UpdateSessionShortlistRequest = {
-    plannedGameIds: Array<number>
-}
+/** Changes to a night's shortlist: only what the organizer added or took off. */
+export type ChangeShortlistRequest = { addGameIds: Array<number>; removeGameIds: Array<number> }
 
 export type MeetGameVotesType = { gameId: number; accountIds: Array<number> }
 
@@ -566,11 +567,6 @@ export type SessionGameProposedType = { sessionId: number; plannedGameIds: Array
 
 export type SessionGameVotesUpdatedType = { sessionId: number; gameVotes: Array<MeetGameVotesType> }
 
-export type SessionShortlistUpdatedType = {
-    sessionId: number
-    plannedGameIds: Array<number>
-}
-
 /** Who played a game being marked as played: at least one, by account or by group person. */
 export type MarkPlayedGameRequest = { participantIds?: Array<number>; participantPersonIds?: Array<number> }
 
@@ -586,16 +582,8 @@ export type SessionRsvpUpdatedType = {
     rsvpStatus: 'pending' | 'accepted' | 'declined'
 }
 
-export type UpdateSessionAttendanceRequest = {
-    attendedIds?: Array<number>
-    attendedPersonIds?: Array<number>
-}
-
-export type SessionAttendanceUpdatedType = {
-    sessionId: number
-    attendedIds: Array<number>
-    attendedPersonIds?: Array<number>
-}
+/** Whether one invited person came: exactly one of `accountId` and `groupPersonId`. */
+export type ChangeAttendanceRequest = { accountId?: number; groupPersonId?: number; attended: boolean }
 
 export type UserStatsType = {
     totalGamesValue: number

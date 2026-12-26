@@ -56,7 +56,6 @@ import {
     recommendationSignalsSchema,
     recommendationsSchema,
     scheduledSessionCreatedSchema,
-    sessionAttendanceUpdatedSchema,
     sessionCreatedSchema,
     sessionGameBringersUpdatedSchema,
     sessionGameProposedSchema,
@@ -64,7 +63,6 @@ import {
     sessionNotOwnedGamesUpdatedSchema,
     sessionRecordingSchema,
     sessionRsvpUpdatedSchema,
-    sessionShortlistUpdatedSchema,
     sessionStatusUpdatedSchema,
     successSchema,
     tagCategorySchema,
@@ -96,8 +94,10 @@ import type {
     BrowseFilters,
     BrowseGamesResultType,
     CatalogueTagType,
+    ChangeAttendanceRequest,
     ChangeGamePlayerRequest,
     ChangeSessionInviteRequest,
+    ChangeShortlistRequest,
     ClerkSyncResultType,
     CollectionActivityWithGameDataType,
     CreateGameProposalType,
@@ -139,7 +139,6 @@ import type {
     RecommendationsType,
     ScheduledSessionCreatedType,
     ScheduleSessionRequest,
-    SessionAttendanceUpdatedType,
     SessionCreatedType,
     SessionGameBringersUpdatedType,
     SessionGameProposedType,
@@ -147,16 +146,13 @@ import type {
     SessionNotOwnedGamesUpdatedType,
     SessionRecording,
     SessionRsvpUpdatedType,
-    SessionShortlistUpdatedType,
     SessionStatusUpdatedType,
     TagCategoryType,
     TagType,
     UpdateAdminGameType,
     UpdateGameOwnedType,
     UpdateGameResultsRequest,
-    UpdateSessionAttendanceRequest,
     UpdateSessionRsvpRequest,
-    UpdateSessionShortlistRequest,
     UpdateSessionStatusRequest,
     UsageReportType,
     UserProposalStatsType,
@@ -386,10 +382,11 @@ export class Api {
             .pipe(map((response) => meetDetailsSchema.parse(response)))
     }
 
-    updateSessionShortlist(sessionId: number, body: UpdateSessionShortlistRequest) {
+    /** Adds games to a night's shortlist and takes others off (organizer, #459). Answers the night as it is stored. */
+    changeSessionShortlist(sessionId: number, body: ChangeShortlistRequest) {
         return this.http
-            .patch<SessionShortlistUpdatedType>(`${this.url}/sessions/${sessionId}/shortlist`, body)
-            .pipe(map((response) => sessionShortlistUpdatedSchema.parse(response)))
+            .patch<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/shortlist/games`, body)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
     }
 
     /** Adds a game to a night's shortlist, with the caller's vote (anyone coming, ADR-0019). */
@@ -457,10 +454,11 @@ export class Api {
             .pipe(map((response) => sessionRsvpUpdatedSchema.parse(response)))
     }
 
-    updateSessionAttendance(sessionId: number, body: UpdateSessionAttendanceRequest) {
+    /** Records whether one invited person came (#459). Answers the night as it is stored. */
+    changeSessionAttendance(sessionId: number, body: ChangeAttendanceRequest) {
         return this.http
-            .patch<SessionAttendanceUpdatedType>(`${this.url}/sessions/${sessionId}/attendance`, body)
-            .pipe(map((response) => sessionAttendanceUpdatedSchema.parse(response)))
+            .patch<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/attendance/person`, body)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
     }
 
     // --------------------------------------------------------------------------
