@@ -8364,6 +8364,16 @@
         <source>Left the group</source>
       </segment>
     </unit>
+    <unit id="5005837362673620326">
+      <notes>
+        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
+        <note category="description">Under one game on a game night&apos;s shortlist that does not say how many can play</note>
+        <note category="meaning">shortlisted game</note>
+      </notes>
+      <segment>
+        <source>Shortlisted</source>
+      </segment>
+    </unit>
     <unit id="502282038360646907">
       <notes>
         <note category="location">src/app/core/i18n/clerk-localization.ts</note>
@@ -11450,16 +11460,6 @@
         <source>It’s on your shelf now.</source>
       </segment>
     </unit>
-    <unit id="6457958166742902367">
-      <notes>
-        <note category="location">src/app/components/log-session-wizard/log-session-wizard.component.html</note>
-        <note category="location">src/app/pages/meet-view/meet-view.component.html</note>
-        <note category="description">Under a game on a game night&apos;s page: how long it lasts in minutes, then how many can play</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ selection.game.gameAvgDuration }}"/> min · <ph id="1" equiv="INTERPOLATION_1" disp="{{ selection.game | players }}"/></source>
-      </segment>
-    </unit>
     <unit id="6458767092252578558">
       <notes>
         <note category="location">src/app/pages/settings/appearance/settings-appearance.component.ts</note>
@@ -14005,9 +14005,9 @@
       <notes>
         <note category="location">src/app/components/card-game/card-game.component.html</note>
         <note category="location">src/app/components/recommendation-card/recommendation-card.component.html</note>
+        <note category="location">src/app/components/ui/game-facts/game-facts.component.ts</note>
         <note category="location">src/app/pages/collection-page/reviews-page/review-row/review-row.component.html</note>
         <note category="location">src/app/pages/games/game-view/game-view.component.html</note>
-        <note category="location">src/app/pages/group-view/group-view.component.html</note>
         <note category="location">src/app/pages/landing/landing.component.html</note>
         <note category="description">How long a game lasts, in minutes</note>
       </notes>

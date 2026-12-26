@@ -15,10 +15,12 @@
                             <ng-container i18n="How long a game lasts, in minutes">{{ game().gameAvgDuration }} min</ng-container>
                         </span>
                     }
-                    <span class="flex items-center gap-1">
-                        <app-icon name="users" [size]="14" />
-                        {{ game() | players }}
-                    </span>
+                    @if (game() | players; as players) {
+                        <span class="flex items-center gap-1">
+                            <app-icon name="users" [size]="14" />
+                            {{ players }}
+                        </span>
+                    }
                 </div>
             </div>
         </a>

@@ -29,6 +29,7 @@ import { ASYNC } from '../../components/ui/async/async.component'
 import { ButtonComponent } from '../../components/ui/button/button.component'
 import { ContainerWrapperComponent } from '../../components/ui/container-wrapper/container-wrapper.component'
 import { DialogDirective } from '../../components/ui/dialog/dialog.directive'
+import { GameFactsComponent } from '../../components/ui/game-facts/game-facts.component'
 import { IconComponent } from '../../components/ui/icon/icon.component'
 import { ImageBackgroundComponent } from '../../components/ui/image-background/image-background.component'
 import { InPageLinkDirective } from '../../components/ui/in-page-link/in-page-link.directive'
@@ -36,7 +37,6 @@ import { PageHeaderComponent } from '../../components/ui/page-header/page-header
 import { ReviewDisplayComponent } from '../../components/ui/review-display/review-display.component'
 import { isFirstLoad, loadingState, type ResourceState, readyState } from '../../core/async/resource-state'
 import { formatList, formatNumber, intlLocale } from '../../core/i18n/format'
-import { PlayersPipe } from '../../core/pipes/count.pipe'
 import { CustomDatePipe } from '../../core/pipes/customDate.pipe'
 import { GameTitlePipe } from '../../core/pipes/game-title.pipe'
 import { DataService } from '../../core/services/data.service'
@@ -79,7 +79,7 @@ export function shouldShowFirstGroupSetup(input: {
     imports: [
         GameTitlePipe,
         GroupActivityFeedComponent,
-        PlayersPipe,
+        GameFactsComponent,
         RouterLink,
         ContainerWrapperComponent,
         CommonModule,

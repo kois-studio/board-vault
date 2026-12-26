@@ -29,6 +29,7 @@ import { ASYNC } from '../../components/ui/async/async.component'
 import { ButtonComponent } from '../../components/ui/button/button.component'
 import { ContainerWrapperComponent } from '../../components/ui/container-wrapper/container-wrapper.component'
 import { DialogDirective } from '../../components/ui/dialog/dialog.directive'
+import { GameFactsComponent } from '../../components/ui/game-facts/game-facts.component'
 import { IconComponent } from '../../components/ui/icon/icon.component'
 import { ImageBackgroundComponent } from '../../components/ui/image-background/image-background.component'
 import { InPageLinkDirective } from '../../components/ui/in-page-link/in-page-link.directive'
@@ -81,6 +82,7 @@ type RecordingRead = { read: number; recording: SessionRecording | null }
         InPageLinkDirective,
         CoverAltPipe,
         PlayersPipe,
+        GameFactsComponent,
         ButtonComponent,
         SessionSummaryComponent,
         RouterLink,
