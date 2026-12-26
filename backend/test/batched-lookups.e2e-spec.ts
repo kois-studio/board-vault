@@ -64,11 +64,11 @@ describe('batched lookups (e2e)', () => {
 
             INSERT INTO UserGroup (id, name, createdBy) VALUES (10, 'Fridays', 1), (11, 'Saturdays', 1),
                 ${rows(senders, id => `(${id + 10}, 'Group ${id}', ${id})`)};
-            INSERT INTO GroupMembership (accountId, groupId) VALUES (1, 10), (1, 11), (2, 10), (3, 11), ${rows(senders, id => `(${id}, ${id + 10})`)};
+            INSERT INTO GroupMembership (accountId, groupId) VALUES (1, 10), (1, 11), (2, 10), (3, 11), (4, 11), ${rows(senders, id => `(${id}, ${id + 10})`)};
             INSERT INTO GroupPerson (id, groupId, kind, displayName, createdByAccountId) VALUES
                 (100, 10, 'placeholder', 'Ana', 1), ${rows(many, id => `(${id + 100}, 11, 'placeholder', 'Guest ${id}', 1)`)};
             -- Bea and Cai are linked people whose shelves count as what they own. 121 is archived, and so is Dee (122),
-            -- a linked person whose shelf would count too if archived people were shown (#290).
+            -- a member whose shelf would count too if archived people were shown (#290).
             INSERT INTO GroupPerson (id, groupId, accountId, kind, status, displayName, createdByAccountId) VALUES
                 (130, 10, 2, 'linked', 'active', 'Bea', 2), (120, 11, 3, 'linked', 'active', 'Cai', 3),
                 (121, 11, NULL, 'placeholder', 'archived', 'Gone', 1), (122, 11, 4, 'linked', 'archived', 'Dee', 4);

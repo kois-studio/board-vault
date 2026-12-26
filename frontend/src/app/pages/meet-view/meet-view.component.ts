@@ -537,12 +537,12 @@ export class MeetViewComponent {
     /** The answer being saved, if any: its button shows it, and every question's buttons wait. */
     public readonly ownerAnswer = signal<{ gameId: number; answer: 'mine' | 'not-ours' } | null>(null)
 
-    /** Someone in the group has the game: a member's shelf, or ownership recorded for an active group person. */
+    /** Someone in the group has the game: a member's shelf, or ownership recorded for a group person who has not left. */
     groupOwnsGame(gameId: number): boolean {
         if (this.groupData?.members.some((member) => member.games.some((game) => game.id === gameId))) return true
         return this.groupPeople.some(
             (entry) =>
-                entry.person.status === 'active' &&
+                (entry.person.standing ?? 'member') === 'member' &&
                 entry.ownership.some((ownership) => ownership.gameId === gameId && ownership.status === 'asserted'),
         )
     }
@@ -1576,13 +1576,23 @@ export class MeetViewComponent {
         return this.userData !== null && this.votesFor(gameId).includes(this.userData.id)
     }
 
+    /** An account's name: a member's, or the one the group keeps of someone who left and is still on the night. */
+    #accountName(accountId: number): string {
+        const member = this.groupData?.members.find((entry) => entry.id === accountId)
+        return (
+            member?.displayName ||
+            member?.username ||
+            this.groupPeople.find((entry) => entry.person.accountId === accountId)?.person.displayName ||
+            $localize`:Name shown for a person whose name is not known:Someone`
+        )
+    }
+
     /** "Ana, Bo" for the people who voted, by their names in the group. */
     voterNames(gameId: number): string {
-        const members = new Map((this.groupData?.members ?? []).map((member) => [member.id, member.displayName || member.username]))
         const names = this.votesFor(gameId).map((accountId) =>
             accountId === this.userData?.id
                 ? $localize`:You, in the list of who wants to play a game on a game night, such as Wanted by Ana and you:you`
-                : (members.get(accountId) ?? $localize`:Name shown for a person whose name is not known:Someone`),
+                : this.#accountName(accountId),
         )
         return formatList(names)
     }
@@ -1616,9 +1626,8 @@ export class MeetViewComponent {
                 ? { title: bringer.copyTitle, language: bringer.copyTitleLanguage }
                 : null
         if (bringer.accountId !== null) {
-            const member = this.groupData?.members.find((entry) => entry.id === bringer.accountId)
             return {
-                name: member?.displayName || member?.username || $localize`:Name shown for a person whose name is not known:Someone`,
+                name: this.#accountName(bringer.accountId),
                 isMe: bringer.accountId === this.userData?.id,
                 copy,
             }
