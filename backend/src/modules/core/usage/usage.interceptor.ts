@@ -43,6 +43,9 @@ const ACTIONS: Record<string, UsageEventName | ((request: UsageRequest, response
     'PUT /sessions/:sessionId/votes/:gameId': 'game_voted',
     'PATCH /sessions/:sessionId/rsvp': 'night_answered',
     'PATCH /sessions/:sessionId/played-games': 'played_games_recorded',
+    'PUT /sessions/:sessionId/played-games/:gameId': 'played_games_recorded',
+    'DELETE /sessions/:sessionId/played-games/:gameId': 'played_games_recorded',
+    'PATCH /sessions/:sessionId/played-games/:gameId/players': 'played_games_recorded',
     'PUT /sessions/:sessionId/games/:gameId/results': 'results_recorded',
     'PUT /groups/:groupId/people/:personId/ownership': 'group_person_game_set',
 }

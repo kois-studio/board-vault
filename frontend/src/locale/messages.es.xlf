@@ -13919,6 +13919,15 @@
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Tu cuenta</pc> se queda hasta que la eliminas en <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a class=&quot;font-medium text-bv-primary underline&quot; routerLink=&quot;/settings/account&quot;&gt;" dispEnd="&lt;/a&gt;">Ajustes → Cuenta</pc>. Eliminarla cierra tu acceso al instante, borra de la base de datos tu correo, nombre de usuario, nombre, avatar, estantería, lista de deseos y puntuaciones, y elimina tu cuenta de acceso en Clerk. Las copias de corta duración caducan como se explica más abajo. Las noches de juegos en las que participaste se quedan en el historial de tus grupos, y apareces como «Cuenta eliminada». </target>
       </segment>
     </unit>
+    <unit id="7799086493325585511">
+      <notes>
+        <note category="description">Error on a game night&apos;s page when it is not known whether marking a game or a player was saved</note>
+      </notes>
+      <segment state="translated">
+        <source>We couldn’t confirm whether the change was saved. Reload the page to check.</source>
+        <target>No hemos podido confirmar si el cambio se ha guardado. Recarga la página para comprobarlo.</target>
+      </segment>
+    </unit>
     <unit id="7799987464743006164">
       <notes>
         <note category="description">Under a group&apos;s name on your own page: games you played in that group</note>
@@ -15247,6 +15256,15 @@
       <segment state="translated">
         <source>It may have been deleted, or it belongs to a group you are not in.</source>
         <target>Puede que se haya eliminado o que sea de un grupo al que no perteneces.</target>
+      </segment>
+    </unit>
+    <unit id="8432376242271752441">
+      <notes>
+        <note category="description">Error on a game night&apos;s page when marking a game or a player could not be saved because someone else changed the night</note>
+      </notes>
+      <segment state="translated">
+        <source>The game night changed meanwhile. You now see what is saved.</source>
+        <target>La noche de juegos ha cambiado mientras tanto. Ahora ves lo que está guardado.</target>
       </segment>
     </unit>
     <unit id="8434869956563357505">

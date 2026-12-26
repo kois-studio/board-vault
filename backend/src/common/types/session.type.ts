@@ -369,6 +369,48 @@ export class UpdateSessionPlayedGamesBody {
     games?: Array<PlaySessionGameBody>
 }
 
+export class MarkPlayedGameBody {
+    @ApiProperty({
+        example: [1, 2],
+        required: false,
+        description: 'The accounts who played it. Send at least one player, in participantIds, participantPersonIds, or both.',
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayUnique()
+    @ArrayMaxSize(50)
+    @IsInt({ each: true })
+    @Min(1, { each: true })
+    participantIds?: Array<number>
+
+    @ApiProperty({ example: [10, 11], required: false, description: 'The group people who played it.' })
+    @IsOptional()
+    @IsArray()
+    @ArrayUnique()
+    @ArrayMaxSize(50)
+    @IsInt({ each: true })
+    @Min(1, { each: true })
+    participantPersonIds?: Array<number>
+}
+
+export class ChangeGamePlayerBody {
+    @ApiProperty({ example: 1, required: false, description: 'An invited account. Send exactly one of accountId or groupPersonId.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    accountId?: number
+
+    @ApiProperty({ example: 10, required: false, description: 'An invited group person.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    groupPersonId?: number
+
+    @ApiProperty({ example: true, description: 'True when they played the game, false to take them out of it.' })
+    @IsBoolean()
+    played: boolean
+}
+
 export class SessionPlayedGamesUpdatedDto {
     @ApiProperty({ example: 12 })
     sessionId: number

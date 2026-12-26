@@ -30,6 +30,8 @@ import type {
     UpdateSessionAttendeesBody,
     UpdateSessionShortlistBody,
     UpdateSessionPlayedGamesBody,
+    MarkPlayedGameBody,
+    ChangeGamePlayerBody,
     UpdateSessionAttendanceBody,
     UpdateSessionRsvpBody,
     UpdateSessionStatusBody,
@@ -37,6 +39,7 @@ import type {
     GameResultsUpdatedDto,
 } from '../../../common/types/session.type.js'
 import type { IdempotencyRecord } from '../../common/database/queries/idempotency.queries.js'
+import type { PlayedGameChange } from '../../common/database/queries/sessions.queries.js'
 
 const STATUS_ACTIVITY: Record<'active' | 'completed' | 'cancelled', GroupActivityType> = {
     active: 'session_started',
@@ -820,6 +823,122 @@ export class SessionsService {
                   }
                 : {}),
         }
+    }
+
+    /** Marks one game as played (#459). One somebody else marked meanwhile keeps the players and results they saved. */
+    async markPlayedGame(
+        actorAccountId: number,
+        sessionId: number,
+        gameId: number,
+        body: MarkPlayedGameBody,
+    ): Promise<MeetWithAttendeesAndGames> {
+        const accountIds = body.participantIds ?? []
+        const personIds = body.participantPersonIds ?? []
+
+        return this.changePlayedGame(actorAccountId, sessionId, gameId, { type: 'mark', accountIds, personIds }, async groupId => {
+            const invitedPersonIds = await this.getMeetPersonIds(sessionId)
+
+            if (await this.addsUnavailableGame(sessionId, [gameId], await this.gameIdsOnOffer(groupId, invitedPersonIds))) {
+                throw new BadRequestException('Every played game must be owned by at least one group member')
+            }
+            if (accountIds.length === 0 && personIds.length === 0) {
+                throw new BadRequestException('Every played game must have at least one participant')
+            }
+            await this.requireInvited(sessionId, accountIds, personIds)
+        })
+    }
+
+    /** Takes one game out of the played ones, with its players and results; the others stay as they are (#459). */
+    unmarkPlayedGame(actorAccountId: number, sessionId: number, gameId: number): Promise<MeetWithAttendeesAndGames> {
+        return this.changePlayedGame(actorAccountId, sessionId, gameId, { type: 'unmark' })
+    }
+
+    /** Adds one player to a played game or takes them out, leaving its other players as they are (#459). */
+    async changeGamePlayer(
+        actorAccountId: number,
+        sessionId: number,
+        gameId: number,
+        body: ChangeGamePlayerBody,
+    ): Promise<MeetWithAttendeesAndGames> {
+        const { accountId, groupPersonId, played } = body
+
+        if ((accountId === undefined) === (groupPersonId === undefined)) {
+            throw new BadRequestException('Name exactly one of accountId or groupPersonId')
+        }
+        const player = { accountId: accountId ?? null, groupPersonId: groupPersonId ?? null }
+
+        return this.changePlayedGame(actorAccountId, sessionId, gameId, { type: 'player', ...player, played }, async () => {
+            // Whoever is no longer invited can still be taken out.
+            if (played) {
+                await this.requireInvited(
+                    sessionId,
+                    accountId === undefined ? [] : [accountId],
+                    groupPersonId === undefined ? [] : [groupPersonId],
+                )
+            }
+        })
+    }
+
+    private async requireInvited(sessionId: number, accountIds: Array<number>, personIds: Array<number>): Promise<void> {
+        const invitedIds = new Set(await this.databaseService.sessions.getMeetAttendeeIds(sessionId))
+        const invitedPersonIds = new Set(await this.getMeetPersonIds(sessionId))
+
+        if (accountIds.some(id => !invitedIds.has(id)) || personIds.some(id => !invitedPersonIds.has(id))) {
+            throw new BadRequestException('Game participants must be invited session attendees')
+        }
+    }
+
+    /** One change to one played game, then the night as it is stored, with what others changed meanwhile. */
+    private async changePlayedGame(
+        actorAccountId: number,
+        sessionId: number,
+        gameId: number,
+        change: PlayedGameChange,
+        validate: (groupId: number) => Promise<void> = async () => undefined,
+    ): Promise<MeetWithAttendeesAndGames> {
+        const sessionRow = await this.requireSessionRole(
+            sessionId,
+            actorAccountId,
+            'player',
+            'Only people coming to the game night can record what was played',
+        )
+        const status = String(sessionRow[5] ?? 'completed') as SessionStatusUpdatedDto['status']
+
+        if (status !== 'scheduled' && status !== 'active') {
+            throw new BadRequestException(`Cannot edit played games on a ${status} session`)
+        }
+        const groupId = Number(sessionRow[1])
+
+        await validate(groupId)
+        const outcome = await this.databaseService.sessions.changePlayedGame(sessionId, gameId, status, change, {
+            groupId,
+            actorAccountId,
+            type: 'session_played_changed',
+            meetId: sessionId,
+            data: {
+                addedGameIds: change.type === 'mark' ? [gameId] : [],
+                removedGameIds: change.type === 'unmark' ? [gameId] : [],
+                changedGameIds: change.type === 'player' ? [gameId] : [],
+            },
+        })
+
+        if (outcome === 'conflict') {
+            throw new ConflictException(
+                'The session changed meanwhile, or keeps each play separate. Reload, or use Edit games and players.',
+            )
+        }
+        if (outcome === 'not-played') {
+            throw new ConflictException('This game is no longer marked as played. Reload and try again.')
+        }
+        if (outcome === 'last-player') {
+            throw new BadRequestException('Every played game must have at least one participant')
+        }
+        // Also when nothing changed: a retry then completes a change whose attendance was not written.
+        if (status === 'active') {
+            await this.databaseService.sessions.markPlayersAttended(sessionId)
+        }
+
+        return this.getSessionDetails(actorAccountId, sessionId)
     }
 
     async updateSessionRsvp(actorAccountId: number, sessionId: number, body: UpdateSessionRsvpBody): Promise<SessionRsvpUpdatedDto> {

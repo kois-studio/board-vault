@@ -140,6 +140,12 @@ function deleteOrphanedResults(meetId: number): InStatement {
 
 export type GameResultRow = { accountId: number | null; groupPersonId: number | null; isWinner: boolean; score: number | null }
 
+/** One change to one played game of a night (#459): the rest of the night is left alone. */
+export type PlayedGameChange =
+    | { type: 'mark'; accountIds: Array<number>; personIds: Array<number> }
+    | { type: 'unmark' }
+    | { type: 'player'; accountId: number | null; groupPersonId: number | null; played: boolean }
+
 /** Game sessions (`Meet` tables): attendees, played games, and per-account games. */
 export class SessionQueries {
     constructor(private readonly database: DatabaseService) {}
@@ -622,6 +628,127 @@ export class SessionQueries {
             sql: 'DELETE FROM MeetGameVote WHERE meetId = ? AND gameId NOT IN (SELECT gameId FROM MeetGame WHERE meetId = ?)',
             args: [meetId, meetId],
         })
+    }
+
+    /**
+     * Marks or unmarks one game, or adds or takes out one of its players, against what is stored at that moment:
+     * games, players and results others saved meanwhile stay (#459). The history entry is written only if something changed.
+     */
+    async changePlayedGame(
+        meetId: number,
+        gameId: number,
+        expectedStatus: 'scheduled' | 'active',
+        change: PlayedGameChange,
+        activity: GroupActivityEntry,
+    ): Promise<'changed' | 'unchanged' | 'conflict' | 'not-played' | 'last-player'> {
+        const transaction = await this.database.transaction('write')
+
+        try {
+            const statusGuard = await transaction.execute({
+                sql: "UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND NOT EXISTS (SELECT 1 FROM MeetPlay WHERE meetId = Meet.id GROUP BY gameId HAVING COUNT(*) > 1 OR COUNT(json_extract(details, '$.outcome')) > 0)",
+                args: [meetId, expectedStatus],
+            })
+
+            if (statusGuard.rowsAffected !== 1) {
+                await transaction.rollback()
+                return 'conflict'
+            }
+
+            const game = await transaction.execute({
+                sql: `SELECT gameStatus = 'played',
+                        (SELECT COUNT(*) FROM MeetAccountGame WHERE meetId = mg.meetId AND gameId = mg.gameId)
+                            + (SELECT COUNT(*) FROM MeetPersonGame WHERE meetId = mg.meetId AND gameId = mg.gameId),
+                        EXISTS (SELECT 1 FROM MeetAccountGame WHERE meetId = mg.meetId AND gameId = mg.gameId AND accountId = ?)
+                            OR EXISTS (SELECT 1 FROM MeetPersonGame WHERE meetId = mg.meetId AND gameId = mg.gameId AND groupPersonId = ?)
+                    FROM MeetGame mg WHERE meetId = ? AND gameId = ?`,
+                args: [
+                    change.type === 'player' ? change.accountId : null,
+                    change.type === 'player' ? change.groupPersonId : null,
+                    meetId,
+                    gameId,
+                ],
+            })
+            const isPlayed = Number(game.rows[0]?.[0] ?? 0) === 1
+            const players = Number(game.rows[0]?.[1] ?? 0)
+            const isPlayer = Number(game.rows[0]?.[2] ?? 0) === 1
+
+            if (change.type === 'player' && !isPlayed) {
+                await transaction.rollback()
+                return 'not-played'
+            }
+            if (change.type === 'player' ? isPlayer === change.played : isPlayed === (change.type === 'mark')) {
+                await transaction.rollback()
+                return 'unchanged'
+            }
+            if (change.type === 'player' && !change.played && players === 1) {
+                await transaction.rollback()
+                return 'last-player'
+            }
+
+            // Games already played keep their place before their plays go (#379).
+            const statements: Array<InStatement> = [
+                freezePlayOrder(meetId),
+                { sql: 'DELETE FROM MeetPlay WHERE meetId = ?', args: [meetId] },
+            ]
+            const addAccount = (accountId: number): InStatement => ({
+                sql: 'INSERT OR IGNORE INTO MeetAccountGame (meetId, accountId, gameId) VALUES (?, ?, ?)',
+                args: [meetId, accountId, gameId],
+            })
+            const addPerson = (groupPersonId: number): InStatement => ({
+                sql: 'INSERT OR IGNORE INTO MeetPersonGame (meetId, groupPersonId, gameId) VALUES (?, ?, ?)',
+                args: [meetId, groupPersonId, gameId],
+            })
+            const removeAllPlayers: Array<InStatement> = ['MeetAccountGame', 'MeetPersonGame'].map(table => ({
+                sql: `DELETE FROM ${table} WHERE meetId = ? AND gameId = ?`,
+                args: [meetId, gameId],
+            }))
+
+            if (change.type === 'mark') {
+                statements.push(
+                    ...removeAllPlayers,
+                    { sql: "UPDATE MeetGame SET gameStatus = 'played' WHERE meetId = ? AND gameId = ?", args: [meetId, gameId] },
+                    { sql: "INSERT OR IGNORE INTO MeetGame (meetId, gameId, gameStatus) VALUES (?, ?, 'played')", args: [meetId, gameId] },
+                    appendToPlayOrder(meetId, gameId),
+                    ...change.accountIds.map(addAccount),
+                    ...change.personIds.map(addPerson),
+                )
+            } else if (change.type === 'unmark') {
+                statements.push(
+                    {
+                        sql: "UPDATE MeetGame SET gameStatus = 'skipped', playOrder = NULL WHERE meetId = ? AND gameId = ?",
+                        args: [meetId, gameId],
+                    },
+                    ...removeAllPlayers,
+                )
+            } else if (change.accountId !== null) {
+                statements.push(
+                    change.played
+                        ? addAccount(change.accountId)
+                        : {
+                              sql: 'DELETE FROM MeetAccountGame WHERE meetId = ? AND gameId = ? AND accountId = ?',
+                              args: [meetId, gameId, change.accountId],
+                          },
+                )
+            } else if (change.groupPersonId !== null) {
+                statements.push(
+                    change.played
+                        ? addPerson(change.groupPersonId)
+                        : {
+                              sql: 'DELETE FROM MeetPersonGame WHERE meetId = ? AND gameId = ? AND groupPersonId = ?',
+                              args: [meetId, gameId, change.groupPersonId],
+                          },
+                )
+            }
+            await transaction.batch([...statements, deleteOrphanedResults(meetId)])
+            await recordInTransaction(transaction, activity)
+            await transaction.commit()
+            return 'changed'
+        } catch (error) {
+            await transaction.rollback()
+            throw error
+        } finally {
+            transaction.close()
+        }
     }
 
     async replaceMeetPlayedGames(

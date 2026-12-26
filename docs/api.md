@@ -268,7 +268,16 @@ The games and plays are sent in the order they were played (#379), and that
 order is kept. `GET /sessions/:sessionId/recording` returns the ordered plays and a revision.
 `PUT /sessions/:sessionId/recording` atomically corrects a recording and requires
 that revision; the order of its plays becomes the night's order.
-`PATCH /sessions/:sessionId/played-games` keeps the place of the games already
+On a night going on, games are recorded one by one (#459), so people recording
+at the same time keep each other's games, players and results:
+`PUT /sessions/:sessionId/played-games/:gameId` marks a game with its players
+(one already played keeps the players it has), `DELETE` on the same path takes
+it out with its results, and
+`PATCH /sessions/:sessionId/played-games/:gameId/players` adds or takes out one
+player. All three answer the night as stored. A game no longer played, or a
+night with repeated plays or a shared outcome, gives 409.
+The deprecated `PATCH /sessions/:sessionId/played-games`, which replaces the
+whole list, stays for pages opened before that change. It keeps the place of the games already
 played, whatever order `playedGameIds` comes in, and puts a newly played game
 last; a game taken off and marked again goes last too. On a session with both
 accounts and group people, a list of players left out of a game

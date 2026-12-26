@@ -88,6 +88,8 @@ details.
 - A name of only spaces is refused where you type it, when you create a group,
   change your display name or propose a game, and for tags and categories in
   Administration. Spaces around a name are no longer saved.
+- Two people can record the same game night at once: marking a game or a player no
+  longer erases the games, players and results someone else saved meanwhile.
 
 ## 0.1.0 — 2026-11-11
 
