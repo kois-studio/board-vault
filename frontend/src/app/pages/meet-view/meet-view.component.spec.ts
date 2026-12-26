@@ -1450,6 +1450,20 @@ describe('MeetViewComponent loading a night without waiting for your groups (#25
             expect(component.playedSectionGames.map((game) => game.id)).toEqual([42])
         })
 
+        it.each([
+            ['how many can play', { minPlayers: 2, maxPlayers: 4 }, 'Shortlisted · 2–4 players'],
+            ['no loose separator when the game does not say it (#458)', { minPlayers: 0, maxPlayers: 0 }, 'Shortlisted'],
+        ])('says under a shortlisted game to mark as played: %s', async (_case, players, line) => {
+            const thursday = group(7, 'Thursday group')
+            const game = { id: 42, title: 'Azul', titleTranslations: { en: 'Azul' }, gameAvgDuration: 45, ...players }
+            const owned = { ...thursday, members: thursday.members.map((member) => ({ ...member, games: [game] as never })) }
+            const details = of({ ...night(), status: 'active' as const, plannedGames: [42] })
+            const { fixture } = await setup({ list: [owned] }, { details })
+            const lines = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button span.text-xs')]
+
+            expect(lines.map((element) => element.textContent?.trim())).toContain(line)
+        })
+
         it('reads nothing more when the group still has every shortlisted game', async () => {
             const thursday = group(7, 'Thursday group')
             const owned = {

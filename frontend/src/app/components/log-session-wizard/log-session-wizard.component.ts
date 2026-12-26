@@ -23,7 +23,6 @@ import { PageHeaderComponent } from '../../components/ui/page-header/page-header
 import { SpinnerComponent } from '../../components/ui/spinner/spinner.component'
 import { isPending } from '../../core/async/resource-state'
 import { formatDateTime, formatList, intlLocale, isoDay } from '../../core/i18n/format'
-import { PlayersPipe } from '../../core/pipes/count.pipe'
 import { DataService } from '../../core/services/data.service'
 import { isSaveOutcomeUnknown } from '../../core/utils/apiUnavailable'
 import { gameTitle } from '../../core/utils/gameTitle'
@@ -34,6 +33,7 @@ import { SubmissionKey } from '../../core/utils/submissionKey'
 import { ImageProfileComponent } from '../image-profile/image-profile.component'
 import { SkeletonPeopleGridComponent } from '../skeletons/skeleton-people-grid/skeleton-people-grid.component'
 import { ToastService } from '../toast/toast.service'
+import { GameFactsComponent } from '../ui/game-facts/game-facts.component'
 import { ImageBackgroundComponent } from '../ui/image-background/image-background.component'
 
 type SessionStep = 'who' | 'games' | 'save'
@@ -95,7 +95,7 @@ function todayInputValue(): string {
     templateUrl: './log-session-wizard.component.html',
     imports: [
         SkeletonPeopleGridComponent,
-        PlayersPipe,
+        GameFactsComponent,
         CommonModule,
         ReactiveFormsModule,
         SpinnerComponent,
