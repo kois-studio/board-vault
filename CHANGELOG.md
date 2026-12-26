@@ -88,6 +88,10 @@ details.
 - A name of only spaces is refused where you type it, when you create a group,
   change your display name or propose a game, and for tags and categories in
   Administration. Spaces around a name are no longer saved.
+- A group no longer receives the shelf of someone who left it. Games the group
+  recorded for them stay on their card, but no longer count as the group's.
+- Someone who leaves during a game night keeps their name in who brings each game
+  and who voted for it, instead of showing as "Someone".
 
 ## 0.1.0 — 2026-11-11
 
