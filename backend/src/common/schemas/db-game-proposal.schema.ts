@@ -23,5 +23,3 @@ export const gameProposalSchema = z.object({
     submittedAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
     addTo: z.enum(['shelf', 'wishlist']).nullable(),
 })
-
-export const gameProposalsSchema = z.array(gameProposalSchema)

@@ -34,6 +34,22 @@ describe('Api response contracts', () => {
         await expect(response).resolves.toEqual({ isValid: true, userId: 7, isAdmin: false, clerkUserId: 'user_member' })
     })
 
+    it.each(['ada&co@example.test', 'josé@example.test', 'ada@müller.example'])('reads a profile whose email is %s', async (email) => {
+        const response = firstValueFrom(api.getUserById(7))
+        const avatar = { backgroundColor: '#fff', iconName: null, emoji: null, type: 'initials', initials: 'A' }
+        http.expectOne(`${environment.apiUrl}/profile/users/7`).flush({
+            id: 7,
+            email,
+            username: 'adaplays',
+            displayName: 'Ada',
+            avatar,
+            createdAt: '2026-12-26T10:00:00.000Z',
+            locale: null,
+        })
+
+        await expect(response).resolves.toMatchObject({ id: 7, email })
+    })
+
     it('leaves retrying the Clerk session status to the sign-in handoff, and lets other reads be tried again (#240)', () => {
         api.clerkAuthStatus().subscribe()
         api.getUserById(7).subscribe()

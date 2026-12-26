@@ -2,9 +2,10 @@ import { ResultSet } from '@libsql/client'
 import { Injectable, Logger } from '@nestjs/common'
 
 import { groupBy } from '../../../common/utils/group-by.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
-import { type EditionTitle, editionTitlesSchema } from './game-titles.schema.js'
+import { type EditionTitle, editionTitleSchema } from './game-titles.schema.js'
 import { normalizeTitle } from './normalize-title.js'
 
 import type { Locale } from '../../../common/i18n/locale.js'
@@ -24,14 +25,8 @@ export class GameTitlesService {
             title: String(row[2]),
             normalizedTitle: String(row[3]),
         }))
-        const result = editionTitlesSchema.safeParse(titles)
 
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse edition titles from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(editionTitleSchema, titles, this.LOGGER)
     }
 
     normalizeTitle(title: string): string {

@@ -64,5 +64,3 @@ export const notificationSchema = z
 
         if (!result.success) context.addIssue({ code: 'custom', path: ['data'], message: `Unexpected data for ${notification.type}` })
     })
-
-export const notificationsSchema = z.array(notificationSchema)

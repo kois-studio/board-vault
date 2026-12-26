@@ -12080,17 +12080,20 @@
           "gameAvgDuration": {
             "type": "number",
             "example": 120,
-            "description": "Average duration of the game in minutes"
+            "description": "Average duration of the game in minutes",
+            "maximum": 1440
           },
           "minPlayers": {
             "type": "number",
             "example": 3,
-            "description": "Minimum number of players required"
+            "description": "Minimum number of players required",
+            "maximum": 100
           },
           "maxPlayers": {
             "type": "number",
             "example": 4,
-            "description": "Maximum number of players allowed"
+            "description": "Maximum number of players allowed",
+            "maximum": 100
           },
           "proposedTags": {
             "type": "string",

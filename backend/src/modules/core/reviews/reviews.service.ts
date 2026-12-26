@@ -2,8 +2,9 @@ import { ResultSet } from '@libsql/client'
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { safeErrorName } from '../../../common/logging/structured-log.js'
-import { gameReviewsSchema } from '../../../common/schemas/db-game-review.schema.js'
+import { gameReviewSchema } from '../../../common/schemas/db-game-review.schema.js'
 import { GameReviewDto } from '../../../common/types/game-review.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { CacheService } from '../../common/cache/cache.service.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
@@ -29,14 +30,7 @@ export class ReviewsService {
     }
 
     private _validateSchema(reviews: Array<GameReviewDto>): Array<GameReviewDto> {
-        const result = gameReviewsSchema.safeParse(reviews)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse reviews from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(gameReviewSchema, reviews, this.LOGGER)
     }
 
     // #region methods

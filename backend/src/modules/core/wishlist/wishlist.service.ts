@@ -1,7 +1,8 @@
 import { ResultSet } from '@libsql/client'
 import { Injectable, Logger } from '@nestjs/common'
 
-import { wishlistedGamesSchema } from '../../../common/schemas/db-wishlisted-game.schema.js'
+import { wishlistedGameSchema } from '../../../common/schemas/db-wishlisted-game.schema.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 import type { GameDto } from '../../../common/types/game.type.js'
@@ -26,14 +27,7 @@ export class WishlistService {
     }
 
     private _validateSchema(wishlistedGames: Array<WishlistedGameDto>): Array<WishlistedGameDto> {
-        const result = wishlistedGamesSchema.safeParse(wishlistedGames)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse Tags from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(wishlistedGameSchema, wishlistedGames, this.LOGGER)
     }
 
     // #region methods

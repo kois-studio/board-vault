@@ -2,8 +2,9 @@ import { ResultSet } from '@libsql/client'
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { isSupportedLocale } from '../../../common/i18n/locale.js'
-import { usersSchema } from '../../../common/schemas/index.js'
+import { userSchema } from '../../../common/schemas/index.js'
 import { AvatarDto, UpdateUserBody, UserGetDto, UserPublicDto, UserSelfDto } from '../../../common/types/user.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 import { ActivityNotifier } from '../notifications/activity-notifier.service.js'
 
@@ -33,14 +34,7 @@ export class UsersService {
             locale: isSupportedLocale(row.locale) ? row.locale : null,
         }))
 
-        const result = usersSchema.safeParse(users)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse users from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(userSchema, users, this.LOGGER)
     }
 
     async getUsers(): Promise<Array<UserGetDto>> {

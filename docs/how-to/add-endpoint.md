@@ -38,6 +38,9 @@ Example: `GET /collection/users/:userId/stats` for the signed-in user.
    and that private fields don't leak. For a list, an e2e spec that counts the
    queries of a small answer and a large one and expects the same number (see
    `backend/test/dashboard-query-counts.e2e-spec.ts`).
+   What a DTO accepts, the row schema must be able to read back: use
+   `@IsReadableDate()` for dates and give stored numbers a `@Max` (see
+   `backend/test/unreadable-rows.e2e-spec.ts`).
 7. **Regenerate the contract** and commit it with the change:
 
    ```shell

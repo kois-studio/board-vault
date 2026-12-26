@@ -7,5 +7,3 @@ export const groupSchema = z.object({
     createdBy: z.number().int().nonnegative(), // ref: Account
     createdAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
 })
-
-export const groupsSchema = z.array(groupSchema)

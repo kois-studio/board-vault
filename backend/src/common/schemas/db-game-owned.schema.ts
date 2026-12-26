@@ -20,9 +20,9 @@ export const gameOwnedSchema = z.object({
     purchaseDate: z
         .string()
         .refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' })
-        .nullable(),
+        .nullable()
+        // The date is only a note about the copy: one that can't be read must not hide the game.
+        .catch(null),
     purchaseNotes: z.string().nullable(),
     editionId: z.number().int().positive().nullable(), // ref: GameEdition
 })
-
-export const gameOwnedsSchema = z.array(gameOwnedSchema)

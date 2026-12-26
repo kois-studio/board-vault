@@ -36,6 +36,9 @@ details.
 
 ### Fixed
 
+- One stored record that can't be read no longer empties a whole list for
+  everyone who sees it. Dates, avatars and proposal numbers are checked more
+  strictly before saving, and any email Clerk accepts can be read.
 - Marking who came works again in groups with people added by name. It always
   failed with "Could not save attendance".
 - Winners marked during a game night no longer disappear when it is finished,

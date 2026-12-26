@@ -7,5 +7,3 @@ export const wishlistedGameSchema = z.object({
     priority: z.number().int().nonnegative().min(1).max(5),
     notes: z.string().nullable(),
 })
-
-export const wishlistedGamesSchema = z.array(wishlistedGameSchema)

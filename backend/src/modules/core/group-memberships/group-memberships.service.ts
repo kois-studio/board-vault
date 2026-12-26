@@ -8,8 +8,9 @@ import {
     NotFoundException,
 } from '@nestjs/common'
 
-import { groupMembreshipsSchema } from '../../../common/schemas/index.js'
+import { groupMembreshipSchema } from '../../../common/schemas/index.js'
 import { CreateGroupMembershipBody, GroupMembershipDto } from '../../../common/types/group-membership.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 import { ActivityNotifier } from '../notifications/activity-notifier.service.js'
 
@@ -29,14 +30,7 @@ export class GroupMembershipsService {
             joinedAt: String(row[2]),
         }))
 
-        const result = groupMembreshipsSchema.safeParse(groupMemberships)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse groupMemberships from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(groupMembreshipSchema, groupMemberships, this.LOGGER)
     }
 
     async getGroupMemberships(): Promise<Array<GroupMembershipDto>> {

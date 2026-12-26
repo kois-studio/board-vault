@@ -1,8 +1,9 @@
 import { ResultSet } from '@libsql/client'
 import { BadRequestException, Injectable, Logger } from '@nestjs/common'
 
-import { collectionActivitiesSchema } from '../../../common/schemas/db-collection-activity.schema.js'
+import { collectionActivitySchema } from '../../../common/schemas/db-collection-activity.schema.js'
 import { CollectionActivityDto } from '../../../common/types/collection-activity.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { cacheKeys } from '../../common/cache/cache-keys.js'
 import { CacheService } from '../../common/cache/cache.service.js'
 import { DatabaseService } from '../../common/database/database.service.js'
@@ -30,14 +31,7 @@ export class CollectionActivityService {
     }
 
     private _validateSchema(collectionActivities: Array<CollectionActivityDto>): Array<CollectionActivityDto> {
-        const result = collectionActivitiesSchema.safeParse(collectionActivities)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse CollectionActivity from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(collectionActivitySchema, collectionActivities, this.LOGGER)
     }
 
     async getUserCollectionActivities(accountId: number): Promise<Array<CollectionActivityDto>> {

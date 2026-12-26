@@ -10,5 +10,3 @@ export const gameSchema = z.object({
     minPlayers: z.number().int().nonnegative(),
     maxPlayers: z.number().int().nonnegative(),
 })
-
-export const gamesSchema = z.array(gameSchema)

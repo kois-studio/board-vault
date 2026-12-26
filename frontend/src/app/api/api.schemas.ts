@@ -279,7 +279,8 @@ export const publicUserSchema = z.object({
 
 export const userSchema: z.ZodMiniType<UserType> = z.object({
     ...publicUserSchema.shape,
-    email: z.email(),
+    // Clerk decides which emails are valid; a stricter rule here would lock those people out.
+    email: z.string(),
     createdAt: z.string(),
     locale: z.optional(z.nullable(z.enum(SUPPORTED_LOCALES))),
 })

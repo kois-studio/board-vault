@@ -8,6 +8,4 @@ export const editionTitleSchema = z.object({
     normalizedTitle: z.string(),
 })
 
-export const editionTitlesSchema = z.array(editionTitleSchema)
-
 export type EditionTitle = z.infer<typeof editionTitleSchema>

@@ -1,8 +1,9 @@
 import { ResultSet } from '@libsql/client'
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { tagCategoriesSchema } from '../../../common/schemas/db-tag-category.schema.js'
+import { tagCategorySchema } from '../../../common/schemas/db-tag-category.schema.js'
 import { TagCategoryDto, TagCategoryWithTagsDto } from '../../../common/types/tag-category.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 @Injectable()
@@ -21,14 +22,7 @@ export class TagCategoryService {
     }
 
     private _validateSchema(tags: Array<TagCategoryDto>): Array<TagCategoryDto> {
-        const result = tagCategoriesSchema.safeParse(tags)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse TagCategories from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(tagCategorySchema, tags, this.LOGGER)
     }
 
     async getTagCategories(): Promise<Array<TagCategoryDto>> {

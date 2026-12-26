@@ -3,9 +3,10 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { compareNames } from '../../../common/i18n/locale.js'
 import { safeErrorName } from '../../../common/logging/structured-log.js'
-import { gamesSchema } from '../../../common/schemas/index.js'
+import { gameSchema } from '../../../common/schemas/index.js'
 import { GameDto } from '../../../common/types/game.type.js'
 import { CatalogueTagDto } from '../../../common/types/tag.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { cacheKeys } from '../../common/cache/cache-keys.js'
 import { CacheService } from '../../common/cache/cache.service.js'
 import { DatabaseService } from '../../common/database/database.service.js'
@@ -36,14 +37,7 @@ export class GamesService {
     }
 
     private _validateSchema(games: Array<GameDto>): Array<GameDto> {
-        const result = gamesSchema.safeParse(games)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse games from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(gameSchema, games, this.LOGGER)
     }
 
     // #region methods
