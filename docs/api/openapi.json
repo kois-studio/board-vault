@@ -5536,6 +5536,8 @@
     },
     "/sessions/{sessionId}/attendees": {
       "patch": {
+        "deprecated": true,
+        "description": "A list left out stays as it is. Replaced by the route for one person: a list read earlier undoes later invites (#459).",
         "operationId": "SessionsController_updateSessionAttendees",
         "parameters": [
           {
@@ -5581,6 +5583,61 @@
           }
         ],
         "summary": "Replace the attendees of an editable session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{sessionId}/invites": {
+      "patch": {
+        "operationId": "SessionsController_changeSessionInvite",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSessionInviteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The night as it is stored now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetWithAttendeesAndGames"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The person is not in the group, played a game, or is the only one left."
+          },
+          "403": {
+            "description": "Only the organizer or the group owner may change who is invited (ADR-0019)."
+          },
+          "409": {
+            "description": "The night was started, finished or cancelled meanwhile."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite one person to an editable session, or take them off it",
         "tags": [
           "sessions"
         ]
@@ -12776,6 +12833,29 @@
         "required": [
           "sessionId",
           "attendeeIds"
+        ]
+      },
+      "ChangeSessionInviteBody": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "number",
+            "example": 1,
+            "description": "A member account. Send exactly one of accountId or groupPersonId."
+          },
+          "groupPersonId": {
+            "type": "number",
+            "example": 10,
+            "description": "A group person."
+          },
+          "invited": {
+            "type": "boolean",
+            "example": true,
+            "description": "True to invite them, false to take them off the night."
+          }
+        },
+        "required": [
+          "invited"
         ]
       },
       "UpdateSessionShortlistBody": {

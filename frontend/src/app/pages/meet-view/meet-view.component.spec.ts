@@ -38,7 +38,7 @@ describe('MeetViewComponent participant safeguards', () => {
 
     const setup = async () => {
         const api = {
-            updateSessionAttendees: vi.fn().mockName('updateSessionAttendees'),
+            changeSessionInvite: vi.fn().mockName('changeSessionInvite'),
             updateSessionAttendance: vi.fn().mockName('updateSessionAttendance'),
             markPlayedGame: vi.fn().mockName('markPlayedGame'),
             unmarkPlayedGame: vi.fn().mockName('unmarkPlayedGame'),
@@ -51,7 +51,6 @@ describe('MeetViewComponent participant safeguards', () => {
             currentUser: signal(null),
             userGroups: signal([]),
             userReviews: signal([]),
-            updateSessionAttendees: vi.fn().mockName('updateSessionAttendees'),
             refreshGameReviews: vi.fn().mockName('refreshGameReviews'),
             refreshUserMeets: vi.fn().mockName('refreshUserMeets'),
             refreshUserHistory: vi.fn().mockName('refreshUserHistory'),
@@ -431,7 +430,7 @@ describe('MeetViewComponent participant safeguards', () => {
     })
 
     it('blocks removing the only attendee before sending an invalid request', async () => {
-        const { component, dataService, toastService } = await setup()
+        const { component, api, toastService } = await setup()
         const meetData = component.meetData
         expect(meetData).not.toBeNull()
         if (!meetData) return
@@ -442,18 +441,18 @@ describe('MeetViewComponent participant safeguards', () => {
 
         expect(component.isAttendeeRemovalBlocked(1)).toBe(true)
         expect(component.hasPlayedGameAttendeeLock).toBe(false)
-        expect(dataService.updateSessionAttendees).not.toHaveBeenCalled()
+        expect(api.changeSessionInvite).not.toHaveBeenCalled()
         expect(toastService.error).toHaveBeenCalledWith('A session must retain at least one attendee.')
     })
 
     it('blocks removing an attendee recorded for a played game', async () => {
-        const { component, dataService, toastService } = await setup()
+        const { component, api, toastService } = await setup()
 
         expect(await component.onClickMember(1)).toBe(false)
 
         expect(component.isAttendeeRemovalBlocked(1)).toBe(true)
         expect(component.hasPlayedGameAttendeeLock).toBe(true)
-        expect(dataService.updateSessionAttendees).not.toHaveBeenCalled()
+        expect(api.changeSessionInvite).not.toHaveBeenCalled()
         expect(toastService.error).toHaveBeenCalledWith('Remove this person from played games before removing them from the session.')
     })
 
@@ -613,11 +612,11 @@ describe('MeetViewComponent participant safeguards', () => {
                 suggested: false,
             },
         ]
-        api.updateSessionAttendees.mockReturnValue(of({ sessionId: 99, attendeeIds: [], groupPersonIds: [13] }))
+        api.changeSessionInvite.mockReturnValue(of({ ...structuredClone(meetData), participants: [13] }))
 
         await component.onClickGroupPerson(12)
 
-        expect(api.updateSessionAttendees).toHaveBeenCalledWith(99, { groupPersonIds: [13] })
+        expect(api.changeSessionInvite).toHaveBeenCalledWith(99, { groupPersonId: 12, invited: false })
         expect(component.meetData?.participants).toEqual([13])
     })
 
@@ -643,11 +642,11 @@ describe('MeetViewComponent participant safeguards', () => {
                 suggested: false,
             },
         ]
-        api.updateSessionAttendees.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })))
+        api.changeSessionInvite.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })))
 
         await component.onClickGroupPerson(12)
 
-        expect(api.updateSessionAttendees).toHaveBeenCalledWith(99, { groupPersonIds: [13] })
+        expect(api.changeSessionInvite).toHaveBeenCalledWith(99, { groupPersonId: 12, invited: false })
         expect(component.meetData?.participants).toEqual([12, 13])
         expect(component.inviteSaveError()).toEqual({ key: 'p12', name: 'Ana', adding: false, maybeSaved: false, checked: false })
         expect(component.inviteSaveErrorMessage).toBe('Couldn’t take Ana off the night. Try again.')
@@ -685,8 +684,8 @@ describe('MeetViewComponent participant safeguards', () => {
         const stored = { ...structuredClone(meetData), participants: [13] }
         const getSessionDetailsById = vi.fn().mockReturnValue(of(stored))
         Object.assign(api, { getSessionDetailsById })
-        api.updateSessionAttendees.mockReturnValue(
-            throwError(() => new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/99/attendees' })),
+        api.changeSessionInvite.mockReturnValue(
+            throwError(() => new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/99/invites' })),
         )
 
         expect(await component.onClickGroupPerson(12)).toBe(true)
@@ -752,6 +751,97 @@ describe('MeetViewComponent participant safeguards', () => {
             const component = await open([1, 2, 12, 13])
             expect(component.getGameParticipantIds(42)).toEqual([1, 2])
             expect(component.getGameParticipantPersonIds(42)).toEqual([12, 13])
+        })
+    })
+
+    describe('a night with accounts and group people (#460)', () => {
+        const member = (id: number, displayName: string) => ({
+            id,
+            username: displayName,
+            displayName,
+            avatar: null,
+            games: [],
+            reviews: [],
+        })
+        const person = (id: number, accountId: number | null, displayName: string) => ({
+            person: { id, accountId, displayName, status: 'active', standing: 'member', avatar: null } as never,
+            ownership: [],
+            preferences: [],
+            claimable: false,
+            suggested: false,
+        })
+        const open = async () => {
+            const opened = await setup()
+            const { component } = opened
+            component.groupData = { id: 7, createdBy: 1, members: [member(1, 'Ana'), member(2, 'Bo')] } as never
+            component.groupPeople = [person(11, 1, 'Ana'), person(12, 2, 'Bo'), person(13, null, 'Guille'), person(14, null, 'Rosa')]
+            component.userData = member(1, 'Ana') as never
+            component.meetData = {
+                ...createMeet(),
+                playedGames: [42],
+                playedGameParticipants: [],
+                playedGamePersonParticipants: [{ gameId: 42, participantIds: [13] }],
+                participants: [13],
+                participantStatuses: [{ groupPersonId: 13, rsvpStatus: 'accepted', attendanceStatus: 'attended' }],
+            }
+            return { ...opened, meet: component.meetData }
+        }
+
+        it('shows and counts everyone, each person once', async () => {
+            const { component } = await open()
+
+            expect(component.invitedPeople.map((entry) => entry.key)).toEqual(['p13', 'a1', 'a2'])
+            expect([component.attendeeCount, component.goingCount, component.comingCount, component.attendedCount]).toEqual([3, 3, 3, 3])
+            expect(component.invitablePeople.map((entry) => [entry.key, component.isInvited(entry)])).toEqual([
+                ['a1', true],
+                ['a2', true],
+                ['p13', true],
+                ['p14', false],
+            ])
+            expect(component.currentRsvpStatus).toBe('accepted')
+        })
+
+        it('changes one person and keeps the rest', async () => {
+            const { component, api, meet } = await open()
+            api.changeSessionInvite.mockReturnValue(
+                of({
+                    ...structuredClone(meet),
+                    participants: [13, 14],
+                    participantStatuses: [
+                        ...(meet.participantStatuses ?? []),
+                        { groupPersonId: 14, rsvpStatus: 'pending', attendanceStatus: 'unknown' },
+                    ],
+                }),
+            )
+
+            const rosa = component.invitablePeople.find((entry) => entry.key === 'p14')
+            if (!rosa) throw new Error('Rosa is not offered')
+            await component.toggleInvite(rosa)
+
+            expect(api.changeSessionInvite).toHaveBeenCalledWith(99, { groupPersonId: 14, invited: true })
+            expect(component.invitedPeople.map((entry) => entry.key)).toEqual(['p13', 'p14', 'a1', 'a2'])
+        })
+
+        it('shows as players only those recorded', async () => {
+            const { component } = await open()
+
+            expect(component.playersOf(42).map((entry) => entry.key)).toEqual(['p13'])
+        })
+
+        it('still offers the last group person after taking them off', async () => {
+            const { component, api, meet } = await open()
+            meet.playedGames = []
+            meet.playedGamePersonParticipants = []
+            api.changeSessionInvite.mockReturnValue(
+                of({ ...structuredClone(meet), participants: undefined, participantStatuses: undefined }),
+            )
+            await component.onClickGroupPerson(13)
+
+            expect(component.invitedPeople.map((entry) => entry.key)).toEqual(['a1', 'a2'])
+            expect(component.invitablePeople.map((entry) => entry.slot ?? entry.key)).toEqual(['p11', 'p12', 'p13', 'p14'])
+            api.changeSessionInvite.mockReturnValue(of(structuredClone({ ...meet, participants: [13] })))
+            expect(await component.onClickGroupPerson(13)).toBe(true)
+            expect(api.changeSessionInvite).toHaveBeenLastCalledWith(99, { groupPersonId: 13, invited: true })
         })
     })
 
@@ -1095,12 +1185,12 @@ describe('MeetViewComponent invite changes that are not saved', () => {
     })
 
     const setup = async (attendees: Array<number> = [1]) => {
-        const saveResponse = new Subject<{ sessionId: number; attendeeIds: Array<number> }>()
+        const saveResponse = new Subject<MeetWithAttendeesAndGamesType>()
         const api = {
             getSessionDetailsById: vi.fn().mockReturnValue(of(night(attendees))),
             getGroupPeople: vi.fn().mockReturnValue(of({ people: [] })),
             getGroupPersonCatalog: vi.fn().mockReturnValue(of({ people: [] })),
-            updateSessionAttendees: vi.fn().mockReturnValue(saveResponse),
+            changeSessionInvite: vi.fn().mockReturnValue(saveResponse),
         }
         const toastService = { success: vi.fn(), error: vi.fn() }
         await TestBed.configureTestingModule({
@@ -1178,7 +1268,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         expect(chip('Bo').disabled).toBe(true)
         expect(chip('Ana').getAttribute('aria-busy')).toBeNull()
 
-        saveResponse.next({ sessionId: 59, attendeeIds: [1, 2] })
+        saveResponse.next(night([1, 2]))
         saveResponse.complete()
         await settle()
 
@@ -1193,7 +1283,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         const { settle, chip, message, press, api, saveResponse, toastService } = await setup()
 
         await press('Bo')
-        saveResponse.error(new HttpErrorResponse({ status: 503, url: '/sessions/59/attendees' }))
+        saveResponse.error(new HttpErrorResponse({ status: 503, url: '/sessions/59/invites' }))
         await settle()
 
         expect(chip('Bo').getAttribute('aria-pressed')).toBe('false')
@@ -1226,7 +1316,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         api.getSessionDetailsById.mockReturnValue(stored)
 
         await press('Bo')
-        saveResponse.error(new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/59/attendees' }))
+        saveResponse.error(new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/59/invites' }))
         await settle()
 
         expect(api.getSessionDetailsById).toHaveBeenCalledTimes(2)
@@ -1235,7 +1325,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         expect(message()).toBeNull()
         // No change goes out while the night is read again: it would be based on a list that may be out of date.
         await fixture.componentInstance.onClickMember(2)
-        expect(api.updateSessionAttendees).toHaveBeenCalledTimes(1)
+        expect(api.changeSessionInvite).toHaveBeenCalledTimes(1)
         // An answer saved meanwhile (RSVP and attendance save on their own) is not undone by the re-read.
         const ana = fixture.componentInstance.meetData?.attendeeStatuses.find((status) => status.accountId === 1)
         if (ana) ana.rsvpStatus = 'accepted'
@@ -1252,12 +1342,81 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         expect(document.activeElement).toBe(chip('Bo'))
     })
 
+    it('sends only the person changed, and shows whom others invited or took off meanwhile (#459)', async () => {
+        const { settle, people, chip, press, api, saveResponse } = await setup()
+
+        await press('Bo')
+        expect(api.changeSessionInvite).toHaveBeenCalledWith(59, { accountId: 2, invited: true })
+        saveResponse.next(night([2]))
+        await settle()
+
+        expect(chip('Ana').getAttribute('aria-pressed')).toBe('false')
+        expect(chip('Bo').getAttribute('aria-pressed')).toBe('true')
+        expect(people.querySelector('ul')?.textContent).not.toContain('Ana')
+    })
+
+    it.each([400, 409])('shows the night as stored when a change is refused because it had changed (%i)', async (status) => {
+        const { fixture, settle, people, message, press, api, saveResponse } = await setup([1, 2])
+        api.getSessionDetailsById.mockReturnValue(of({ ...night([1, 2]), status: 'completed' as const }))
+
+        await press('Bo')
+        saveResponse.error(new HttpErrorResponse({ status }))
+        await settle()
+
+        expect(fixture.componentInstance.meetData?.status).toBe('completed')
+        expect(people.querySelector('[role="group"]')).toBeNull()
+        expect(message()?.textContent?.trim()).toBe('The game night changed meanwhile. You now see what is saved.')
+    })
+
+    it('reads the group again when someone it does not know was invited meanwhile', async () => {
+        const { settle, press, api, saveResponse } = await setup()
+        await press('Bo')
+        saveResponse.next(night([1, 2, 3]))
+        await settle()
+
+        expect(api.getSessionDetailsById).toHaveBeenCalledTimes(2)
+        expect(api.getGroupPeople).toHaveBeenCalledTimes(2)
+    })
+
+    it('reads the group again when an invitation is refused, as the person may have left it', async () => {
+        const { settle, message, press, api, saveResponse } = await setup()
+        await press('Bo')
+        saveResponse.error(new HttpErrorResponse({ status: 400 }))
+        await settle()
+
+        expect(api.getGroupPeople).toHaveBeenCalledTimes(2)
+        expect(message()?.textContent?.trim()).toBe('The game night changed meanwhile. You now see what is saved.')
+    })
+
+    it('drops the votes of someone taken off, also when the answer was lost', async () => {
+        const { fixture, settle, press, api, saveResponse } = await setup([1, 2])
+        const component = fixture.componentInstance
+        if (component.meetData) component.meetData.gameVotes = [{ gameId: 5, accountIds: [2] }]
+        api.getSessionDetailsById.mockReturnValue(of(night([1])))
+        await press('Bo')
+        saveResponse.error(new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/59/invites' }))
+        await settle()
+
+        expect(component.meetData?.gameVotes).toEqual([])
+    })
+
+    it('says a refused change was not saved when the night is as shown', async () => {
+        const { chip, settle, message, press, saveResponse } = await setup([1, 2])
+
+        await press('Bo')
+        saveResponse.error(new HttpErrorResponse({ status: 400 }))
+        await settle()
+
+        expect(message()?.textContent?.trim()).toBe('Couldn’t take Bo off the night. Try again.')
+        expect(chip('Bo').disabled).toBe(false)
+    })
+
     it('asks for a reload when the night cannot be read again either', async () => {
         const { settle, chip, message, press, api, saveResponse } = await setup()
         api.getSessionDetailsById.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })))
 
         await press('Bo')
-        saveResponse.error(new ApiUnavailableError({ kind: 'network', outcomeUnknown: true, url: '/sessions/59/attendees' }))
+        saveResponse.error(new ApiUnavailableError({ kind: 'network', outcomeUnknown: true, url: '/sessions/59/invites' }))
         await settle()
 
         expect(chip('Bo').getAttribute('aria-pressed')).toBe('false')
@@ -1273,8 +1432,8 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         await settle()
         expect(message()).not.toBeNull()
 
-        const retry = new Subject<{ sessionId: number; attendeeIds: Array<number> }>()
-        api.updateSessionAttendees.mockReturnValue(retry)
+        const retry = new Subject<MeetWithAttendeesAndGamesType>()
+        api.changeSessionInvite.mockReturnValue(retry)
         await press('Bo')
         expect(message()).toBeNull()
         retry.error(new HttpErrorResponse({ status: 503 }))
@@ -1319,7 +1478,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         fixture.changeDetectorRef.markForCheck()
         await settle()
 
-        expect(api.updateSessionAttendees).not.toHaveBeenCalled()
+        expect(api.changeSessionInvite).not.toHaveBeenCalled()
         expect(document.activeElement).toBe(document.body)
         standIn.remove()
     })
@@ -1344,7 +1503,7 @@ describe('MeetViewComponent invite changes that are not saved', () => {
         const saved = component.toggleInvite(bo, chip('Bo'))
 
         fixture.destroy()
-        saveResponse.error(new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/59/attendees' }))
+        saveResponse.error(new ApiUnavailableError({ kind: 'timeout', outcomeUnknown: true, url: '/sessions/59/invites' }))
 
         // No focus is scheduled on the page that was left (afterNextRender would throw NG0911 there).
         await expect(saved).resolves.toBeUndefined()
