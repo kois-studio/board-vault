@@ -62,7 +62,7 @@ attempt may already have been applied.
 | `common/middlewares/` | Request logging and Clerk session resolution. |
 | `common/http/` | Error envelope (`api-error.ts`), CORS, hardening, and `RarelyChangingInterceptor`, which lets the browser keep a rarely changing answer (see [api.md](api.md#browser-caching)). |
 | `common/types/` | DTOs with `class-validator` decorators; they define the OpenAPI contract. |
-| `common/schemas/` | zod schemas that parse database rows. |
+| `common/schemas/` | zod schemas for one database row each. `readableRows` (`common/utils/readable-rows.ts`) reads a list with them row by row: one that can't be read is left out and logged, never the whole list. |
 | `common/validators/validateEnv.ts` | Startup environment checks. |
 | `common/utils/after-response.ts` | `afterResponse(work)`: inside a Vercel request it hands `work` to the request's `waitUntil` (read from the Vercel request context, as `@vercel/functions` does, without the package), so the response does not wait and the function stays alive until `work` ends. Anywhere else (locally, in tests, or with no `waitUntil` on offer) it awaits `work`, because work left running after a response can be frozen and lost. `work` logs its own failures. It still counts toward the function's duration, and work cut off at the maximum duration leaves no log line. |
 | `common/artwork/` | Game artwork without Nest (ADR-0015): the guarded download (public http(s) only, 8 MB, 10 s) and the compression to WebP within 800 px. sharp loads on the first image, not on every cold start (#254). `backend/scripts/import-artwork.mjs` uses it too. |

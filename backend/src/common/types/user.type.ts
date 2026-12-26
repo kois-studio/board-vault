@@ -47,13 +47,13 @@ export class AvatarDto {
     @IsOptional()
     @IsString()
     @MaxLength(100)
-    iconName: string | null
+    iconName: string | null = null
 
     @ApiProperty({ example: null })
     @IsOptional()
     @IsString()
     @MaxLength(16)
-    emoji: string | null
+    emoji: string | null = null
 
     @ApiProperty({ example: 'icon' })
     @IsIn(['icon', 'emoji', 'initials'])

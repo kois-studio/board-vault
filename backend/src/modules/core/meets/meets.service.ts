@@ -2,8 +2,9 @@ import { ResultSet } from '@libsql/client'
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { mapMeetDetailsResult } from '../../../common/mappers/meet-details.mapper.js'
-import { meetsSchema } from '../../../common/schemas/db-meet.schema.js'
+import { meetSchema } from '../../../common/schemas/db-meet.schema.js'
 import { AccountMeetDto, MeetDto, MeetWithAttendeesAndGames } from '../../../common/types/meet.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { toIsoDate } from '../../../common/utils/stored-date.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
@@ -29,14 +30,7 @@ export class MeetsService {
             notes: row[7] == null ? null : String(row[7]),
         }))
 
-        const result = meetsSchema.safeParse(meets)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse meets from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(meetSchema, meets, this.LOGGER)
     }
 
     async getMeetsForAccount(accountId: number): Promise<Array<AccountMeetDto>> {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { Transform, Type } from 'class-transformer'
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator'
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator'
 
 import { IsArtworkUrl } from '../validators/is-artwork-url.js'
 import { IsPlainName } from '../validators/is-plain-name.js'
@@ -189,30 +189,36 @@ export class CreateGameProposalBody {
         example: 120,
         required: false,
         description: 'Average duration of the game in minutes',
+        maximum: 1440,
     })
     @IsOptional()
     @IsInt()
     @Min(0)
+    @Max(1440)
     gameAvgDuration?: number
 
     @ApiProperty({
         example: 3,
         required: false,
         description: 'Minimum number of players required',
+        maximum: 100,
     })
     @IsOptional()
     @IsInt()
     @Min(0)
+    @Max(100)
     minPlayers?: number
 
     @ApiProperty({
         example: 4,
         required: false,
         description: 'Maximum number of players allowed',
+        maximum: 100,
     })
     @IsOptional()
     @IsInt()
     @Min(0)
+    @Max(100)
     maxPlayers?: number
 
     @ApiProperty({

@@ -10,5 +10,3 @@ export const meetSchema = z.object({
     timezone: z.string().default('UTC'),
     notes: z.string().nullable().default(null),
 })
-
-export const meetsSchema = z.array(meetSchema)

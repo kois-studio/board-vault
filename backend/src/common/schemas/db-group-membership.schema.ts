@@ -6,5 +6,3 @@ export const groupMembreshipSchema = z.object({
     groupId: z.number().int().nonnegative(), // ref: UserGroup
     joinedAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
 })
-
-export const groupMembreshipsSchema = z.array(groupMembreshipSchema)

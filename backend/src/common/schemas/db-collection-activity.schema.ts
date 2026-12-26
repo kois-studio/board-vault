@@ -14,5 +14,3 @@ export const collectionActivitySchema = z.object({
         .nullable(),
     createdAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
 })
-
-export const collectionActivitiesSchema = z.array(collectionActivitySchema)

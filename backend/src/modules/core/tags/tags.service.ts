@@ -1,7 +1,8 @@
 import { ResultSet } from '@libsql/client'
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { tagsSchema } from '../../../common/schemas/db-tag.schema.js'
+import { tagSchema } from '../../../common/schemas/db-tag.schema.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 import type { TagDto } from '../../../common/types/tag.type.js'
@@ -23,14 +24,7 @@ export class TagsService {
     }
 
     private _validateSchema(tags: Array<TagDto>): Array<TagDto> {
-        const result = tagsSchema.safeParse(tags)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse Tags from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(tagSchema, tags, this.LOGGER)
     }
 
     async getTags(): Promise<Array<TagDto>> {

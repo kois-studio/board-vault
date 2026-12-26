@@ -1,9 +1,10 @@
 import { ResultSet } from '@libsql/client'
 import { HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { gameOwnedsSchema } from '../../../common/schemas/index.js'
+import { gameOwnedSchema } from '../../../common/schemas/index.js'
 import { SuccessDto } from '../../../common/types/auth.type.js'
 import { GameOwnedDto, UpdateGameOwnedDto } from '../../../common/types/game-owned.type.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 @Injectable()
@@ -26,14 +27,7 @@ export class GamesOwnedService {
     }
 
     private _validateSchema(ownedGames: Array<GameOwnedDto>): Array<GameOwnedDto> {
-        const result = gameOwnedsSchema.safeParse(ownedGames)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse OwnedGames from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(gameOwnedSchema, ownedGames, this.LOGGER)
     }
 
     // #region methods

@@ -5,5 +5,3 @@ export const tagSchema = z.object({
     name: z.string(),
     categoryId: z.number(),
 })
-
-export const tagsSchema = z.array(tagSchema)

@@ -1,7 +1,8 @@
 import { ResultSet } from '@libsql/client'
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { invitationsSchema } from '../../../common/schemas/index.js'
+import { invitationSchema } from '../../../common/schemas/index.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 import type { CreateInvitationBody, CreateInvitationByUsernameBody, InvitationDto } from '../../../common/types/invitation.type.js'
@@ -23,14 +24,8 @@ export class InvitationsService {
             expiresAt: String(row[5]),
             groupPersonId: row[6] === null || row[6] === undefined ? null : Number(row[6]),
         }))
-        const result = invitationsSchema.safeParse(invitations)
 
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse invitations from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(invitationSchema, invitations, this.LOGGER)
     }
 
     async getInvitations(accountId: number): Promise<Array<InvitationDto>> {

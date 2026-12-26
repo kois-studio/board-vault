@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger'
-import { IsDateString, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator'
+import { IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator'
+
+import { IsReadableDate } from '../validators/is-readable-date.js'
 
 /** The most a copy can have cost, in euros: enough for any game, and keeps totals readable (#350). */
 export const PURCHASE_PRICE_MAX = 10_000
@@ -25,7 +27,7 @@ export class GameOwnedDto {
 
     @ApiProperty({ example: '2021-01-01', description: 'The date the game was purchased.' })
     @IsOptional()
-    @IsDateString()
+    @IsReadableDate()
     purchaseDate: string | null
 
     @ApiProperty({ example: 'I got this as a gift from my friend.', description: 'Any notes about the purchase.' })

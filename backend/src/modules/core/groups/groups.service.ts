@@ -1,7 +1,8 @@
 import { ResultSet } from '@libsql/client'
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 
-import { groupsSchema } from '../../../common/schemas/index.js'
+import { groupSchema } from '../../../common/schemas/index.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { DatabaseService } from '../../common/database/database.service.js'
 
 import type { CreateGroupBody, GroupDto, UpdateGroupBody } from '../../../common/types/group.type.js'
@@ -26,14 +27,7 @@ export class GroupsService {
     }
 
     private _validateSchema(groups: Array<GroupDto>): Array<GroupDto> {
-        const result = groupsSchema.safeParse(groups)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse Groups from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(groupSchema, groups, this.LOGGER)
     }
 
     // #region methods

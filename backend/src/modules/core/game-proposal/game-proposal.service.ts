@@ -2,7 +2,8 @@ import { ResultSet } from '@libsql/client'
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 
 import { requireEditionLanguage, validateOtherTitles } from '../../../common/i18n/edition-language.js'
-import { gameProposalsSchema } from '../../../common/schemas/db-game-proposal.schema.js'
+import { gameProposalSchema } from '../../../common/schemas/db-game-proposal.schema.js'
+import { readableRows } from '../../../common/utils/readable-rows.js'
 import { cacheKeys } from '../../common/cache/cache-keys.js'
 import { CacheService } from '../../common/cache/cache.service.js'
 import { DatabaseService } from '../../common/database/database.service.js'
@@ -78,14 +79,7 @@ export class GameProposalService {
     }
 
     private _validateSchema(proposals: Array<GameProposalDto>): Array<GameProposalDto> {
-        const result = gameProposalsSchema.safeParse(proposals)
-
-        if (!result.success) {
-            this.LOGGER.error('Failed to parse GameProposals from database')
-            return []
-        }
-
-        return result.data
+        return readableRows(gameProposalSchema, proposals, this.LOGGER)
     }
 
     async getGameProposals(): Promise<Array<GameProposalDto>> {

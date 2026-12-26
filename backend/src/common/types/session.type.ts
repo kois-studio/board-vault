@@ -6,7 +6,6 @@ import {
     ArrayUnique,
     IsArray,
     IsBoolean,
-    IsISO8601,
     IsIn,
     IsInt,
     IsOptional,
@@ -17,6 +16,8 @@ import {
     ValidateIf,
     ValidateNested,
 } from 'class-validator'
+
+import { IsReadableDate } from '../validators/is-readable-date.js'
 
 import { GameResultEntryDto, MeetGameBringerDto, MeetGameVotesDto } from './meet.type.js'
 
@@ -100,7 +101,7 @@ export class CreatePlaySessionBody {
     groupId: number
 
     @ApiProperty({ example: '2026-08-16T19:30:00.000Z' })
-    @IsISO8601()
+    @IsReadableDate()
     sessionDate: string
 
     @ApiProperty({ example: 'Europe/Madrid' })
@@ -158,7 +159,7 @@ export class CreateScheduledSessionBody {
     groupId: number
 
     @ApiProperty({ example: '2026-08-21T19:30:00.000Z' })
-    @IsISO8601()
+    @IsReadableDate()
     sessionDate: string
 
     @ApiProperty({ example: 'Europe/Madrid' })

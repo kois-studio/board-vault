@@ -4,14 +4,16 @@ import { SUPPORTED_LOCALES } from '../i18n/locale.js'
 
 export const userSchema = z.object({
     id: z.number().int().nonnegative(),
-    email: z.string().email(),
+    // Clerk owns and verifies the email (ADR-0017); a stricter rule here would hide accounts it accepts.
+    email: z.string().min(1),
     username: z.string().min(4),
     // Ana, Pau or Leo are names too; the profile form asks for at least 1 character (#125).
     displayName: z.string().min(1),
     avatar: z.object({
         backgroundColor: z.string(),
-        iconName: z.string().nullable(),
-        emoji: z.string().nullable(),
+        // Older rows may lack the part the avatar does not use.
+        iconName: z.string().nullable().default(null),
+        emoji: z.string().nullable().default(null),
         type: z.enum(['icon', 'emoji', 'initials']),
         initials: z.string(),
     }),
@@ -20,5 +22,3 @@ export const userSchema = z.object({
     isAdmin: z.boolean(),
     locale: z.enum(SUPPORTED_LOCALES).nullable(),
 })
-
-export const usersSchema = z.array(userSchema)

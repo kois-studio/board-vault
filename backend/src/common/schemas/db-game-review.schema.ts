@@ -6,5 +6,3 @@ export const gameReviewSchema = z.object({
     review: z.number().int().nonnegative(),
     reviewDate: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
 })
-
-export const gameReviewsSchema = z.array(gameReviewSchema)

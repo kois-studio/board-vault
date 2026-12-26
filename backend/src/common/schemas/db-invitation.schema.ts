@@ -8,5 +8,3 @@ export const invitationSchema = z.object({
     sentAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
     expiresAt: z.string().refine(date => !isNaN(Date.parse(date)), { message: 'Invalid date format' }),
 })
-
-export const invitationsSchema = z.array(invitationSchema)
