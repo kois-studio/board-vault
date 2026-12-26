@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { firstValueFrom, type Observable } from 'rxjs'
 import { Api } from '../../api/api'
 import type {
+    ChangeSessionInviteRequest,
     GameCompleteType,
     GameResultEntryType,
     GameType,
@@ -15,7 +16,6 @@ import type {
     PublicUserType,
     RecommendationsType,
     SessionRecording,
-    UpdateSessionAttendeesRequest,
     UserType,
 } from '../../api/api.types'
 import { ImageProfileComponent } from '../../components/image-profile/image-profile.component'
@@ -65,9 +65,10 @@ export type SessionPerson = {
 
 /**
  * Why the last change to who is invited was not saved, or may not have been. The message sits under the invite
- * chips and the chip that was pressed points to it. `checked` says whether the night could be read again afterwards.
+ * chips and the chip that was pressed points to it. `checked` says whether the night could be read again afterwards,
+ * and `changed` that it was refused because someone else had changed the night, which now shows as stored.
  */
-export type InviteSaveError = { key: string; name: string; adding: boolean; maybeSaved: boolean; checked: boolean }
+export type InviteSaveError = { key: string; name: string; adding: boolean; maybeSaved: boolean; checked: boolean; changed?: boolean }
 
 type ResultDraft = Record<string, { isWinner: boolean; score: number | null }>
 
@@ -716,9 +717,10 @@ export class MeetViewComponent {
     }
 
     get attendeeCount(): number {
-        return this.isGroupPersonSession ? (this.meetData?.participants?.length ?? 0) : (this.meetData?.attendees.length ?? 0)
+        return (this.meetData?.participants?.length ?? 0) + (this.meetData?.attendees.length ?? 0)
     }
 
+    /** Group people are invited; accounts may be too, on a night corrected to add someone without an account (#460). */
     get isGroupPersonSession(): boolean {
         return (this.meetData?.participants?.length ?? 0) > 0
     }
@@ -737,9 +739,9 @@ export class MeetViewComponent {
     }
 
     get attendedCount(): number {
-        return this.isGroupPersonSession
-            ? (this.meetData?.participantStatuses?.filter((attendee) => attendee.attendanceStatus === 'attended').length ?? 0)
-            : (this.meetData?.attendeeStatuses.filter((attendee) => attendee.attendanceStatus === 'attended').length ?? 0)
+        return [...(this.meetData?.participantStatuses ?? []), ...(this.meetData?.attendeeStatuses ?? [])].filter(
+            (attendee) => attendee.attendanceStatus === 'attended',
+        ).length
     }
 
     /** The counts under the session title. */
@@ -784,21 +786,32 @@ export class MeetViewComponent {
 
     // #region People
 
+    /** The last group person was taken off on this page: they are still offered, to invite them again. */
+    #hadGroupPeople = false
+
+    get #offersGroupPeople(): boolean {
+        return this.isGroupPersonSession || this.#hadGroupPeople
+    }
+
     /** Everyone invited, in group order. */
     get invitedPeople(): Array<SessionPerson> {
         if (!this.meetData) return []
-        if (this.isGroupPersonSession) {
-            const invited = new Set(this.meetData.participants ?? [])
-            return this.groupPeople.filter((person) => invited.has(person.person.id)).map((person) => this.#fromGroupPerson(person))
-        }
+        if (this.#offersGroupPeople) return this.recordedPeople(this.meetData.attendees, this.meetData.participants ?? [])
         const invited = new Set(this.meetData.attendees)
         return (this.groupData?.members ?? []).filter((member) => invited.has(member.id)).map((member) => this.#fromAccount(member))
     }
 
-    /** Everyone who could be invited: the members, or the group people. */
-    get invitablePeople(): Array<SessionPerson> {
-        if (this.isGroupPersonSession) {
-            return this.groupPeople.filter(canTakePart).map((person) => this.#fromGroupPerson(person))
+    /** Everyone who could be invited: the members, or the group people. Whoever is invited by account shows once, as that account. */
+    get invitablePeople(): Array<SessionPerson & { slot?: string }> {
+        if (this.#offersGroupPeople) {
+            const accounts = this.invitedPeople.filter((person) => person.personId === null)
+            const people = this.groupPeople.filter(canTakePart).map((person) => {
+                const account = accounts.find((entry) => entry.accountId === person.person.accountId)
+                return account && !this.meetData?.participants?.includes(person.person.id)
+                    ? { ...account, slot: `p${person.person.id}` }
+                    : this.#fromGroupPerson(person)
+            })
+            return [...people, ...accounts.filter((account) => !people.some((person) => person.key === account.key))]
         }
         return (this.groupData?.members ?? []).map((member) => this.#fromAccount(member))
     }
@@ -829,6 +842,7 @@ export class MeetViewComponent {
     get inviteSaveErrorMessage(): string | null {
         const error = this.inviteSaveError()
         if (!error) return null
+        if (error.changed) return nightChangedMessage()
         if (error.maybeSaved) {
             return error.checked
                 ? $localize`:Under the invite editor of a game night, when Board Vault did not answer in time, so inviting or removing the person may or may not be saved; the night was read again and the list shows what is stored:We couldn’t confirm the change for ${error.name}:name: was saved. The list shows what is stored.`
@@ -1161,12 +1175,18 @@ export class MeetViewComponent {
         const currentUserId = this.userData?.id
         if (!currentUserId || !this.meetData) return null
 
-        if (this.isGroupPersonSession) {
-            const currentPersonId = this.groupPeople.find((person) => person.person.accountId === currentUserId)?.person.id
-            return this.meetData.participantStatuses?.find((attendee) => attendee.groupPersonId === currentPersonId)?.rsvpStatus ?? null
-        }
+        return (this.#myAccountStatus ?? this.#myPersonStatus)?.rsvpStatus ?? null
+    }
 
-        return this.meetData.attendeeStatuses.find((attendee) => attendee.accountId === currentUserId)?.rsvpStatus ?? null
+    /** Your invitation by account: it answers before the one as a group person, as in the API. */
+    get #myAccountStatus() {
+        return this.meetData?.attendeeStatuses.find((attendee) => attendee.accountId === this.userData?.id)
+    }
+
+    /** Your invitation as a group person of this group. */
+    get #myPersonStatus() {
+        const myPersonId = this.groupPeople.find((person) => person.person.accountId === this.userData?.id)?.person.id
+        return this.meetData?.participantStatuses?.find((attendee) => attendee.groupPersonId === myPersonId)
     }
 
     /**
@@ -1187,23 +1207,10 @@ export class MeetViewComponent {
     }
 
     get canLeaveFeedback(): boolean {
-        if (this.isGroupPersonSession) {
-            const currentPersonId = this.groupPeople.find((person) => person.person.accountId === this.userData?.id)?.person.id
-            return Boolean(
-                this.meetData?.status === 'completed' &&
-                    currentPersonId !== undefined &&
-                    this.meetData.participantStatuses?.some(
-                        (attendee) => attendee.groupPersonId === currentPersonId && attendee.attendanceStatus === 'attended',
-                    ),
-            )
-        }
-
         return Boolean(
             this.meetData?.status === 'completed' &&
                 this.userData &&
-                this.meetData.attendeeStatuses.some(
-                    (attendee) => attendee.accountId === this.userData?.id && attendee.attendanceStatus === 'attended',
-                ),
+                [this.#myAccountStatus, this.#myPersonStatus].some((attendee) => attendee?.attendanceStatus === 'attended'),
         )
     }
 
@@ -1219,24 +1226,27 @@ export class MeetViewComponent {
     getGameParticipantIds(gameId: number): Array<number> {
         const recorded = this.meetData?.playedGameParticipants.find((game) => game.gameId === gameId)?.participantIds
         if (recorded) return recorded
+        // Only group people are recorded as playing it: no account did.
+        if (playersOfGame(this.meetData?.playedGamePersonParticipants, gameId).length > 0) return []
 
-        const attendedIds = this.meetData?.attendeeStatuses
+        const attendedIds = (this.meetData?.attendeeStatuses ?? [])
             .filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.accountId)
-        if (attendedIds && attendedIds.length > 0) return attendedIds
+        if (this.attendedCount > 0) return attendedIds
         // Everyone declined, and yet a game is being marked: offer everyone invited, as a game needs a player.
-        return this.comingAccountIds.length > 0 ? this.comingAccountIds : [...(this.meetData?.attendees ?? [])]
+        return this.comingCount > 0 ? this.comingAccountIds : [...(this.meetData?.attendees ?? [])]
     }
 
     getGameParticipantPersonIds(gameId: number): Array<number> {
         const recorded = this.meetData?.playedGamePersonParticipants?.find((game) => game.gameId === gameId)?.participantIds
         if (recorded) return recorded
+        if (playersOfGame(this.meetData?.playedGameParticipants, gameId).length > 0) return []
 
-        const attendedIds = this.meetData?.participantStatuses
-            ?.filter((attendee) => attendee.attendanceStatus === 'attended')
+        const attendedIds = (this.meetData?.participantStatuses ?? [])
+            .filter((attendee) => attendee.attendanceStatus === 'attended')
             .map((attendee) => attendee.groupPersonId)
-        if (attendedIds && attendedIds.length > 0) return attendedIds
-        return this.comingPersonIds.length > 0 ? this.comingPersonIds : [...(this.meetData?.participants ?? [])]
+        if (this.attendedCount > 0) return attendedIds
+        return this.comingCount > 0 ? this.comingPersonIds : [...(this.meetData?.participants ?? [])]
     }
 
     isGameParticipant(gameId: number, memberId: number): boolean {
@@ -1270,14 +1280,14 @@ export class MeetViewComponent {
 
     isGroupPersonAttendeeRemovalBlocked(personId: number): boolean {
         if (!this.meetData?.participants?.includes(personId)) return false
-        if (this.meetData.participants.length <= 1) return true
+        if (this.attendeeCount <= 1) return true
         return Boolean(this.meetData.playedGamePersonParticipants?.some((game) => game.participantIds.includes(personId)))
     }
 
     getGroupPersonToggleLabel(personId: number): string {
         const name = this.#groupPersonName(personId)
         if (!this.meetData?.participants?.includes(personId)) return inviteAddLabel(name)
-        if (this.meetData.participants.length <= 1) return inviteLastLabel(name)
+        if (this.attendeeCount <= 1) return inviteLastLabel(name)
         if (this.meetData.playedGamePersonParticipants?.some((game) => game.participantIds.includes(personId))) {
             return invitePlayedLabel(name)
         }
@@ -1286,7 +1296,7 @@ export class MeetViewComponent {
 
     isAttendeeRemovalBlocked(memberId: number): boolean {
         if (!this.meetData?.attendees.includes(memberId)) return false
-        if (this.meetData.attendees.length <= 1) return true
+        if (this.attendeeCount <= 1) return true
         return this.meetData.playedGameParticipants.some((game) => game.participantIds.includes(memberId))
     }
 
@@ -1301,7 +1311,7 @@ export class MeetViewComponent {
     getAttendeeToggleLabel(memberId: number): string {
         const name = this.#memberName(memberId)
         if (!this.meetData?.attendees.includes(memberId)) return inviteAddLabel(name)
-        if (this.meetData.attendees.length <= 1) return inviteLastLabel(name)
+        if (this.attendeeCount <= 1) return inviteLastLabel(name)
         if (this.meetData.playedGameParticipants.some((game) => game.participantIds.includes(memberId))) {
             return invitePlayedLabel(name)
         }
@@ -1358,16 +1368,10 @@ export class MeetViewComponent {
         this.isUpdatingRsvp = true
         try {
             const result = await firstValueFrom(this.api.updateSessionRsvp(this.meetData.id, { rsvpStatus }))
-            if (this.isGroupPersonSession) {
-                const currentPersonId = this.groupPeople.find((person) => person.person.accountId === this.userData?.id)?.person.id
-                const attendeeStatus = this.meetData.participantStatuses?.find((attendee) => attendee.groupPersonId === currentPersonId)
-                if (attendeeStatus)
-                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGamePersonParticipants, currentPersonId)
-            } else {
-                const attendeeStatus = this.meetData.attendeeStatuses.find((attendee) => attendee.accountId === this.userData?.id)
-                if (attendeeStatus)
-                    this.#showAnswer(attendeeStatus, result.rsvpStatus, this.meetData.playedGameParticipants, this.userData?.id)
-            }
+            const account = this.#myAccountStatus
+            const person = this.#myPersonStatus
+            if (account) this.#showAnswer(account, result.rsvpStatus, this.meetData.playedGameParticipants, account.accountId)
+            else if (person) this.#showAnswer(person, result.rsvpStatus, this.meetData.playedGamePersonParticipants, person.groupPersonId)
             this.#refreshShownPlays()
             this.toastService.success(rsvpToast(result.rsvpStatus))
             // Home and Upcoming show your answer too.
@@ -1492,7 +1496,7 @@ export class MeetViewComponent {
     }
 
     get comingCount(): number {
-        return this.isGroupPersonSession ? this.comingPersonIds.length : this.comingAccountIds.length
+        return this.comingPersonIds.length + this.comingAccountIds.length
     }
 
     get totalGames(): Array<GameCompleteType & { active: boolean }> {
@@ -1514,6 +1518,10 @@ export class MeetViewComponent {
                     const linkedMember = this.groupData.members.find((member) => member.id === person.person.accountId)
                     for (const game of linkedMember?.games ?? []) availableGameIds.add(game.id)
                 }
+            }
+            const comingAccounts = new Set(this.comingAccountIds)
+            for (const member of this.groupData.members) {
+                if (comingAccounts.has(member.id)) for (const game of member.games) availableGameIds.add(game.id)
             }
             const personGames = new Map<number, GameCompleteType & { active: boolean }>()
             for (const game of this.groupPersonCatalog) personGames.set(game.id, { ...game, active: availableGameIds.has(game.id) })
@@ -1738,7 +1746,8 @@ export class MeetViewComponent {
     /** Loads suggestions for a scheduled night from the people coming; the latest request wins. */
     async loadSuggestions(): Promise<void> {
         const meet = this.meetData
-        if (meet?.status !== 'scheduled' || this.comingCount === 0) {
+        const coming = this.isGroupPersonSession ? this.comingPersonIds : this.comingAccountIds
+        if (meet?.status !== 'scheduled' || coming.length === 0) {
             // Nobody coming: nothing to suggest, and the API needs at least one person.
             this.suggestionsRequest++
             this.suggestions.set(null)
@@ -1752,8 +1761,8 @@ export class MeetViewComponent {
         try {
             const result = await firstValueFrom(
                 this.isGroupPersonSession
-                    ? this.api.getParticipantRecommendations({ groupId: meet.groupId, groupPersonIds: this.comingPersonIds })
-                    : this.api.getRecommendations({ groupId: meet.groupId, attendeeIds: this.comingAccountIds }),
+                    ? this.api.getParticipantRecommendations({ groupId: meet.groupId, groupPersonIds: coming })
+                    : this.api.getRecommendations({ groupId: meet.groupId, attendeeIds: coming }),
             )
             if (request === this.suggestionsRequest) this.suggestions.set(result)
         } catch {
@@ -1814,7 +1823,7 @@ export class MeetViewComponent {
 
         if (this.isAttendeeRemovalBlocked(memberId)) {
             this.toastService.error(
-                this.meetData.attendees.length <= 1
+                this.attendeeCount <= 1
                     ? $localize`:Toast when you try to uninvite the only person invited to a game night:A session must retain at least one attendee.`
                     : $localize`:Toast when you try to uninvite a person who played a game on the night:Remove this person from played games before removing them from the session.`,
             )
@@ -1822,34 +1831,35 @@ export class MeetViewComponent {
         }
 
         const adding = !this.meetData.attendees.includes(memberId)
-        const attendeeIds = adding ? [...this.meetData.attendees, memberId] : this.meetData.attendees.filter((id) => id !== memberId)
-        return this.#saveInvites({ key: `a${memberId}`, name: this.#memberName(memberId), adding }, { attendeeIds })
+        return this.#saveInvite({ key: `a${memberId}`, name: this.#memberName(memberId), adding }, { accountId: memberId, invited: adding })
     }
 
     async onClickGroupPerson(personId: number): Promise<boolean> {
-        if (!this.meetData || !this.isGroupPersonSession || !this.canShapeNight || this.isPersistingChanges) return false
+        if (!this.meetData || !this.#offersGroupPeople || !this.canShapeNight || this.isPersistingChanges) return false
 
         if (this.isGroupPersonAttendeeRemovalBlocked(personId)) {
             this.toastService.error(
-                this.meetData.participants?.length === 1
+                this.attendeeCount <= 1
                     ? $localize`:Toast when you try to uninvite the only person invited to a game night:A session must retain at least one attendee.`
                     : $localize`:Toast when you try to uninvite a person who played a game on the night:Remove this person from played games before removing them from the session.`,
             )
             return false
         }
 
-        const participants = this.meetData.participants ?? []
-        const adding = !participants.includes(personId)
-        const groupPersonIds = adding ? [...participants, personId] : participants.filter((id) => id !== personId)
-        return this.#saveInvites({ key: `p${personId}`, name: this.#groupPersonName(personId), adding }, { groupPersonIds })
+        const adding = !this.meetData.participants?.includes(personId)
+        return this.#saveInvite(
+            { key: `p${personId}`, name: this.#groupPersonName(personId), adding },
+            { groupPersonId: personId, invited: adding },
+        )
     }
 
     /**
-     * Saves who is invited. The chips keep showing what is stored until the answer comes, and only then change. A
-     * change that wasn't saved leaves them as they were and says so under them. When the outcome is unknown (no
-     * answer in time), the night is read again so they show what is stored. True once a save was sent and answered.
+     * Invites one person or takes them off; everyone else stays as stored (#459, #460). The chips keep showing what is
+     * stored until the answer comes, and only then change. A change that wasn't saved leaves them as they were and says
+     * so under them. When the outcome is unknown (no answer in time) or the change was refused, the night is read again
+     * so they show what is stored. True once a save was sent and answered.
      */
-    async #saveInvites(change: Pick<InviteSaveError, 'key' | 'name' | 'adding'>, body: UpdateSessionAttendeesRequest): Promise<boolean> {
+    async #saveInvite(change: Pick<InviteSaveError, 'key' | 'name' | 'adding'>, body: ChangeSessionInviteRequest): Promise<boolean> {
         const meet = this.meetData
         if (!meet) return false
 
@@ -1857,17 +1867,16 @@ export class MeetViewComponent {
         this.invitePendingKey.set(change.key)
         this.isPersistingChanges = true
         try {
-            const result = await firstValueFrom(this.api.updateSessionAttendees(meet.id, body))
+            const stored = await firstValueFrom(this.api.changeSessionInvite(meet.id, body))
             if (this.meetData !== meet) return true
-            if (body.groupPersonIds) meet.participants = [...(result.groupPersonIds ?? body.groupPersonIds)]
-            else meet.attendees = [...result.attendeeIds]
-            this.#refreshShownPlays()
-            if (this.meetDataCopyOriginal) {
-                this.meetDataCopyOriginal.attendees = [...meet.attendees]
-                this.meetDataCopyOriginal.participants = [...(meet.participants ?? [])]
-            }
-            void this.loadSuggestions()
+            this.#showStoredInvites(meet, stored)
         } catch (error) {
+            if (error instanceof HttpErrorResponse && (error.status === 400 || error.status === 409)) {
+                const changed = await this.#readNightIfChanged(meet, change.adding && error.status === 400)
+                if (this.destroyRef.destroyed || (this.meetData !== meet && !changed)) return true
+                this.inviteSaveError.set({ ...change, maybeSaved: false, checked: changed, changed })
+                return true
+            }
             const maybeSaved = isSaveOutcomeUnknown(error)
             const checked = maybeSaved && (await this.#readInvitesAgain(meet))
             if (this.meetData !== meet) return true
@@ -1876,6 +1885,10 @@ export class MeetViewComponent {
             this.invitePendingKey.set(null)
             this.isPersistingChanges = false
             this.changeDetector.markForCheck()
+        }
+        if (this.#missesInvited) {
+            this.#missesInvited = false
+            if (!this.destroyRef.destroyed) await this.loadMeetDetails(meet.id, true)
         }
         return true
     }
@@ -1888,13 +1901,61 @@ export class MeetViewComponent {
         try {
             const stored = await firstValueFrom(this.api.getSessionDetailsById(meet.id))
             if (this.meetData !== meet) return false
-            meet.attendees = [...stored.attendees]
-            meet.participants = stored.participants ? [...stored.participants] : stored.participants
-            if (this.meetDataCopyOriginal) {
-                this.meetDataCopyOriginal.attendees = [...meet.attendees]
-                this.meetDataCopyOriginal.participants = [...(meet.participants ?? [])]
-            }
-            void this.loadSuggestions()
+            this.#showStoredInvites(meet, stored)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /** Someone else invited a person this page has not read: they joined the group, or were added to it, meanwhile. */
+    #missesInvited = false
+
+    /** Takes who is invited from the night as stored. Those already shown keep their answer and whether they came. */
+    #showStoredInvites(meet: MeetWithAttendeesAndGamesType, stored: MeetWithAttendeesAndGamesType): void {
+        this.#hadGroupPeople ||= this.isGroupPersonSession
+        const isNew = (id: number, shown: Array<number> | undefined) => this.groupData !== null && !shown?.includes(id)
+        this.#missesInvited =
+            stored.attendees.some((id) => isNew(id, meet.attendees) && !this.groupData?.members.some((member) => member.id === id)) ||
+            (stored.participants ?? []).some(
+                (id) => isNew(id, meet.participants) && !this.groupPeople.some((person) => person.person.id === id),
+            )
+        meet.attendees = [...stored.attendees]
+        meet.participants = stored.participants ? [...stored.participants] : stored.participants
+        meet.attendeeStatuses = stored.attendeeStatuses.map(
+            (status) => meet.attendeeStatuses.find((shown) => shown.accountId === status.accountId) ?? status,
+        )
+        meet.participantStatuses = stored.participantStatuses?.map(
+            (status) => meet.participantStatuses?.find((shown) => shown.groupPersonId === status.groupPersonId) ?? status,
+        )
+        if (this.meetDataCopyOriginal) {
+            this.meetDataCopyOriginal.attendees = [...meet.attendees]
+            this.meetDataCopyOriginal.participants = [...(meet.participants ?? [])]
+        }
+        // Whoever is taken off no longer votes or brings games.
+        meet.gameVotes = stored.gameVotes
+        meet.gameBringers = stored.gameBringers
+        this.#refreshShownPlays()
+        void this.loadSuggestions()
+    }
+
+    /**
+     * After a refused change: loads the whole night again, with its group, if someone else had changed it. True if so.
+     * `outOfDate`: refused because the person left the group, which the night itself does not show.
+     */
+    async #readNightIfChanged(meet: MeetWithAttendeesAndGamesType, outOfDate: boolean): Promise<boolean> {
+        try {
+            const night = await firstValueFrom(this.api.getSessionDetailsById(meet.id))
+            if (this.meetData !== meet) return false
+            if (
+                !outOfDate &&
+                night.status === meet.status &&
+                invitedKey(night) === invitedKey(meet) &&
+                playedKey(night) === playedKey(meet)
+            )
+                return false
+            this.#hadGroupPeople ||= this.isGroupPersonSession
+            await this.loadMeetDetails(meet.id, true)
             return true
         } catch {
             return false
@@ -1918,6 +1979,7 @@ export class MeetViewComponent {
         return (
             member?.displayName ||
             member?.username ||
+            this.groupPeople.find((candidate) => candidate.person.accountId === memberId)?.person.displayName ||
             $localize`:Stands for a member whose name is not known, in a button label such as Add this member to session attendees:this member`
         )
     }
@@ -2097,11 +2159,7 @@ export class MeetViewComponent {
                 )
                 return
             }
-            this.actionError.set(
-                read?.changed
-                    ? $localize`:Error on a game night's page when marking a game or a player could not be saved because someone else changed the night:The game night changed meanwhile. You now see what is saved.`
-                    : errorMessage,
-            )
+            this.actionError.set(read?.changed ? nightChangedMessage() : errorMessage)
             if (errorToast) this.toastService.error(errorToast)
         } finally {
             this.changeDetector.markForCheck()
@@ -2168,6 +2226,10 @@ export class MeetViewComponent {
                 if (current()) this.changeDetector.markForCheck()
             })
     }
+}
+
+function nightChangedMessage(): string {
+    return $localize`:Error on a game night's page when marking a game or a player could not be saved because someone else changed the night:The game night changed meanwhile. You now see what is saved.`
 }
 
 /** Everyone invited, whatever the order. */

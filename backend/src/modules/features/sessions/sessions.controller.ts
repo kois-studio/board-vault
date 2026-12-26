@@ -45,6 +45,7 @@ import {
     UpdateSessionShortlistBody,
     MarkPlayedGameBody,
     ChangeGamePlayerBody,
+    ChangeSessionInviteBody,
     UpdateSessionPlayedGamesBody,
     UpdateSessionRsvpBody,
     UpdateSessionAttendanceBody,
@@ -142,7 +143,12 @@ export class SessionsController {
     @UseGuards(RateLimitGuard)
     @Patch(':sessionId/attendees')
     @RateLimit(RATE_LIMITS.editSession)
-    @ApiOperation({ summary: 'Replace the attendees of an editable session' })
+    @ApiOperation({
+        summary: 'Replace the attendees of an editable session',
+        description:
+            'A list left out stays as it is. Replaced by the route for one person: a list read earlier undoes later invites (#459).',
+        deprecated: true,
+    })
     @ApiResponse({ status: 200, type: SessionAttendeesUpdatedDto })
     @ApiResponse({ status: 400, description: 'The session must retain at least one group member.' })
     @ApiResponse({ status: 403, description: 'Only the organizer or the group owner may change who is invited (ADR-0019).' })
@@ -152,6 +158,22 @@ export class SessionsController {
         @Body() body: UpdateSessionAttendeesBody,
     ) {
         return this.sessionsService.updateSessionAttendees(request.user.userId, sessionId, body)
+    }
+
+    @UseGuards(RateLimitGuard)
+    @Patch(':sessionId/invites')
+    @RateLimit(RATE_LIMITS.editSession)
+    @ApiOperation({ summary: 'Invite one person to an editable session, or take them off it' })
+    @ApiResponse({ status: 200, type: MeetWithAttendeesAndGames, description: 'The night as it is stored now.' })
+    @ApiResponse({ status: 400, description: 'The person is not in the group, played a game, or is the only one left.' })
+    @ApiResponse({ status: 403, description: 'Only the organizer or the group owner may change who is invited (ADR-0019).' })
+    @ApiResponse({ status: 409, description: 'The night was started, finished or cancelled meanwhile.' })
+    changeSessionInvite(
+        @Req() request: { user: { userId: number } },
+        @Param('sessionId', ParseIntPipe) sessionId: number,
+        @Body() body: ChangeSessionInviteBody,
+    ) {
+        return this.sessionsService.changeSessionInvite(request.user.userId, sessionId, body)
     }
 
     @UseGuards(RateLimitGuard)

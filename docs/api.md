@@ -268,6 +268,13 @@ The games and plays are sent in the order they were played (#379), and that
 order is kept. `GET /sessions/:sessionId/recording` returns the ordered plays and a revision.
 `PUT /sessions/:sessionId/recording` atomically corrects a recording and requires
 that revision; the order of its plays becomes the night's order.
+People are invited one at a time too (#459, #460):
+`PATCH /sessions/:sessionId/invites` invites or takes off one account
+(`accountId`) or group person (`groupPersonId`), leaves everyone else as they
+are and answers the night as stored. Whoever played a game, and the last person,
+stay invited (400). The deprecated `PATCH /sessions/:sessionId/attendees`, which
+replaces whole lists, stays for pages opened before that change; a list left out
+stays as it is, so a night with both accounts and group people keeps both.
 On a night going on, games are recorded one by one (#459), so people recording
 at the same time keep each other's games, players and results:
 `PUT /sessions/:sessionId/played-games/:gameId` marks a game with its players

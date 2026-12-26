@@ -146,6 +146,9 @@ export type PlayedGameChange =
     | { type: 'unmark' }
     | { type: 'player'; accountId: number | null; groupPersonId: number | null; played: boolean }
 
+/** One person of a night: a member account, or a group person. */
+export type Invitee = { accountId: number } | { groupPersonId: number }
+
 /** Game sessions (`Meet` tables): attendees, played games, and per-account games. */
 export class SessionQueries {
     constructor(private readonly database: DatabaseService) {}
@@ -1617,6 +1620,88 @@ export class SessionQueries {
             `,
             args: [meetId, groupId],
         })
+    }
+
+    /**
+     * Invites one person, or takes them off, against what is stored at that moment: everyone else stays invited, with
+     * their answer (#459, #460). Someone already invited through their other identity (account or linked group person)
+     * is not invited twice. The history entry is written only if something changed.
+     */
+    async changeInvite(
+        meetId: number,
+        expectedStatus: 'scheduled' | 'active',
+        invitee: Invitee,
+        invited: boolean,
+        activity: GroupActivityEntry,
+    ): Promise<'changed' | 'unchanged' | 'conflict' | 'played' | 'last-person'> {
+        const isAccount = 'accountId' in invitee
+        const id = isAccount ? invitee.accountId : invitee.groupPersonId
+        const [table, column, played] = isAccount
+            ? ['MeetAttendee', 'accountId', 'MeetAccountGame']
+            : ['MeetPersonAttendee', 'groupPersonId', 'MeetPersonGame']
+        const transaction = await this.database.transaction('write')
+
+        try {
+            const statusGuard = await transaction.execute({
+                sql: 'UPDATE Meet SET updatedAt = CURRENT_TIMESTAMP WHERE id = ? AND status = ?',
+                args: [meetId, expectedStatus],
+            })
+
+            if (statusGuard.rowsAffected !== 1) {
+                await transaction.rollback()
+                return 'conflict'
+            }
+
+            const otherIdentity = isAccount
+                ? `SELECT 1 FROM MeetPersonAttendee a JOIN GroupPerson p ON p.id = a.groupPersonId WHERE a.meetId = ? AND p.accountId = ?`
+                : `SELECT 1 FROM MeetAttendee a JOIN GroupPerson p ON p.accountId = a.accountId WHERE a.meetId = ? AND p.id = ?`
+            const [state] = (
+                await transaction.execute({
+                    sql: `SELECT EXISTS (SELECT 1 FROM ${table} WHERE meetId = ? AND ${column} = ?),
+                        EXISTS (${otherIdentity}),
+                        EXISTS (SELECT 1 FROM ${played} WHERE meetId = ? AND ${column} = ?),
+                        (SELECT COUNT(*) FROM MeetAttendee WHERE meetId = ?) + (SELECT COUNT(*) FROM MeetPersonAttendee WHERE meetId = ?)`,
+                    args: [meetId, id, meetId, id, meetId, id, meetId, meetId],
+                })
+            ).rows
+            const isInvited = Number(state?.[0]) === 1
+
+            if (isInvited === invited || (invited && Number(state?.[1]) === 1)) {
+                await transaction.rollback()
+                return 'unchanged'
+            }
+            if (!invited && Number(state?.[2]) === 1) {
+                await transaction.rollback()
+                return 'played'
+            }
+            if (!invited && Number(state?.[3]) === 1) {
+                await transaction.rollback()
+                return 'last-person'
+            }
+
+            await transaction.batch(
+                invited
+                    ? [
+                          {
+                              sql: `INSERT INTO ${table} (meetId, ${column}, rsvpStatus, attendanceStatus) VALUES (?, ?, 'pending', 'unknown')`,
+                              args: [meetId, id],
+                          },
+                      ]
+                    : [
+                          { sql: `DELETE FROM ${table} WHERE meetId = ? AND ${column} = ?`, args: [meetId, id] },
+                          // Whoever is no longer invited no longer votes or brings games.
+                          ...forgetWhoIsNotComing('?', [meetId]),
+                      ],
+            )
+            await recordInTransaction(transaction, activity)
+            await transaction.commit()
+            return 'changed'
+        } catch (error) {
+            await transaction.rollback()
+            throw error
+        } finally {
+            transaction.close()
+        }
     }
 
     async replaceMeetAttendees(

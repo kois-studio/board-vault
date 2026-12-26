@@ -90,6 +90,11 @@ details.
   Administration. Spaces around a name are no longer saved.
 - Two people can record the same game night at once: marking a game or a player no
   longer erases the games, players and results someone else saved meanwhile.
+- Inviting someone to a game night, or taking them off, no longer undoes the
+  invitations changed meanwhile from another page.
+- On a game night with accounts and people added by name, changing one invitation
+  no longer removes every account, with their answers. The page now shows and
+  counts everyone invited, and lets them answer.
 
 ## 0.1.0 — 2026-11-11
 

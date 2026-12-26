@@ -57,7 +57,6 @@ import {
     recommendationsSchema,
     scheduledSessionCreatedSchema,
     sessionAttendanceUpdatedSchema,
-    sessionAttendeesUpdatedSchema,
     sessionCreatedSchema,
     sessionGameBringersUpdatedSchema,
     sessionGameProposedSchema,
@@ -98,6 +97,7 @@ import type {
     BrowseGamesResultType,
     CatalogueTagType,
     ChangeGamePlayerRequest,
+    ChangeSessionInviteRequest,
     ClerkSyncResultType,
     CollectionActivityWithGameDataType,
     CreateGameProposalType,
@@ -140,7 +140,6 @@ import type {
     ScheduledSessionCreatedType,
     ScheduleSessionRequest,
     SessionAttendanceUpdatedType,
-    SessionAttendeesUpdatedType,
     SessionCreatedType,
     SessionGameBringersUpdatedType,
     SessionGameProposedType,
@@ -156,7 +155,6 @@ import type {
     UpdateGameOwnedType,
     UpdateGameResultsRequest,
     UpdateSessionAttendanceRequest,
-    UpdateSessionAttendeesRequest,
     UpdateSessionRsvpRequest,
     UpdateSessionShortlistRequest,
     UpdateSessionStatusRequest,
@@ -381,10 +379,11 @@ export class Api {
             .pipe(map((response) => sessionStatusUpdatedSchema.parse(response)))
     }
 
-    updateSessionAttendees(sessionId: number, body: UpdateSessionAttendeesRequest) {
+    /** Invites one person to a night, or takes them off (#459, #460). Answers the night as it is stored. */
+    changeSessionInvite(sessionId: number, body: ChangeSessionInviteRequest) {
         return this.http
-            .patch<SessionAttendeesUpdatedType>(`${this.url}/sessions/${sessionId}/attendees`, body)
-            .pipe(map((response) => sessionAttendeesUpdatedSchema.parse(response)))
+            .patch<MeetWithAttendeesAndGamesType>(`${this.url}/sessions/${sessionId}/invites`, body)
+            .pipe(map((response) => meetDetailsSchema.parse(response)))
     }
 
     updateSessionShortlist(sessionId: number, body: UpdateSessionShortlistRequest) {

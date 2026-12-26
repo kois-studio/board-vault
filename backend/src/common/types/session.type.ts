@@ -252,6 +252,24 @@ export class UpdateSessionAttendeesBody {
     groupPersonIds?: Array<number>
 }
 
+export class ChangeSessionInviteBody {
+    @ApiProperty({ example: 1, required: false, description: 'A member account. Send exactly one of accountId or groupPersonId.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    accountId?: number
+
+    @ApiProperty({ example: 10, required: false, description: 'A group person.' })
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    groupPersonId?: number
+
+    @ApiProperty({ example: true, description: 'True to invite them, false to take them off the night.' })
+    @IsBoolean()
+    invited: boolean
+}
+
 export class SessionStatusUpdatedDto {
     @ApiProperty({ example: 12345 })
     sessionId: number

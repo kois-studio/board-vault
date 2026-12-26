@@ -533,22 +533,14 @@ export type UpdateSessionStatusRequest = {
     noGamesPlayed?: boolean
 }
 
-export type UpdateSessionAttendeesRequest = {
-    attendeeIds?: Array<number>
-    groupPersonIds?: Array<number>
-}
+/** One person to invite or take off a night: exactly one of `accountId` and `groupPersonId`. */
+export type ChangeSessionInviteRequest = { accountId?: number; groupPersonId?: number; invited: boolean }
 
 export type SessionStatusUpdatedType = {
     sessionId: number
     status: MeetType['status']
     /** Moved to now when a night is started or finished before its date. */
     sessionDate: string
-}
-
-export type SessionAttendeesUpdatedType = {
-    sessionId: number
-    attendeeIds: Array<number>
-    groupPersonIds?: Array<number>
 }
 
 export type UpdateSessionShortlistRequest = {

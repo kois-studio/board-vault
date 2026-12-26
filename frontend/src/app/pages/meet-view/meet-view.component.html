@@ -257,8 +257,10 @@
                                     <ng-template appAsyncReady>
                                         @if (playedGameDetails.length === 0) {
                                             <p class="rounded-lg border border-dashed border-bv-border p-4 text-sm text-bv-text-muted">
-                                                @if (canRunNight) {
+                                                @if (canRunNight && !requiresRecordingEditor) {
                                                     <ng-container i18n="Played games of a game night going on now, before any is marked">Nothing marked yet. Tap a game below when the group starts playing it.</ng-container>
+                                                } @else if (canRunNight && canCorrectRecording) {
+                                                    <ng-container i18n="Played games of a game night going on now, before any is recorded, when games are added with the button Edit games and players and not on this page">Nothing marked yet. Use Edit games and players to add what you play.</ng-container>
                                                 } @else if (canEditSession) {
                                                     <ng-container i18n="Played games of a game night, before any is marked">Nothing marked yet.</ng-container>
                                                 } @else {
@@ -693,7 +695,8 @@
 
                             @if (isEditingInvites && canShapeNight) {
                                 <div class="mt-3 flex flex-wrap gap-2" role="group" i18n-aria-label="Accessible name of the invite editor of a game night" aria-label="Who is invited">
-                                    @for (person of invitablePeople; track person.key) {
+                                    <!-- By slot: the chip stays, with its focus, when it goes from an account to its group person. -->
+                                    @for (person of invitablePeople; track person.slot ?? person.key) {
                                         <button
                                             type="button"
                                             class="app-chip"
