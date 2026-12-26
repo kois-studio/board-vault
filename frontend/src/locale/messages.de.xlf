@@ -4052,15 +4052,6 @@
         <target><ph id="0" equiv="title" disp="gameTitle(game)"/> zu deiner Sammlung hinzufügen</target>
       </segment>
     </unit>
-    <unit id="3084097958403820640">
-      <notes>
-        <note category="description">Toast when a game night would be left with nobody from the group</note>
-      </notes>
-      <segment state="translated">
-        <source>A session must have at least one group member</source>
-        <target>Ein Spieleabend braucht mindestens ein Mitglied der Gruppe</target>
-      </segment>
-    </unit>
     <unit id="3092077784471830251">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -4150,6 +4141,15 @@
       <segment state="translated">
         <source>How long it is kept</source>
         <target>Wie lange es gespeichert wird</target>
+      </segment>
+    </unit>
+    <unit id="3142037447373731376">
+      <notes>
+        <note category="description">Played games of a game night going on now, before any is recorded, when games are added with the button Edit games and players and not on this page</note>
+      </notes>
+      <segment state="translated">
+        <source>Nothing marked yet. Use Edit games and players to add what you play.</source>
+        <target>Noch nichts markiert. Nutze Spiele und Personen bearbeiten, um hinzuzufügen, was ihr spielt.</target>
       </segment>
     </unit>
     <unit id="3146136720193552750">
@@ -7596,15 +7596,6 @@
       <segment state="translated">
         <source>Review and claim</source>
         <target>Prüfen und übernehmen</target>
-      </segment>
-    </unit>
-    <unit id="4711284692648832970">
-      <notes>
-        <note category="description">Toast when the change to who came to a game night could not be saved</note>
-      </notes>
-      <segment state="translated">
-        <source>Could not save the attendee changes</source>
-        <target>Die Änderungen an der Teilnahme konnten nicht gespeichert werden</target>
       </segment>
     </unit>
     <unit id="4712661885347766172">

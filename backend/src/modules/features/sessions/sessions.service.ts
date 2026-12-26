@@ -32,6 +32,7 @@ import type {
     UpdateSessionPlayedGamesBody,
     MarkPlayedGameBody,
     ChangeGamePlayerBody,
+    ChangeSessionInviteBody,
     UpdateSessionAttendanceBody,
     UpdateSessionRsvpBody,
     UpdateSessionStatusBody,
@@ -374,10 +375,7 @@ export class SessionsService {
             'Only the organizer or the group owner can change who is invited',
         )
 
-        const attendeeIds = [...new Set(body.attendeeIds ?? [])]
-        const groupPersonIds = [...new Set(body.groupPersonIds ?? [])]
-
-        if (attendeeIds.length === 0 && groupPersonIds.length === 0) {
+        if (!body.attendeeIds?.length && !body.groupPersonIds?.length) {
             throw new BadRequestException('A session must retain at least one attendee')
         }
 
@@ -387,16 +385,21 @@ export class SessionsService {
             throw new BadRequestException(`Cannot edit attendees on a ${status} session`)
         }
 
+        // A list left out stays as it is: a night can have both accounts and group people (#460).
+        const existingAccountIds = await this.databaseService.sessions.getMeetAttendeeIds(sessionId)
+        const existingPersonIds = await this.getMeetPersonIds(sessionId)
+        const attendeeIds = [...new Set(body.attendeeIds ?? existingAccountIds)]
+        const groupPersonIds = [...new Set(body.groupPersonIds ?? existingPersonIds)]
+
         const groupId = Number(sessionRow[1])
         const memberIds = await this.databaseService.groups.getGroupMemberIds(groupId)
 
-        if (attendeeIds.some(accountId => !memberIds.includes(accountId))) {
+        if (body.attendeeIds?.some(accountId => !memberIds.includes(accountId))) {
             throw new BadRequestException('Every attendee must belong to the session group')
         }
 
         const people = groupPersonIds.length > 0 ? await this.getGroupPeople(groupId) : { rows: [] }
         const activePeople = new Set(people.rows.filter(row => row[10] === 'member').map(row => Number(row[0])))
-        const existingPersonIds = await this.getMeetPersonIds(sessionId)
 
         // Someone already in the session may stay after leaving the group; only current members can be added.
         if (groupPersonIds.some(groupPersonId => !activePeople.has(groupPersonId) && !existingPersonIds.includes(groupPersonId))) {
@@ -405,7 +408,6 @@ export class SessionsService {
 
         const nextAttendeeIds = new Set(attendeeIds)
         const nextPersonIds = new Set(groupPersonIds)
-        const existingAccountIds = await this.databaseService.sessions.getMeetAttendeeIds(sessionId)
         const playedAccountParticipants = await this.databaseService.sessions.getMeetPlayedGameParticipants(sessionId)
         const playedPersonParticipants = await this.getMeetPlayedGameParticipants(sessionId)
 
@@ -416,10 +418,10 @@ export class SessionsService {
             throw new BadRequestException('A member who played a recorded game cannot be removed from the session attendees')
         }
 
-        const replacesAccounts = existingAccountIds.length > 0 || (existingPersonIds.length === 0 && attendeeIds.length > 0)
-        const replacesPeople = existingPersonIds.length > 0 || groupPersonIds.length > 0
-        const accounts = listChange(existingAccountIds, replacesAccounts ? attendeeIds : existingAccountIds)
-        const invitedPeople = listChange(existingPersonIds, replacesPeople ? groupPersonIds : existingPersonIds)
+        const replacesAccounts = body.attendeeIds !== undefined
+        const replacesPeople = body.groupPersonIds !== undefined
+        const accounts = listChange(existingAccountIds, attendeeIds)
+        const invitedPeople = listChange(existingPersonIds, groupPersonIds)
         const changed = [accounts.added, accounts.removed, invitedPeople.added, invitedPeople.removed].some(ids => ids.length > 0)
         // One entry for the whole change, written with the last of its two steps (ADR-0020).
         const activity: GroupActivityEntry | undefined = changed
@@ -455,6 +457,75 @@ export class SessionsService {
         // Whoever is no longer invited no longer votes or brings games.
         await this.databaseService.sessions.forgetWhoIsNotComing(sessionId)
         return { sessionId, attendeeIds, groupPersonIds: groupPersonIds.length > 0 ? groupPersonIds : undefined }
+    }
+
+    /** Invites one person or takes them off, then answers the night as stored; everyone else stays (#459, #460). */
+    async changeSessionInvite(
+        actorAccountId: number,
+        sessionId: number,
+        body: ChangeSessionInviteBody,
+    ): Promise<MeetWithAttendeesAndGames> {
+        const { accountId, groupPersonId, invited } = body
+
+        if ((accountId === undefined) === (groupPersonId === undefined)) {
+            throw new BadRequestException('Name exactly one of accountId or groupPersonId')
+        }
+        const sessionRow = await this.requireSessionRole(
+            sessionId,
+            actorAccountId,
+            'organizer',
+            'Only the organizer or the group owner can change who is invited',
+        )
+        const status = String(sessionRow[5] ?? 'completed') as SessionStatusUpdatedDto['status']
+
+        if (status !== 'scheduled' && status !== 'active') {
+            throw new BadRequestException(`Cannot edit attendees on a ${status} session`)
+        }
+        const groupId = Number(sessionRow[1])
+
+        // Someone who left the group can be taken off, not invited.
+        if (invited && accountId !== undefined && !(await this.databaseService.groups.getGroupMemberIds(groupId)).includes(accountId)) {
+            throw new BadRequestException('Every attendee must belong to the session group')
+        }
+        if (invited && groupPersonId !== undefined) {
+            const { rows } = await this.getGroupPeople(groupId)
+
+            if (!rows.some(row => row[10] === 'member' && Number(row[0]) === groupPersonId)) {
+                throw new BadRequestException('Every participant must be active in the session group')
+            }
+        }
+
+        const changedIds = (id: number | undefined, when: boolean) => (id !== undefined && when ? [id] : [])
+        const outcome = await this.databaseService.sessions.changeInvite(
+            sessionId,
+            status,
+            accountId === undefined ? { groupPersonId: groupPersonId as number } : { accountId },
+            invited,
+            {
+                groupId,
+                actorAccountId,
+                type: 'session_invites_changed',
+                meetId: sessionId,
+                data: {
+                    addedAccountIds: changedIds(accountId, invited),
+                    removedAccountIds: changedIds(accountId, !invited),
+                    addedPersonIds: changedIds(groupPersonId, invited),
+                    removedPersonIds: changedIds(groupPersonId, !invited),
+                },
+            },
+        )
+
+        if (outcome === 'conflict') {
+            throw new ConflictException('The session changed while attendees were being updated. Reload and try again.')
+        }
+        if (outcome === 'played') {
+            throw new BadRequestException('A member who played a recorded game cannot be removed from the session attendees')
+        }
+        if (outcome === 'last-person') {
+            throw new BadRequestException('A session must retain at least one attendee')
+        }
+
+        return this.getSessionDetails(actorAccountId, sessionId)
     }
 
     async updateSessionShortlist(

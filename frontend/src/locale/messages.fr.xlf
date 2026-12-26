@@ -4052,15 +4052,6 @@
         <target>Ajouter <ph id="0" equiv="title" disp="gameTitle(game)"/> à ta collection</target>
       </segment>
     </unit>
-    <unit id="3084097958403820640">
-      <notes>
-        <note category="description">Toast when a game night would be left with nobody from the group</note>
-      </notes>
-      <segment state="translated">
-        <source>A session must have at least one group member</source>
-        <target>Une soirée jeux doit compter au moins un membre du groupe</target>
-      </segment>
-    </unit>
     <unit id="3092077784471830251">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -4150,6 +4141,15 @@
       <segment state="translated">
         <source>How long it is kept</source>
         <target>Combien de temps c’est conservé</target>
+      </segment>
+    </unit>
+    <unit id="3142037447373731376">
+      <notes>
+        <note category="description">Played games of a game night going on now, before any is recorded, when games are added with the button Edit games and players and not on this page</note>
+      </notes>
+      <segment state="translated">
+        <source>Nothing marked yet. Use Edit games and players to add what you play.</source>
+        <target>Rien de marqué pour l’instant. Utilise Modifier les jeux et les personnes pour ajouter ce que vous jouez.</target>
       </segment>
     </unit>
     <unit id="3146136720193552750">
@@ -7596,15 +7596,6 @@
       <segment state="translated">
         <source>Review and claim</source>
         <target>Vérifier et récupérer</target>
-      </segment>
-    </unit>
-    <unit id="4711284692648832970">
-      <notes>
-        <note category="description">Toast when the change to who came to a game night could not be saved</note>
-      </notes>
-      <segment state="translated">
-        <source>Could not save the attendee changes</source>
-        <target>Impossible d’enregistrer les changements de présence</target>
       </segment>
     </unit>
     <unit id="4712661885347766172">

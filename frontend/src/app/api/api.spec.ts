@@ -358,6 +358,34 @@ describe('Api response contracts', () => {
         }
     })
 
+    it('changes one invitation and answers the night as stored', async () => {
+        const night = {
+            id: 12,
+            groupId: 7,
+            createdBy: 1,
+            meetDate: '2026-12-14T17:00:00.000Z',
+            isConfirmed: false,
+            status: 'active',
+            timezone: 'Europe/Madrid',
+            notes: null,
+            attendees: [1, 2],
+            attendeeStatuses: [],
+            playedGames: [],
+            plannedGames: [],
+            skippedGames: [],
+            playedGameParticipants: [],
+            gameVotes: [],
+            gameBringers: [],
+        }
+        const response = firstValueFrom(api.changeSessionInvite(12, { accountId: 2, invited: true }))
+        const request = http.expectOne(`${environment.apiUrl}/sessions/12/invites`)
+
+        expect(request.request.method).toBe('PATCH')
+        expect(request.request.body).toEqual({ accountId: 2, invited: true })
+        request.flush(night)
+        expect((await response).attendees).toEqual([1, 2])
+    })
+
     it('rejects an invalid session lifecycle status before it reaches app state', async () => {
         const response = firstValueFrom(api.updateSessionStatus(12, { status: 'completed' }))
         const request = http.expectOne(`${environment.apiUrl}/sessions/12/status`)

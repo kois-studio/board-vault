@@ -1315,19 +1315,6 @@ export class DataService {
         this.cache.invalidate('playedGames')
     }
 
-    public updateSessionAttendees(meetId: number, attendeeIds: Array<number>) {
-        return this.api.updateSessionAttendees(meetId, { attendeeIds }).pipe(
-            catchError((error) => {
-                this.toastService.error(
-                    error.status === 400
-                        ? $localize`:Toast when a game night would be left with nobody from the group:A session must have at least one group member`
-                        : $localize`:Toast when the change to who came to a game night could not be saved:Could not save the attendee changes`,
-                )
-                return throwError(() => error)
-            }),
-        )
-    }
-
     private _getUserProposals(userId: number) {
         this.failedLoads.delete('proposals')
         this.proposals.load(this.api.getUserProposals(userId).pipe(takeUntil(this.userChanged)), {

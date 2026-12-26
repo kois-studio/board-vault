@@ -4052,15 +4052,6 @@
         <target>Aggiungi <ph id="0" equiv="title" disp="gameTitle(game)"/> alla tua collezione</target>
       </segment>
     </unit>
-    <unit id="3084097958403820640">
-      <notes>
-        <note category="description">Toast when a game night would be left with nobody from the group</note>
-      </notes>
-      <segment state="translated">
-        <source>A session must have at least one group member</source>
-        <target>Una serata di gioco deve avere almeno un membro del gruppo</target>
-      </segment>
-    </unit>
     <unit id="3092077784471830251">
       <notes>
         <note category="description">Recommendation reason</note>
@@ -4150,6 +4141,15 @@
       <segment state="translated">
         <source>How long it is kept</source>
         <target>Per quanto tempo viene conservato</target>
+      </segment>
+    </unit>
+    <unit id="3142037447373731376">
+      <notes>
+        <note category="description">Played games of a game night going on now, before any is recorded, when games are added with the button Edit games and players and not on this page</note>
+      </notes>
+      <segment state="translated">
+        <source>Nothing marked yet. Use Edit games and players to add what you play.</source>
+        <target>Ancora niente di segnato. Usa Modifica giochi e persone per aggiungere quello che giocate.</target>
       </segment>
     </unit>
     <unit id="3146136720193552750">
@@ -7596,15 +7596,6 @@
       <segment state="translated">
         <source>Review and claim</source>
         <target>Rivedi e rivendica</target>
-      </segment>
-    </unit>
-    <unit id="4711284692648832970">
-      <notes>
-        <note category="description">Toast when the change to who came to a game night could not be saved</note>
-      </notes>
-      <segment state="translated">
-        <source>Could not save the attendee changes</source>
-        <target>Non è stato possibile salvare le modifiche alle presenze</target>
       </segment>
     </unit>
     <unit id="4712661885347766172">
