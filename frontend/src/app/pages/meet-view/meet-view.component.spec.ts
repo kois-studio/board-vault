@@ -927,6 +927,27 @@ describe('MeetViewComponent participant safeguards', () => {
             expect(component.meetData?.plannedGames).toEqual([51])
         })
 
+        it('keeps a skipped game put back on the shortlist while a played game was changing', async () => {
+            const { component, api } = await setup()
+            if (component.meetData) Object.assign(component.meetData, { createdBy: 1, skippedGames: [51] })
+            component.userData = { id: 1 } as never
+            component.plannedGameIdsDraft = [51]
+            const shortlist = new Subject<MeetWithAttendeesAndGamesType>()
+            api.changeSessionShortlist.mockReturnValue(shortlist)
+            // Answered before the shortlist was saved, so it still lists the game as skipped.
+            api.markPlayedGame.mockReturnValue(of({ ...createMeet(), playedGames: [42, 50], skippedGames: [51] }))
+            const saving = component.savePlannedGames()
+            await component.onClickGame(50)
+            shortlist.next({ ...createMeet(), plannedGames: [51], skippedGames: [] })
+            shortlist.complete()
+            await saving
+
+            expect(component.meetData?.playedGames).toEqual([42, 50])
+            expect(component.meetData?.skippedGames).toEqual([])
+            expect(component.meetData?.plannedGames).toEqual([51])
+            expect(component.plannedGameIdsDraft).toEqual([51])
+        })
+
         it('closes the results form of a game someone unmarked', async () => {
             const { component, api } = await setup()
             component.startEditingResults(42)

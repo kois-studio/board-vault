@@ -1822,6 +1822,8 @@ export class MeetViewComponent {
             this.plannedGameIdsDraft = [...stored.plannedGames]
             // Games marked from this page meanwhile are newer than the ones in this answer.
             const gamesChanged = night !== meet || gameChanges !== this.#gameChanges || this.isPersistingChanges
+            // A game just put back on the shortlist is no longer skipped, whatever an older answer said.
+            night.skippedGames = night.skippedGames.filter((gameId) => !stored.plannedGames.includes(gameId))
             this.#showStoredGames(night, gamesChanged ? night : stored, resultsSaved)
             this.toastService.success($localize`:Toast after saving a game night's shortlist:Shortlist saved.`)
         } catch (error) {
